@@ -14,7 +14,8 @@ Muse4AI is a free, open-source desktop app that turns each of your Muse accounts
 [**Guide**](https://muse4ai.andrewbabo.com/docs) ·
 [**For agents**](https://muse4ai.andrewbabo.com/agents) ·
 [Changelog](CHANGELOG.md) ·
-[Tiếng Việt](docs/README-vi.md)
+[Tiếng Việt](docs/README-vi.md) ·
+[日本語](docs/README-ja.md)
 
 ![license MIT](https://img.shields.io/badge/license-MIT-2D664D?style=flat-square)
 ![version 2.1.0-beta.2 · public beta](https://img.shields.io/badge/version-2.1.0--beta.2%20%C2%B7%20public%20beta-B4762B?style=flat-square)

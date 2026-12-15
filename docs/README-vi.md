@@ -14,7 +14,8 @@ Muse4AI là app máy tính miễn phí, mã nguồn mở, biến mỗi tài kho�
 [**Hướng dẫn**](https://muse4ai.andrewbabo.com/vi/docs) ·
 [**Cho agent**](https://muse4ai.andrewbabo.com/vi/agents) ·
 [Nhật ký thay đổi](../CHANGELOG.md) ·
-[English](../README.md)
+[English](../README.md) ·
+[日本語](README-ja.md)
 
 ![giấy phép MIT](https://img.shields.io/badge/gi%E1%BA%A5y%20ph%C3%A9p-MIT-2D664D?style=flat-square)
 ![phiên bản 2.1.0-beta.2 · beta công khai](https://img.shields.io/badge/phi%C3%AAn%20b%E1%BA%A3n-2.1.0--beta.2%20%C2%B7%20beta%20c%C3%B4ng%20khai-B4762B?style=flat-square)
