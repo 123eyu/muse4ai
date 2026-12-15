@@ -7,3 +7,6 @@
 5. Website/updater và kiểm bản thật, trả lời issue/PR với giới hạn review bản ngữ (L52-07).
 
 Bằng chứng nằm trong evidence/, sổ trạng thái ledger.md. Không cổng duyệt lại, quyền chạy liền mạch của anh vẫn giữ; cổng CI phải đạt trước phát hành.
+
+## Tiến độ cuối
+7/7 AC required đạt (100%). P1 dịch/SSOT, P2 bộ cài, P3 kiểm thực, P4 phát hành GitHub và P5 web/updater + cộng đồng đều DONE. Không có task required chưa kiểm. Chi tiết và giới hạn trong ledger.md.
