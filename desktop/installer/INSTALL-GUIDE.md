@@ -21,7 +21,7 @@ Test build for Windows 10/11 and Windows Server 2016 or later, 64-bit. Not code-
 
 If you see “The package does not match its checksums”: the ZIP is damaged or was modified — download it again and do not continue.
 
-**Or use the EXE installer** `Muse4AI-<version>-Setup-win-x64.exe`: double-click, pick a language (English / Tiếng Việt), click Next. It runs the same PowerShell process as above. The language you pick becomes the app's first language if the app has never had one; change it any time at the bottom of the sidebar or in Settings › General. The app's default is English.
+**Or use the EXE installer** `Muse4AI-<version>-Setup-win-x64.exe`: double-click, pick a language (English / Tiếng Việt / 简体中文 / 日本語), click Next. It runs the same PowerShell process as above. The language you pick becomes the app's first language if the app has never had one; change it any time at the bottom of the sidebar or in Settings › General. The app's default is English.
 
 Installer messages follow `-Lang en` or `-Lang vi`; without it they use the app's language, else English.
 

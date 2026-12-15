@@ -6,7 +6,7 @@ MUSE STUDIO — INSTALL GUIDE (test build, not code-signed)   ·   Tiếng Việ
      powershell -ExecutionPolicy Bypass -File .\install.ps1
    The installer checks the package's SHA-256, installs into %LOCALAPPDATA%\Programs\Muse4AI,
    creates Start Menu and Desktop shortcuts and opens the app. No admin rights needed.
-   Or use Muse4AI-<version>-Setup-win-x64.exe: double-click, pick English or Tiếng Việt, Next.
+   Or use Muse4AI-<version>-Setup-win-x64.exe: double-click, pick English, Tiếng Việt, 简体中文 or 日本語, Next.
 
 Install a new version: quit Muse4AI (right-click the tray icon → Quit), then run the command above
 with the new package. Data, accounts and the library are kept.

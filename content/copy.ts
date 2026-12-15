@@ -1,5 +1,5 @@
 import { FACTS } from "./facts";
-import type { L } from "./types";
+import type { L, Locale } from "./types";
 import { CLI_COMMAND_COUNT, HOME2, MCP_TOOL_COUNT, STAFF_TOOL_COUNT } from "./workforce";
 
 /**
@@ -158,6 +158,8 @@ export const HOME = {
   ),
   chatYou: l("Make a clean product photo of our handmade ceramic mug for the shop page.", "Làm giúp mình ảnh sản phẩm chiếc cốc gốm thủ công để đăng lên shop nhé."),
   chatAgent: l("On it — I asked Muse. Here's your photo.", "Có ngay — mình đã nhờ Muse. Ảnh của bạn đây."),
+  /** Films and sample clips exist in English and Vietnamese only; every other language shows the English ones. */
+  mediaLocale: (locale: Locale): "en" | "vi" => (locale === "vi" ? "vi" : "en"),
   filmMedia: { en: "brand-film-en", vi: "brand-film" },
   filmTitle: l("A 33-second film, made with Muse", "Phim 28 giây, Muse làm"),
   filmBody: l(

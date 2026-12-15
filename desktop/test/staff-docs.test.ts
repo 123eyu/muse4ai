@@ -3,7 +3,7 @@ import path from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { CHAPTERS, DOCS, FACTS, doc, type DocArticle, type L, type Locale } from "@content/index";
+import { CHAPTERS, DOCS, FACTS, doc, pick, type DocArticle, type L, type Locale } from "@content/index";
 import { SCOPE_LABEL as DOC_SCOPE_LABEL } from "@content/docs/agentsStaff";
 import { SKILL_SOURCES, skillBody } from "@content/skill";
 import { FakeHttpChannel } from "../src/main/adapter/fakeGateway";
@@ -40,14 +40,14 @@ const must = (slug: string): DocArticle => {
 
 /** Every string a reader of the article sees, in one language. */
 function textOf(d: DocArticle, l: Locale): string {
-  const out: string[] = [d.title[l], d.summary[l], ...d.before.map((b) => b[l])];
+  const out: string[] = [pick(d.title, l), pick(d.summary, l), ...d.before.map((b) => pick(b, l))];
   for (const s of d.steps) {
-    out.push(s.title[l], s.body[l]);
-    if (s.code) out.push(s.code.text, s.code.caption?.[l] ?? "");
-    if (s.table) out.push(s.table.caption[l], ...s.table.head.map((h) => h[l]), ...s.table.rows.flatMap((r) => r.map((c) => c[l])));
+    out.push(pick(s.title, l), pick(s.body, l));
+    if (s.code) out.push(s.code.text, s.code.caption ? pick(s.code.caption, l) : "");
+    if (s.table) out.push(pick(s.table.caption, l), ...s.table.head.map((h) => pick(h, l)), ...s.table.rows.flatMap((r) => r.map((c) => pick(c, l))));
   }
-  out.push(d.success[l]);
-  for (const q of d.troubleshoot) out.push(q.q[l], q.a[l]);
+  out.push(pick(d.success, l));
+  for (const q of d.troubleshoot) out.push(pick(q.q, l), pick(q.a, l));
   return out.join("\n");
 }
 const chapterText = (l: Locale) => NEW_SLUGS.map((s) => textOf(must(s), l)).join("\n");
@@ -121,10 +121,10 @@ describe("FACTS.staff — what the guide and the skill quote — equals the app"
 describe("AC-DOC-01 the guide has the new articles in Vietnamese and English, in the app and on the website", () => {
   it("“Muse employees”, “Assign tasks and task codes”, “Switch an employee's account” and “The muse4ai command line” exist, complete, in both languages", () => {
     const titles: Record<string, L> = {
-      employees: { en: "Muse employees", vi: "Nhân viên Muse" },
-      "tasks-and-codes": { en: "Assign tasks and task codes", vi: "Giao việc và mã việc" },
-      "switch-account": { en: "Switch an employee’s account", vi: "Đổi tài khoản cho nhân viên" },
-      cli: { en: "The muse4ai command line", vi: "Dòng lệnh muse4ai" },
+      employees: { en: "Muse employees", vi: "Nhân viên Muse", zh: "Muse 员工" },
+      "tasks-and-codes": { en: "Assign tasks and task codes", vi: "Giao việc và mã việc", zh: "分配任务和任务代码" },
+      "switch-account": { en: "Switch an employee’s account", vi: "Đổi tài khoản cho nhân viên", zh: "切换员工的账号" },
+      cli: { en: "The muse4ai command line", vi: "Dòng lệnh muse4ai", zh: "muse4ai 命令行" },
     };
     for (const [slug, title] of Object.entries(titles)) {
       const d = must(slug);
@@ -133,7 +133,7 @@ describe("AC-DOC-01 the guide has the new articles in Vietnamese and English, in
       expect(d.steps.length, slug).toBeGreaterThanOrEqual(5);
       expect(d.troubleshoot.length, slug).toBeGreaterThanOrEqual(3);
       for (const s of d.steps) {
-        for (const l of LOCALES) expect(s.body[l].trim().length, `${slug}/${s.title.en}/${l}`).toBeGreaterThan(60);
+        for (const l of LOCALES) expect(pick(s.body, l).trim().length, `${slug}/${s.title.en}/${l}`).toBeGreaterThan(60);
         expect(s.body.en, `${slug}/${s.title.en}`).not.toBe(s.body.vi);
         // The same structure in both languages: paragraphs, list items, inline code.
         expect(s.body.en.split("\n").length, `${slug}/${s.title.en} lines`).toBe(s.body.vi.split("\n").length);
@@ -143,7 +143,7 @@ describe("AC-DOC-01 the guide has the new articles in Vietnamese and English, in
       }
       for (const r of d.related) expect(doc(r), `${slug} → ${r}`).toBeDefined();
     }
-    expect(CHAPTERS.find((c) => c.id === "employees")?.title).toEqual({ en: expect.any(String), vi: expect.any(String) });
+    expect(CHAPTERS.find((c) => c.id === "employees")?.title).toEqual({ en: expect.any(String), vi: expect.any(String), zh: expect.any(String) });
   });
 
   it("the in-app Guide shows them: its own chapter between Accounts and Connect an agent, and the “?” of the Employees screen opens the first one", () => {

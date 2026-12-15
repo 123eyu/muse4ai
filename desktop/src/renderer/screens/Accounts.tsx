@@ -199,7 +199,7 @@ function AccountCard({ account: a, proxy, sharedWith, highlight, onRename, onPro
       </header>
       <dl className="grid grid-cols-2 gap-3 text-sm">
         <div className="rounded-[12px] bg-ink/4 px-3 py-2">
-          <dt className="text-xs text-ink-2">Proxy</dt>
+          <dt className="text-xs text-ink-2">{t("Proxy")}</dt>
           <dd className="mt-0.5 flex items-center gap-1.5 truncate text-ink">
             {proxy ? (
               <>
@@ -536,7 +536,7 @@ function LoginStepper({ account, progress }: { account: Account; progress: Login
 
 export function AvatarPicker({ value, onChange }: { value: number; onChange: (n: number) => void }) {
   return (
-    <div role="radiogroup" aria-label="Avatar" className="grid grid-cols-8 gap-2">
+    <div role="radiogroup" aria-label={t("Avatar")} className="grid grid-cols-8 gap-2">
       {AVATARS.map((src, i) => (
         <button key={i} type="button" role="radio" aria-checked={value === i} aria-label={avatarNames()[i]} title={avatarNames()[i]} onClick={() => onChange(i)} className={cx("overflow-hidden rounded-full bg-surface p-0.5 ring-2 transition", value === i ? "ring-accent" : "ring-transparent hover:ring-line-strong")}>
           <img src={src} alt="" className="size-full rounded-full" />
@@ -644,7 +644,7 @@ export function AddAccountDialog({ open, onClose, inline }: { open: boolean; onC
         <TextInput id="acc-alias" value={alias} maxLength={ALIAS_MAX + 4} onChange={(e) => setAlias(e.target.value)} invalid={touched && !v.ok} data-autofocus />
       </Field>
       <Field
-        label="Proxy"
+        label={t("Proxy")}
         hint={
           healthy.length === 0
             ? undefined
@@ -818,7 +818,7 @@ function ProxyDialog({ account, onClose }: { account: Account; onClose: () => vo
         }
       >
         <p className="mb-3">{t("Proxy đang dùng cho tài khoản khác vẫn chọn được (dùng chung). Nếu tài khoản đang làm việc, app ngừng gửi việc mới và chờ lượt đang chạy xong (tối đa 60 giây) rồi mới đổi.")}</p>
-        {proxies.length === 0 ? <p className="text-sm">{t("Chưa có proxy nào.")}</p> : <ProxyPicker proxies={proxies} accounts={accounts} value={sel} onChange={setSel} forAccountId={account.id} label="Proxy" />}
+        {proxies.length === 0 ? <p className="text-sm">{t("Chưa có proxy nào.")}</p> : <ProxyPicker proxies={proxies} accounts={accounts} value={sel} onChange={setSel} forAccountId={account.id} label={t("Proxy")} />}
       </Dialog>
       <Dialog open={phase === "waiting"} onClose={() => undefined} dismissable={false} title={t("Đang chờ {alias} xong lượt đang chạy", { alias: account.alias })}>
         <p className="flex items-center gap-2">

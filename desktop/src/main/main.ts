@@ -6,6 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { app, BrowserWindow, clipboard, ClipboardItem, dialog, ipcMain, Menu, nativeImage, net, Notification, safeStorage, screen, shell, systemPreferences, Tray } from "electron";
+import { registerAllLocales } from "@content/locales/all";
 import { BRAND } from "../shared/brand";
 import { EVENT_BATCH_MS, HEARTBEAT_MS } from "../shared/constants";
 import { UI_MAX_RANGE } from "../shared/execution";
@@ -50,6 +51,8 @@ import { loadFixtures } from "./fixtures";
 import { detectInstall, Updater } from "./updater";
 import { UPDATE_MANIFEST_PATH } from "../shared/updates";
 import { SITE_URL } from "@content/site";
+
+registerAllLocales();
 
 // Electron main process: the single writer of local data (AGENTS.md). Wires store, coordinator, Muse sessions and the UI.
 

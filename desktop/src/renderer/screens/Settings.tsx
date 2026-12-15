@@ -328,7 +328,7 @@ function About() {
           <summary className="cursor-pointer select-none text-base text-ink marker:text-ink-3">{t("Cài thủ công (EXE hoặc ZIP)")}</summary>
           <div className="mt-3 flex flex-col gap-3">
         <p className="text-sm leading-relaxed text-ink-2">
-          {t("Cách dễ nhất: chạy tệp Muse4AI-…-Setup-win-x64.exe mới và chọn English hoặc Tiếng Việt — bộ cài tự đóng Muse4AI nếu app đang mở. Bộ cài EXE dùng chung trình cài với gói ZIP nên cũng giữ dữ liệu và tự quay lại bản cũ nếu lỗi.")}
+          {t("Cách dễ nhất: chạy tệp Muse4AI-…-Setup-win-x64.exe mới và chọn English, Tiếng Việt, 简体中文 hoặc 日本語 — bộ cài tự đóng Muse4AI nếu app đang mở. Bộ cài EXE dùng chung trình cài với gói ZIP nên cũng giữ dữ liệu và tự quay lại bản cũ nếu lỗi.")}
         </p>
         <p className="text-sm font-medium text-ink">{t("Hoặc cài từ gói ZIP:")}</p>
         <ol className="list-decimal space-y-1.5 pl-5 text-sm text-ink-2">

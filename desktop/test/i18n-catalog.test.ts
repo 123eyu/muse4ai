@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CATALOG, CATALOG_PARTS } from "../src/shared/i18n/catalog";
+import { CATALOG, CATALOG_JA, CATALOG_JA_PARTS, CATALOG_PARTS, CATALOG_ZH, CATALOG_ZH_PARTS } from "../src/shared/i18n/catalog";
 import { findCallKeys, findTexts } from "./i18nKeys";
 
 // Build 2.0 AC-I18N-03 — every Vietnamese UI text in the source has English, renderer text goes through t(), and the
@@ -65,5 +65,40 @@ describe("AC-I18N-03 translation coverage", () => {
         seen.set(k, v);
       }
     expect(conflicts).toEqual([]);
+  });
+  // Build 5.2 — Simplified Chinese and Japanese: complete, same placeholders, no English plural syntax left.
+  for (const [name, catalog, parts] of [
+    ["Chinese", CATALOG_ZH, CATALOG_ZH_PARTS],
+    ["Japanese", CATALOG_JA, CATALOG_JA_PARTS],
+  ] as const) {
+    it(`every English key has a ${name} entry with the same placeholders, and its parts do not disagree`, () => {
+      const missing = Object.keys(CATALOG).filter((k) => catalog[k] === undefined);
+      expect(missing).toEqual([]);
+      const bad: string[] = [];
+      for (const [key, value] of Object.entries(catalog)) {
+        if (typeof value !== "string") continue;
+        const k = names(key, PH);
+        const plain = names(value, PH);
+        for (const n of plain) if (!k.has(n)) bad.push(`${JSON.stringify(key)} → ${JSON.stringify(value)} (unknown {${n}})`);
+        for (const n of k) if (!plain.has(n)) bad.push(`${JSON.stringify(key)} → ${JSON.stringify(value)} (drops {${n}})`);
+        if (/\{\w+\|/.test(value)) bad.push(`${JSON.stringify(key)} → ${JSON.stringify(value)} (plural syntax left)`);
+        if (!value.trim() && key.trim()) bad.push(`${JSON.stringify(key)} is empty`);
+      }
+      expect(bad, bad.join("\n")).toEqual([]);
+      const seen = new Map<string, unknown>();
+      const conflicts: string[] = [];
+      for (const [part, cat] of Object.entries(parts))
+        for (const [k, v] of Object.entries(cat)) {
+          if (seen.has(k) && seen.get(k) !== v) conflicts.push(`${part}: ${JSON.stringify(k)}`);
+          seen.set(k, v);
+        }
+      expect(conflicts).toEqual([]);
+    });
+  }
+  it("Japanese text has no Simplified-Chinese-only characters and Chinese text has no kana", () => {
+    const simplified = /[账员们这为务设请录队库额图专业优传储则办动单发变启说时间对开关见长门问题页项验应该让还没过进运选择创删]/;
+    const ja = Object.entries(CATALOG_JA).filter(([, v]) => typeof v === "string" && simplified.test(v)).map(([k]) => k);
+    const zh = Object.entries(CATALOG_ZH).filter(([, v]) => typeof v === "string" && /[\u3040-\u30ff]/.test(v)).map(([k]) => k);
+    expect({ ja, zh }).toEqual({ ja: [], zh: [] });
   });
 });

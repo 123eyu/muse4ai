@@ -10,7 +10,7 @@ import { MEDIA } from "./media";
 import { STATIC_PAGES } from "./pages";
 import { allRoutes } from "./routes";
 import { SHOTS } from "./shots";
-import { LOCALES, type L } from "./types";
+import { SOURCE_LOCALES, type L } from "./types";
 import { USE_CASES } from "./usecases";
 import * as WORKFORCE_COPY from "./workforce";
 
@@ -20,7 +20,7 @@ import * as WORKFORCE_COPY from "./workforce";
  */
 
 function isL(v: unknown): v is L<unknown> {
-  return typeof v === "object" && v !== null && !Array.isArray(v) && Object.keys(v).sort().join(",") === "en,vi";
+  return typeof v === "object" && v !== null && !Array.isArray(v) && ["en,vi", "en,vi,zh", "en,ja,vi", "en,ja,vi,zh"].includes(Object.keys(v).sort().join(","));
 }
 
 /** AC-CNT-01: every L value has non-empty en and vi. */
@@ -28,7 +28,7 @@ export function missingTranslations(root: unknown, at = "content"): string[] {
   const out: string[] = [];
   const walk = (v: unknown, path: string) => {
     if (isL(v)) {
-      for (const loc of LOCALES) {
+      for (const loc of SOURCE_LOCALES) {
         const x = (v as unknown as Record<string, unknown>)[loc];
         const empty = typeof x === "string" ? x.trim() === "" : Array.isArray(x) ? x.length === 0 : x === undefined || x === null;
         if (empty) out.push(`${path}.${loc} is empty`);
@@ -121,7 +121,7 @@ export function docTemplateProblems(): string[] {
   const slugs = new Set(DOCS.map((d) => d.slug));
   if (slugs.size !== DOCS.length) out.push("duplicate doc slug");
   for (const d of DOCS) {
-    for (const loc of LOCALES) {
+    for (const loc of SOURCE_LOCALES) {
       const s = d.summary[loc];
       if (s.length < 70 || s.length > 160) out.push(`${d.slug}: summary.${loc} is ${s.length} chars (70–160)`);
     }
@@ -200,7 +200,7 @@ export function linkProblems(): string[] {
 export function seoProblems(): string[] {
   const out: string[] = [];
   const routes = allRoutes();
-  for (const loc of LOCALES) {
+  for (const loc of SOURCE_LOCALES) {
     const titles = new Map<string, string>();
     const descs = new Map<string, string>();
     for (const r of routes) {
@@ -244,7 +244,7 @@ export function agentProblems(): string[] {
     if (a.auth === "oauth" && a.config) out.push(`${a.slug}: an OAuth-only agent must not show a key configuration`);
     if (a.config && /msk_[A-Za-z0-9_-]{8,}/.test(a.config.text.replaceAll("msk_YOUR_KEY", ""))) out.push(`${a.slug}: config contains a real-looking key`);
     if (a.config && /[?&](key|token|api_key)=/i.test(a.config.text)) out.push(`${a.slug}: key in URL`);
-    for (const loc of LOCALES) {
+    for (const loc of SOURCE_LOCALES) {
       const s = a.summary[loc];
       if (s.length < 70 || s.length > 160) out.push(`${a.slug}: summary.${loc} ${s.length} chars (70–160)`);
     }
@@ -264,7 +264,7 @@ export function useCaseProblems(): string[] {
     if (u.docs.length < 1) out.push(`${u.slug}: no docs`);
     if (u.related.length < 2) out.push(`${u.slug}: fewer than 2 related`);
     if (NEEDS_DISCLOSURE.includes(u.slug) && !u.disclosure) out.push(`${u.slug}: missing disclosure`);
-    for (const loc of LOCALES) {
+    for (const loc of SOURCE_LOCALES) {
       const s = u.summary[loc];
       if (s.length < 70 || s.length > 160) out.push(`${u.slug}: summary.${loc} ${s.length} chars (70–160)`);
     }

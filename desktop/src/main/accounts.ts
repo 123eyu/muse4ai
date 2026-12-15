@@ -18,6 +18,7 @@ import { UiWorkPool } from "./uiWorkPool";
 import { ExtraPages } from "./extraPages";
 import { redact } from "../shared/redact";
 import { accountLoadErrorPage } from "./accountLoadError";
+import { acceptLanguageFor, getLocale, onLocaleChange } from "../shared/i18n";
 
 // One persistent session partition per account, with that account's proxy and no DIRECT fallback (R1, R2).
 // rev 6 (rules B32): the same partition holds two pages — Muse and Vibes — each in its own hidden window. Both use the
@@ -137,6 +138,11 @@ export class AccountManager implements AccountUi {
       icon: this.host.icon,
       log: (level, msg, data) => this.host.log?.(level, msg, data),
     });
+    // Built-in browser pages follow the UI language: update every live account session on a switch
+    // (already-loaded pages pick it up on their next navigation/reload).
+    onLocaleChange((l) => {
+      for (const s of this.sessionOwner.keys()) s.setUserAgent(CHROME_UA(process.versions.chrome), acceptLanguageFor(l));
+    });
     this.idleTimer = setInterval(() => this.unloadIdlePages(), 30_000);
     this.idleTimer.unref?.();
     app.on("login", (event, wc, _details, authInfo, callback) => {
@@ -164,7 +170,7 @@ export class AccountManager implements AccountUi {
     const s = session.fromPartition(`persist:acc-${accountId}`);
     if (!this.sessionOwner.has(s)) {
       this.sessionOwner.set(s, { kind: "account", id: accountId });
-      s.setUserAgent(CHROME_UA(process.versions.chrome), "en-US,en;q=0.9");
+      s.setUserAgent(CHROME_UA(process.versions.chrome), acceptLanguageFor(getLocale()));
       s.setPermissionRequestHandler((_wc, _perm, cb) => cb(false));
       s.setPermissionCheckHandler(() => false);
       s.on("will-download", (e) => e.preventDefault());

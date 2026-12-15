@@ -159,3 +159,24 @@ describe("Windows PowerShell 5.1 reads the scripts correctly", () => {
     expect(uninstall).toMatch(/if \(\$LabData\) \{[\s\S]*?\$env:MUSE4AI_TEST = '1'[\s\S]*?\$env:MUSE4AI_DATA = \$LabData/);
   });
 });
+
+describe("Build 5.2 four-language installation", () => {
+  for (const locale of ["en", "vi", "zh", "ja"] as const) {
+    it(`${locale} is offered by setup and passed to the updater`, () => {
+      expect(setup).toContain(`Name: "${locale}"`);
+      expect(installerArgs(locale, "C:\\Test\\Muse4AI")).toContain(`/LANG=${locale}`);
+    });
+  }
+  it("every install/uninstall message has four translations with the same format parameters", () => {
+    for (const src of [install, uninstall]) {
+      const calls = [...src.matchAll(/\bT\s+'((?:''|[^'])*)'\s+'((?:''|[^'])*)'\s+'((?:''|[^'])*)'\s+'((?:''|[^'])*)'/g)];
+      const allCalls = [...src.matchAll(/\bT\s+'/g)];
+      expect(calls.length).toBe(allCalls.length);
+      expect(calls.length).toBeGreaterThan(20);
+      for (const call of calls) {
+        const placeholders = (s: string) => [...s.matchAll(/\{\d+\}/g)].map((m) => m[0]).sort();
+        for (const tr of call.slice(2, 5)) expect(placeholders(tr)).toEqual(placeholders(call[1]));
+      }
+    }
+  });
+});

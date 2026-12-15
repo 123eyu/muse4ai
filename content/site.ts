@@ -33,6 +33,24 @@ export const AUTHOR: Author = {
 /** Newest first. `url = null` keeps the download page in "private beta" mode. */
 export const RELEASES: Release[] = [
   {
+    version: "2.1.0-beta.3",
+    date: "2026-12-08",
+    bytes: 175060587,
+    sha256: "C44E8275B99687E57A81238B4FB2DFA8CE1BA3115135CE62E0DC649D609A11C8",
+    url: "/__l5e/assets-v1/ad6c4be7-6be6-4dbe-be7c-cd30147101a2/muse4ai-setup-win-x64.exe",
+    linux: {
+      url: "/__l5e/assets-v1/b483131a-eb09-4d43-8a47-e524904a81d7/muse4ai-linux-x64.tar.gz",
+      bytes: 138385198,
+      sha256: "22db47e9a8b5f94deba96d55c0b392dec4a9e2aa0779045d0aa0b0c746ff8634",
+    },
+    notes: [
+      { en: "Adding or opening an account behind a proxy that does not answer no longer looks like nothing happened or shows a blank window. The Muse window opens straight away and, if the page cannot load, explains that the proxy failed, what to check and offers Try again. The app never switches to a direct connection on its own.", vi: "Thêm hoặc mở một tài khoản dùng proxy không phản hồi không còn trông như không có gì xảy ra hay hiện cửa sổ trắng. Cửa sổ Muse mở ngay và, nếu trang không tải được, báo rõ proxy bị lỗi, cần kiểm gì và có nút Thử lại. App không bao giờ tự chuyển sang kết nối trực tiếp." },
+      { en: "The account and its proxy are now marked as having a proxy error, with a notice in English or Vietnamese, instead of the sign-in ending silently.", vi: "Tài khoản và proxy của nó giờ được đánh dấu lỗi proxy, kèm thông báo tiếng Việt hoặc tiếng Anh, thay vì luồng đăng nhập kết thúc lặng lẽ." },
+      { en: "Settings › Proxies: tick several proxies, then Check selected or Delete selected. Deleting stops before removing anything if one of them is serving a busy account.", vi: "Cài đặt › Proxy: tích chọn nhiều proxy rồi Kiểm đã chọn hoặc Xoá đã chọn. Lệnh xoá dừng trước khi xoá bất cứ thứ gì nếu một proxy đang phục vụ tài khoản đang bận." },
+      { en: "Updating from 2.1.0-beta.2 keeps your accounts, employees, queue and library, and you can still go back from Settings › About.", vi: "Cập nhật từ 2.1.0-beta.2 vẫn giữ tài khoản, nhân viên, hàng chờ và thư viện của bạn, và vẫn quay lại bản trước được trong Cài đặt › Giới thiệu." },
+    ],
+  },
+  {
     version: "2.1.0-beta.2",
     date: "2026-12-07",
     bytes: 175053033,

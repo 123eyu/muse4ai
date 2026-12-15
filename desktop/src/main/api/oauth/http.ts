@@ -77,7 +77,7 @@ const page = (locale: Locale, title: string, body: string, head = ""): string =>
 </style></head><body><main class="card">${body}</main></body></html>`;
 
 const shell = (locale: Locale, title: string, inner: string, head = ""): string =>
-  page(locale, title, `${inner}<div class="foot"><span class="mark">Muse4AI</span> · Made by Andrew Babo</div>`, head);
+  page(locale, title, `${inner}<div class="foot"><span class="mark">Muse4AI</span> · ${esc(tl(locale, "Made by {name}", { name: "Andrew Babo" }))}</div>`, head);
 
 function consentHtml(locale: Locale, v: ConsentView, error: string | null, staffTicked = false): string {
   const title = tl(locale, "Kết nối {client} với Muse4AI", { client: v.clientName });

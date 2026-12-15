@@ -57,6 +57,30 @@ jobs:
           if (-not (Test-Path $iscc)) { throw "ISCC.exe not found at $iscc" }
       - name: Build ZIP and EXE installer
         run: npm run package:setup
+      - name: Smoke test Chinese and Japanese installation
+        run: |
+          $version = (Get-Content package.json | ConvertFrom-Json).version
+          $setup = (Get-Item "release/Muse4AI-$version-Setup-win-x64.exe").FullName
+          foreach ($lang in 'zh', 'ja') {
+            $lab = Join-Path $env:RUNNER_TEMP "locale-$lang"
+            $env:MUSE4AI_TEST = '1'
+            $env:MUSE4AI_DATA = Join-Path $lab 'data'
+            $root = Join-Path $lab 'app'
+            $process = Start-Process $setup -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LANG=$lang /INSTALLROOT=`"$root`"" -PassThru -Wait
+            if ($process.ExitCode -ne 0) { throw "Locale $lang installation failed: $($process.ExitCode)" }
+            $localeFile = Join-Path $env:MUSE4AI_DATA 'roaming/ui-locale'
+            if ((Get-Content $localeFile).Trim() -ne $lang) { throw "First language is not $lang" }
+            $sentinel = Join-Path $env:MUSE4AI_DATA 'roaming/preserve.txt'
+            Set-Content $sentinel 'keep-local-data'
+            # An update with a different setup language must preserve the app's saved choice and data.
+            $process = Start-Process $setup -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LANG=en /INSTALLROOT=`"$root`"" -PassThru -Wait
+            if ($process.ExitCode -ne 0 -or (Get-Content $localeFile).Trim() -ne $lang -or (Get-Content $sentinel).Trim() -ne 'keep-local-data') { throw "Locale $lang reinstall changed data or language" }
+            & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'tools/uninstall.ps1') -InstallRoot $root -LabData $env:MUSE4AI_DATA -Lang $lang
+            if ($LASTEXITCODE -ne 0 -or (Get-Content $sentinel).Trim() -ne 'keep-local-data') { throw "Locale $lang uninstall changed data" }
+            Write-Host "PASS $lang install, reinstall, language and data preservation, uninstall"
+          }
+          Remove-Item Env:MUSE4AI_TEST
+          Remove-Item Env:MUSE4AI_DATA
       - name: Smoke test installation and data preservation
         run: |
           $version = (Get-Content package.json | ConvertFrom-Json).version

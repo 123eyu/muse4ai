@@ -3,14 +3,27 @@
  * the web app or the desktop app, so both packages can read the same content.
  */
 
-export type Locale = "en" | "vi";
-export const LOCALES: readonly Locale[] = ["en", "vi"] as const;
+export type Locale = "en" | "vi" | "zh" | "ja";
+export const LOCALES: readonly Locale[] = ["en", "vi", "zh", "ja"] as const;
+/** Languages every L value must carry inline; the others may come from the dictionaries in `locales/`. */
+export const SOURCE_LOCALES = ["en", "vi"] as const;
+/** Name of each language in that language, its BCP 47 tag (for `lang`/`hreflang`) and Open Graph locale. */
+export const LOCALE_INFO: Record<Locale, { label: string; short: string; tag: string; og: string }> = {
+  en: { label: "English", short: "EN", tag: "en", og: "en_US" },
+  vi: { label: "Tiếng Việt", short: "VI", tag: "vi", og: "vi_VN" },
+  zh: { label: "简体中文", short: "中文", tag: "zh-Hans", og: "zh_CN" },
+  ja: { label: "日本語", short: "日本語", tag: "ja", og: "ja_JP" },
+};
 export const DEFAULT_LOCALE: Locale = "en";
 
-/** Every visible string exists in both languages. */
+/** Every visible string exists in English and Vietnamese; Chinese and Japanese are inline or in `locales/`. */
 export interface L<T = string> {
   en: T;
   vi: T;
+  /** Simplified Chinese; when absent, pick() looks the English text up in `locales/zh.ts`, then falls back to English. */
+  zh?: T;
+  /** Japanese; same rule with `locales/ja.ts`. */
+  ja?: T;
 }
 
 export type Slug = string;

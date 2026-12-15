@@ -1,6 +1,6 @@
-import { CATALOG } from "./catalog";
+import { CATALOG, CATALOG_JA, CATALOG_ZH } from "./catalog";
 
-// Build 2.0 R120–R122 — two UI languages. Vietnamese is the source language: every UI text is written in Vietnamese
+// Build 2.0 R120–R122, Build 5.2 — four UI languages (Vietnamese, English, Simplified Chinese, Japanese). Vietnamese is the source language: every UI text is written in Vietnamese
 // in the code and is its own key; `catalog/*` maps it to English. One function serves both kinds of text:
 //   t("Đã chọn {n}", { n })   a static message with named {placeholders} (renderer, dialogs, tray)
 //   t(job.errorMessage)       Vietnamese text the main process stored or sent earlier (already filled in): exact
@@ -8,15 +8,26 @@ import { CATALOG } from "./catalog";
 //                             (text from Muse or the user is never in the catalog and passes through unchanged).
 // Pure TypeScript, no Electron/DOM imports, so main, renderer and tests share it.
 
-export type Locale = "vi" | "en";
-export const LOCALES: readonly { id: Locale; label: string }[] = [
-  { id: "vi", label: "Tiếng Việt" },
-  { id: "en", label: "English" },
+export type Locale = "vi" | "en" | "zh" | "ja";
+/** `short` is the label where space is tight (sidebar); `tag` is the BCP 47 tag for `lang` attributes. */
+export const LOCALES: readonly { id: Locale; label: string; short: string; tag: string }[] = [
+  { id: "en", label: "English", short: "EN", tag: "en" },
+  { id: "vi", label: "Tiếng Việt", short: "VI", tag: "vi" },
+  { id: "zh", label: "简体中文", short: "中文", tag: "zh-Hans" },
+  { id: "ja", label: "日本語", short: "日本語", tag: "ja" },
 ];
+const LOCALE_IDS: ReadonlySet<unknown> = new Set(LOCALES.map((l) => l.id));
+/** BCP 47 tag of a UI language, for `lang` attributes (it also selects the right CJK glyphs). */
+export const localeTag = (l: Locale): string => LOCALES.find((x) => x.id === l)?.tag ?? l;
 export const DEFAULT_LOCALE: Locale = "en";
 /** Catalog keys `"<Vietnamese>@@<context>"` give one Vietnamese word a second English form (e.g. “Tài khoản” is
  * “Account” in a column but “Accounts” in navigation); see tc(). */
 export const CTX = "@@";
+
+/** Catalog for a non-source locale (vi is the source text itself). */
+export function catalogFor(locale: Locale): Catalog {
+  return locale === "zh" ? CATALOG_ZH : locale === "ja" ? CATALOG_JA : CATALOG;
+}
 
 export type Params = Record<string, string | number | null | undefined>;
 /** An English entry: a template with the same {placeholders} as its key, or a function for plurals and reordering. */
@@ -24,7 +35,7 @@ export type EnValue = string | ((p: Record<string, string>) => string);
 export type Catalog = Record<string, EnValue>;
 
 export function isLocale(v: unknown): v is Locale {
-  return v === "vi" || v === "en";
+  return LOCALE_IDS.has(v);
 }
 
 let current: Locale = DEFAULT_LOCALE;
@@ -53,6 +64,14 @@ export function resolveStartLocale(stored: unknown, file: unknown): { locale: Lo
 export function onLocaleChange(cb: (l: Locale) => void): () => void {
   listeners.add(cb);
   return () => listeners.delete(cb);
+}
+
+/** Accept-Language for the built-in account browser, so pages it opens follow the UI language. */
+export function acceptLanguageFor(locale: Locale): string {
+  if (locale === "zh") return "zh-CN,zh;q=0.9,en;q=0.8";
+  if (locale === "ja") return "ja-JP,ja;q=0.9,en;q=0.8";
+  if (locale === "vi") return "vi-VN,vi;q=0.9,en;q=0.8";
+  return "en-US,en;q=0.9";
 }
 
 /** Picks the first supported language of an HTTP `Accept-Language` header (q-values honoured), or null. */
@@ -159,10 +178,10 @@ function buildPatterns(): void {
   }
 }
 
-const cache = { en: new Map<string, string>() };
+const cache: Record<string, Map<string, string>> = { en: new Map(), zh: new Map(), ja: new Map() };
 const CACHE_MAX = 5000;
 
-function reverse(text: string, depth: number): string | null {
+function reverse(text: string, depth: number, catalog: Catalog): string | null {
   if (!patterns) buildPatterns();
   const candidates = [...(byPrefix!.get(text.slice(0, 2)) ?? []), ...openPatterns];
   // A template that starts with its own words is trusted over one that starts with a placeholder ("{alias} hết hạn
@@ -178,24 +197,24 @@ function reverse(text: string, depth: number): string | null {
   const params: Record<string, string> = {};
   best.p.names.forEach((n, i) => {
     const raw = best!.m[i + 1];
-    params[n] = depth < 2 ? translateText(raw, depth + 1) : raw;
+    params[n] = depth < 2 ? translateText(raw, depth + 1, catalog) : raw;
   });
-  return render(CATALOG[best.p.key], params);
+  return render(catalog[best.p.key], params);
 }
 
-function translateText(text: string, depth: number): string {
-  const exact = text.includes(CTX) ? undefined : CATALOG[text];
+function translateText(text: string, depth: number, catalog: Catalog): string {
+  const exact = text.includes(CTX) ? undefined : catalog[text];
   if (exact !== undefined) return render(exact, undefined);
   // Multi-line stored text (an error with a detail line): translate line by line.
-  if (text.includes("\n")) return text.split("\n").map((l) => (l.trim() ? translateText(l, depth) : l)).join("\n");
-  return reverse(text, depth) ?? joined(text, depth) ?? text;
+  if (text.includes("\n")) return text.split("\n").map((l) => (l.trim() ? translateText(l, depth, catalog) : l)).join("\n");
+  return reverse(text, depth, catalog) ?? joined(text, depth, catalog) ?? text;
 }
 
 /**
  * Stored text built from several catalog messages joined by " — " or " · " (a DNS step "Đã trỏ tới … — Tên miền trỏ
  * tới IP khác…", the quota line "5B token còn lại · không hết hạn · đã dùng 0 %"): translate each part (AC-APP-I18N-01).
  */
-function joined(text: string, depth: number): string | null {
+function joined(text: string, depth: number, catalog: Catalog): string | null {
   for (const sep of [" — ", " · "]) {
     if (!text.includes(sep)) continue;
     const parts = text.split(sep);
@@ -207,7 +226,7 @@ function joined(text: string, depth: number): string | null {
       for (let j = parts.length; j > i; j--) {
         if (i === 0 && j === parts.length) continue; // the whole text was already tried
         const piece = parts.slice(i, j).join(sep);
-        const tr = piece.trim() ? translateText(piece, depth) : piece;
+        const tr = piece.trim() ? translateText(piece, depth, catalog) : piece;
         if (tr !== piece || j === i + 1) {
           out.push(tr);
           changed ||= tr !== piece;
@@ -239,8 +258,8 @@ export function t(vi: string | null | undefined, params?: Params): string {
 
 /** Like t(), but prefers the English entry for `context` (`"Tài khoản@@nav"`) and falls back to the plain key. */
 export function tc(context: string, vi: string, params?: Params): string {
-  if (current === "en") {
-    const v = CATALOG[vi + CTX + context];
+  if (current !== "vi") {
+    const v = catalogFor(current)[vi + CTX + context];
     if (v !== undefined) return render(v, params);
   }
   return tl(current, vi, params);
@@ -250,8 +269,9 @@ export function tc(context: string, vi: string, params?: Params): string {
 export function tl(locale: Locale, vi: string | null | undefined, params?: Params): string {
   if (vi === null || vi === undefined) return "";
   if (locale === "vi") return params ? fill(vi, params) : vi;
+  const catalog = catalogFor(locale);
   if (params) {
-    const v = CATALOG[vi];
+    const v = catalog[vi];
     if (v === undefined) {
       missing.add(vi);
       return fill(vi, params);
@@ -259,12 +279,12 @@ export function tl(locale: Locale, vi: string | null | undefined, params?: Param
     return render(v, params);
   }
   if (!vi) return vi;
-  const hit = cache.en.get(vi);
+  const hit = cache[locale].get(vi);
   if (hit !== undefined) return hit;
-  const out = translateText(vi, 0);
-  if (out === vi && /[\u00c0-\u1ef9]/.test(vi) && CATALOG[vi] === undefined) missing.add(vi);
-  if (cache.en.size >= CACHE_MAX) cache.en.clear();
-  cache.en.set(vi, out);
+  const out = translateText(vi, 0, catalog);
+  if (out === vi && /[\u00c0-\u1ef9]/.test(vi) && catalog[vi] === undefined) missing.add(vi);
+  if (cache[locale].size >= CACHE_MAX) cache[locale].clear();
+  cache[locale].set(vi, out);
   return out;
 }
 
@@ -272,6 +292,6 @@ export function tl(locale: Locale, vi: string | null | undefined, params?: Param
 export function __resetI18nCaches(): void {
   patterns = null;
   byPrefix = null;
-  cache.en.clear();
+  for (const m of Object.values(cache)) m.clear();
   missing.clear();
 }

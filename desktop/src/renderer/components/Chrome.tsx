@@ -152,7 +152,7 @@ export function Sidebar({ collapsed }: { collapsed: boolean }) {
         </div>
       ) : (
         <div className="px-5 pb-3 pt-2">
-          <LanguageSwitch origin="sidebar" />
+          <LanguageSwitch origin="sidebar" compact />
         </div>
       )}
       <SidebarCredit collapsed={collapsed} />

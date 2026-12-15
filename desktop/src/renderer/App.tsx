@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useState } from "react";
-import { getLocale, setLocale, type Locale } from "@shared/i18n";
+import { getLocale, localeTag, setLocale, type Locale } from "@shared/i18n";
 import type { Snapshot } from "@shared/types";
 import { Sidebar, SystemBanners, TitleBar, Toasts } from "./components/Chrome";
 import { Confirm } from "./components/Overlay";
@@ -102,7 +102,7 @@ function useLanguage(): Locale {
   const lang = useUi((s) => s.snap?.settings.language ?? getLocale());
   if (getLocale() !== lang) setLocale(lang);
   useEffect(() => {
-    document.documentElement.lang = lang;
+    document.documentElement.lang = localeTag(lang);
     // The last screen-reader announcement was worded in the language before; it must not be read out in the new one.
     setState({ live: "" });
   }, [lang]);
