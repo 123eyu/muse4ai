@@ -14,10 +14,12 @@ Muse4AI is a free, open-source desktop app that turns each of your Muse accounts
 [**Guide**](https://muse4ai.andrewbabo.com/docs) ·
 [**For agents**](https://muse4ai.andrewbabo.com/agents) ·
 [Changelog](CHANGELOG.md) ·
-[Tiếng Việt](docs/README-vi.md)
+[Tiếng Việt](docs/README-vi.md) ·
+[简体中文](https://muse4ai.andrewbabo.com/zh/docs) ·
+[日本語](https://muse4ai.andrewbabo.com/ja/docs)
 
 ![license MIT](https://img.shields.io/badge/license-MIT-2D664D?style=flat-square)
-![version 2.1.0-beta.2 · public beta](https://img.shields.io/badge/version-2.1.0--beta.2%20%C2%B7%20public%20beta-B4762B?style=flat-square)
+![version 2.1.0-beta.4 · public beta](https://img.shields.io/badge/version-2.1.0--beta.4%20%C2%B7%20public%20beta-B4762B?style=flat-square)
 ![Windows 10 / 11](https://img.shields.io/badge/Windows-10%20%2F%2011-1A50D7?style=flat-square)
 ![Linux x64 experimental](https://img.shields.io/badge/Linux%20x64-experimental-5F5A52?style=flat-square)
 ![tests 1,243](https://img.shields.io/badge/tests-1%2C243-2D664D?style=flat-square)
@@ -25,6 +27,8 @@ Muse4AI is a free, open-source desktop app that turns each of your Muse accounts
 </div>
 
 > Muse4AI 2.0 is in public beta. Windows is tested with real Muse; the Linux build is experimental. Independent research project, not affiliated with Meta or Muse. It works with your own Muse account, and following Muse's terms is your responsibility. Not for commercial use.
+
+**2.1.0-beta.4:** [GitHub EXE · ZIP · Linux]([object Object]/releases/tag/v2.1.0-beta.4).
 
 ## One task, start to finish
 
@@ -34,7 +38,7 @@ You brief an employee by name, in plain words. The work becomes a task with a co
 
 ## Quick start
 
-1. **Install.** Windows 10 / 11: run the installer from the [download page](https://muse4ai.andrewbabo.com/download). It is not code-signed yet, so choose **More info → Run anyway** (the page lists the SHA-256). Linux x64, experimental: the `.tar.gz` on the same page — [Install on Linux](https://muse4ai.andrewbabo.com/docs/install-linux).
+1. **Install.** Windows 10 / 11: run the installer from the [download page](https://muse4ai.andrewbabo.com/download). Unsigned: **More info → Run anyway** (SHA-256 on download page). Linux x64, experimental: the `.tar.gz` on the same page — [Install on Linux](https://muse4ai.andrewbabo.com/docs/install-linux).
 2. **Add a Muse account.** Open **Accounts → Add account** and sign in to Muse in the window that opens. [Step by step](https://muse4ai.andrewbabo.com/docs/add-muse-account).
 3. **Create an employee.** Open **Employees → Create employee**, pick that account and a handle such as `@scriptwriter`. [Muse employees](https://muse4ai.andrewbabo.com/docs/employees).
 4. **Connect your agent.** Open **Settings → API & agent**. Point an MCP agent at the address below and approve it with the 6-digit code it shows, or create an API key (`msk_…`). [Setup for each agent](https://muse4ai.andrewbabo.com/agents).

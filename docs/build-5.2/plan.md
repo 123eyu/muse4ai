@@ -10,3 +10,6 @@ Bằng chứng nằm trong evidence/, sổ trạng thái ledger.md. Không cổn
 
 ## Tiến độ cuối
 7/7 AC required đạt (100%). P1 dịch/SSOT, P2 bộ cài, P3 kiểm thực, P4 phát hành GitHub và P5 web/updater + cộng đồng đều DONE. Không có task required chưa kiểm. Chi tiết và giới hạn trong ledger.md.
+
+## Chốt theo yêu cầu 15:37 UTC
+README hiện hành + 3 gói GitHub được kiểm lại; thêm 4 opt-in thật; giữ tag/binary beta.4. Commit private và mirror public với overlay README; chỉ báo xong sau Audit public kết thúc success. Không merge PR #15 vì chỉ dẫn giữ mở trước đó.
