@@ -11,6 +11,7 @@
   "zh/guide/create-image",
   "zh/guide/queue",
   "zh sidebar fits",
+  "zh search",
   "ja/studio",
   "ja/queue",
   "ja/batch",
@@ -22,5 +23,7 @@
   "ja/guide/create-image",
   "ja/guide/queue",
   "ja sidebar fits",
-  "saved ja"
+  "ja search",
+  "saved ja",
+  "restart keeps ja"
 ]

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { collect } from "../scripts/i18n/extract";
+import { routeByPath } from "./routes";
 import { HOME } from "./copy";
 import { pick, registerLocale } from "./i18n";
 import ja from "./locales/ja";
@@ -20,6 +21,10 @@ describe("Chinese and Japanese dictionaries", () => {
     it(`${locale}: the homepage clip labels are translated and the page shows the English clips`, () => {
       registerLocale(locale, dict);
       expect(HOME.mediaLocale(locale)).toBe("en");
+      for (const path of ["/docs/install", "/use-cases/short-ads", "/agents/cursor"]) {
+        const route = routeByPath(path); expect(route).toBeDefined();
+        expect(pick(route!.title, locale)).toMatch(/[\u3040-\u30ff\u4e00-\u9fff]/);
+      }
       for (const s of HOME.showcase.en) expect(pick({ en: s.label, vi: s.label }, locale)).not.toBe(s.label);
     });
   }

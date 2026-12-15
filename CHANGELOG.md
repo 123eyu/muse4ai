@@ -5,6 +5,16 @@ All notable changes to Muse4AI, newest first. Downloads and the Vietnamese notes
 
 <!-- Generated from content/site.ts (RELEASES) by `bun scripts/changelog.ts`. Edit the release notes there, not here. -->
 
+## 2.1.0-beta.4 — 2026-12-15
+
+- Simplified Chinese and Japanese join English and Vietnamese across the app, website and built-in guide. Choose your language in setup or change it in Settings; updating keeps your saved language and local data.
+- The built-in Muse account browser sends the interface language to websites. External pages may still follow the language saved in your Muse account. Screenshots and sample films on the Chinese and Japanese pages currently use English.
+- Thanks to BlindTechLab for the Simplified Chinese contribution in PR #25. Japanese translations received automated checks and a wording review, but have not been reviewed by a native speaker. Community corrections are welcome.
+
+Installer `muse4ai-setup-win-x64.exe` · 176.2 MB · SHA-256 `35DBEDEA0348BD9932027436D29D54DA0096B059BCD06FDCFD938A64D9B19C28`
+
+Linux x64 archive (experimental) `muse4ai-linux-x64.tar.gz` · 139.5 MB · SHA-256 `2164ab0c7e3464a4c44f21c49ce06787cbcc87f290397975b1ca16ca66eaaf23`
+
 ## 2.1.0-beta.3 — 2026-12-08
 
 - Adding or opening an account behind a proxy that does not answer no longer looks like nothing happened or shows a blank window. The Muse window opens straight away and, if the page cannot load, explains that the proxy failed, what to check and offers Try again. The app never switches to a direct connection on its own.

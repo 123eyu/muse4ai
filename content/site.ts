@@ -33,6 +33,38 @@ export const AUTHOR: Author = {
 /** Newest first. `url = null` keeps the download page in "private beta" mode. */
 export const RELEASES: Release[] = [
   {
+  "version": "2.1.0-beta.4",
+  "date": "2026-12-15",
+  "bytes": 176240355,
+  "sha256": "35DBEDEA0348BD9932027436D29D54DA0096B059BCD06FDCFD938A64D9B19C28",
+  "url": "/__l5e/assets-v1/f6d2bf11-62d6-4ebe-ac77-518e7770d8c8/muse4ai-setup-win-x64.exe",
+  "linux": {
+    "url": "/__l5e/assets-v1/cb477c49-5679-4c81-b2d2-26c4d3446cc5/muse4ai-linux-x64.tar.gz",
+    "bytes": 139543520,
+    "sha256": "2164ab0c7e3464a4c44f21c49ce06787cbcc87f290397975b1ca16ca66eaaf23"
+  },
+  "notes": [
+    {
+      "en": "Simplified Chinese and Japanese join English and Vietnamese across the app, website and built-in guide. Choose your language in setup or change it in Settings; updating keeps your saved language and local data.",
+      "vi": "Tiếng Trung giản thể và tiếng Nhật được thêm bên cạnh Anh và Việt trên app, website và hướng dẫn tích hợp. Chọn ngôn ngữ trong bộ cài hoặc đổi ở Cài đặt; cập nhật giữ lựa chọn đã lưu và dữ liệu trên máy.",
+      "zh": "应用、网站和内置指南新增简体中文和日语，保留英语与越南语。可在安装程序中选择语言，或在设置中更改；更新会保留已保存的语言和本地数据。",
+      "ja": "アプリ、ウェブサイト、内蔵ガイドに簡体字中国語と日本語を追加しました。英語とベトナム語も引き続き使えます。インストーラーまたは設定で言語を選択できます。更新時は保存した言語とローカルデータを保持します。"
+    },
+    {
+      "en": "The built-in Muse account browser sends the interface language to websites. External pages may still follow the language saved in your Muse account. Screenshots and sample films on the Chinese and Japanese pages currently use English.",
+      "vi": "Trình duyệt tài khoản Muse tích hợp gửi ngôn ngữ giao diện đến website. Trang ngoài vẫn có thể ưu tiên ngôn ngữ đã lưu trong tài khoản Muse. Ảnh hướng dẫn và phim minh hoạ trên trang Trung/Nhật tạm dùng bản tiếng Anh.",
+      "zh": "内置 Muse 账号浏览器会向网站发送界面语言。外部页面仍可能优先使用 Muse 账号中保存的语言。中文和日语页面目前使用英文截图与示例视频。",
+      "ja": "内蔵Museアカウントブラウザーは、ウェブサイトにインターフェースの言語を送信します。外部ページではMuseアカウントに保存された言語が優先される場合があります。中国語・日本語ページのスクリーンショットとサンプル動画は、現在英語版を使用しています。"
+    },
+    {
+      "en": "Thanks to BlindTechLab for the Simplified Chinese contribution in PR #25. Japanese translations received automated checks and a wording review, but have not been reviewed by a native speaker. Community corrections are welcome.",
+      "vi": "Cảm ơn BlindTechLab đã đóng góp tiếng Trung giản thể trong PR #25. Bản dịch Nhật đã được kiểm tự động và hiệu đính câu chữ, nhưng chưa có người bản ngữ duyệt. Mọi góp ý từ cộng đồng đều được hoan nghênh.",
+      "zh": "感谢 BlindTechLab 在 PR #25 中贡献简体中文翻译。日语翻译经过自动检查和文字校对，但尚未由母语使用者审核。欢迎社区提出修正建议。",
+      "ja": "PR #25で簡体字中国語の翻訳を提供してくださったBlindTechLabに感謝します。日本語訳は自動チェックと表現の見直しを行いましたが、日本語母語話者によるレビューはまだありません。コミュニティからの修正提案を歓迎します。"
+    }
+  ]
+},
+  {
     version: "2.1.0-beta.3",
     date: "2026-12-08",
     bytes: 175060587,
