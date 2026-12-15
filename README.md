@@ -28,7 +28,7 @@ Muse4AI is a free, open-source desktop app that turns each of your Muse accounts
 
 > Muse4AI 2.0 is in public beta. Windows is tested with real Muse; the Linux build is experimental. Independent research project, not affiliated with Meta or Muse. It works with your own Muse account, and following Muse's terms is your responsibility. Not for commercial use.
 
-**2.1.0-beta.4:** [GitHub EXE · ZIP · Linux]([object Object]/releases/tag/v2.1.0-beta.4).
+**2.1.0-beta.4:** [GitHub EXE · ZIP · Linux](https://github.com/andrew-babo/muse4ai/releases/tag/v2.1.0-beta.4).
 
 ## One task, start to finish
 

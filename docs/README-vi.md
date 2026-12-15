@@ -28,7 +28,7 @@ Muse4AI là app máy tính miễn phí, mã nguồn mở, biến mỗi tài kho�
 
 > Muse4AI 2.0 đang ở bản beta công khai. Bản Windows đã kiểm với Muse thật; bản Linux là bản thử nghiệm. Dự án nghiên cứu độc lập, không liên kết với Meta hay Muse. App dùng tài khoản Muse của chính bạn, và bạn tự chịu trách nhiệm tuân theo điều khoản của Muse. Dự án không nhằm mục đích thương mại.
 
-**2.1.0-beta.4:** [EXE Windows, ZIP và tar.gz Linux trên GitHub]([object Object]/releases/tag/v2.1.0-beta.4). App, bộ cài và hướng dẫn hỗ trợ English, Tiếng Việt, 简体中文 và 日本語. Chọn ngôn ngữ khi cài hoặc trong Cài đặt; hướng dẫn Trung/Nhật tạm dùng ảnh tiếng Anh.
+**2.1.0-beta.4:** [EXE Windows, ZIP và tar.gz Linux trên GitHub](https://github.com/andrew-babo/muse4ai/releases/tag/v2.1.0-beta.4). App, bộ cài và hướng dẫn hỗ trợ English, Tiếng Việt, 简体中文 và 日本語. Chọn ngôn ngữ khi cài hoặc trong Cài đặt; hướng dẫn Trung/Nhật tạm dùng ảnh tiếng Anh.
 
 ## Một việc, từ đầu đến cuối
 
