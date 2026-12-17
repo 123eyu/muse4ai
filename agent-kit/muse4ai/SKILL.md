@@ -33,6 +33,10 @@ Muse videos are short clips (about 8–10 seconds, 1280×720). For a longer piec
 
 Call `muse_chat` with the `prompt` (sent verbatim), optional `attachments`, and a unique `request_id`. You get Muse's answer text exactly as Muse wrote it, any files it attached, and a `conversation_id` you can pass next time to continue the same conversation. Muse4AI does not check facts: verify important claims yourself. All jobs on one Muse account share that account's Muse memory.
 
+### Muse asks a follow-up (2.1.1-beta.2 and later)
+
+Read `result.choices` for verified option labels; do not infer buttons from prose or execute a widget payload. Within the user's delegated scope, send an offered label or your own answer with `muse_chat` and the same `conversation_id` (new request id for the new message). A media job can return text and choices in `needs_review`/`failed`, or alongside a succeeded video: continue its conversation rather than resubmitting the original generation. Internal widget markers are not public ids. If permissions, credentials, verification, region or quota block the next step, return that limit to the user.
+
 ## Give a task to a Muse employee
 
 Muse4AI 2.1 and later can hold Muse employees: each is a persistent identity with its own memory, skills and files, working on one of the user's Muse accounts at a time. If `employee_list` is among your tools, the user has them.
@@ -41,6 +45,9 @@ Muse4AI 2.1 and later can hold Muse employees: each is a persistent identity wit
 2. Call `task_create` with `employee`, `prompt` and a **unique `request_id`**. You get a task code such as `V-0012` in `task.id`. If the call is cut off, send exactly the same call with the same `request_id`: you get the same task back and nothing is sent to Muse twice.
 3. Wait with `task_wait` and the task code (50 seconds by default, 120 at most) until `status` is `done`, `failed` or `cancelled`. `timed_out: true` is not an error: call `task_wait` again with the same code.
 4. Read `task.result.text` (Muse's answer exactly as written) and `task.result.files`. Continue a task that is done with `task_reply`.
+
+On 2.1.1-beta.2+, `task.result.choices` carries verified options. An agent may choose within the user's delegated scope and send the label or its own answer with `task_reply`. When the user explicitly delegates safe automatic continuation, `task_create` accepts `autonomous: true` (default false): Muse decides within the original task, at most six additional turns in the same conversation. The budget and each turn's `origin` survive restarting. This only reacts to structured option widgets, not every prose question. It does not grant permission to publish, pay, delete unrelated data, change accounts or bypass verification/limits. Do not create both an automatic continuation and your own reply to the same unfinished turn.
+
 
 Never create a second task because the first is slow, is `waiting_account` or failed, and never call `task_rerun` on your own: tell the user and ask first. After an employee changes account its earlier Muse conversation does not move with it; a follow-up then starts a new conversation with a short summary. Details, permissions and REST routes: `references/employees.md`.
 

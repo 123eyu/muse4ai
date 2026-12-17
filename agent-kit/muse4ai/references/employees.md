@@ -12,6 +12,10 @@ Muse4AI is a non-commercial, open-source research project and is not affiliated 
 4. Read `task.result.text` (Muse's answer, verbatim) and `task.result.files` (each with a `download_url`).
 5. `task_reply` to continue a task that is done.
 
+## Option follow-ups (2.1.1-beta.2+)
+
+`task.result.choices` and each turn's `answer.choices` contain verified `{options: string[]}` labels. Reply with a label or your own scoped answer through `task_reply`; never execute widget code or invent an action endpoint. With explicit user delegation, pass `autonomous: true` when creating the task. Muse chooses within the original request through new same-conversation turns (six total at most). `autonomous`, `auto_reply_count` and turn `origin` show what happened. Cancellation stops further automatic turns; a lost or changed conversation never silently starts another automatic one. Plain-text questions still need the agent or user to reply. This is a new follow-up, never a resend of an uncertain generation.
+
 ## Rules
 
 - One assignment, one `request_id`. If a `task_create` call is cut off, send exactly the same call with the same `request_id`: you get the same task back and nothing is sent to Muse twice. Never assign the work again under a new id "to be sure".
@@ -42,7 +46,7 @@ Base `http://127.0.0.1:47821/v1`, header `Authorization: Bearer msk_YOUR_KEY`. A
 |---|---|---|---|
 | `employee_list` | `GET /v1/employees` | read | Employees: `handle`, `name`, `description`, `status`, `open_tasks`, `running_tasks`. |
 | `employee_get` | `GET /v1/employees/{ref}` | read | One employee by handle, id (`em_…`) or exact name. |
-| `task_create` | `POST /v1/tasks` | generate | Give a task: `employee`, `prompt` (1–32,000 characters), `title` (≤ 120), `request_id` (≤ 100), `wait_seconds` (0–120). REST takes the id in the `Idempotency-Key` header or as `request_id` in the body. |
+| `task_create` | `POST /v1/tasks` | generate | Give a task: `employee`, `prompt` (1–32,000 characters), `title` (≤ 120), `request_id` (≤ 100), `wait_seconds` (0–120), `autonomous` (boolean, default false; 2.1.1-beta.2+). REST takes the id in the `Idempotency-Key` header or as `request_id` in the body. |
 | `task_wait` | `GET /v1/tasks/{code}/wait` | read | Wait until the task ends: `timeout_seconds` 1–120, default 50 (REST: `?timeout=`, 0–120). |
 | `task_get` | `GET /v1/tasks/{code}` | read | The task with every turn, answer, file link and its log. |
 | `task_list` | `GET /v1/tasks` | read | Tasks, newest first: `employee`, `status`, `before`, `limit` (≤ 100). |
