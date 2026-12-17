@@ -18,6 +18,21 @@ async function signedOut(result: "in" | "needs_user" | "no_offer") {
 }
 
 describe("H53-03 remembered-account re-login", () => {
+  it("an explicit check also tries once for an account already stored as needs_login", async () => {
+    h = makeHarness({ cfg: () => ({ resumeLogin: "needs_user" }) });
+    const [id] = await seedAccounts(h, ["Thử đăng nhập"]);
+    h.repo.updateAccount(id, { state: "needs_login" });
+    h.fakeCfg(id).script = [{ phase: "session", error: "SESSION_EXPIRED" }];
+    vi.useFakeTimers();
+    await h.coord.checkSession(id, true);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(h.adapters.get(id)!.resumeCalls).toBe(1);
+    expect(h.notices.filter((n) => n.kind === "needs_login")).toHaveLength(1);
+    h.fakeCfg(id).script = [{ phase: "session", error: "SESSION_EXPIRED" }];
+    await h.coord.checkSession(id, true);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(h.adapters.get(id)!.resumeCalls).toBe(1);
+  });
   it("waits for the failed check's lease, clicks once, verifies session and returns ready without a notice", async () => {
     const id = await signedOut("in");
     expect(h.repo.getAccount(id)!.state).toBe("needs_login");

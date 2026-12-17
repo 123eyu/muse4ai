@@ -637,30 +637,22 @@ export class Coordinator {
     const before = this.repo.getAccount(id);
     const a = this.repo.updateAccount(id, patch);
     this.emitAccount(id);
+    // An explicit check may find an account that was already signed out when this version was installed.
+    // Start its sole attempt too; subsequent failed checks keep the existing notice rather than clicking again.
+    if (before?.state === "needs_login" && patch.state === "needs_login" && !opts.silent) this.tryAutoRelogin(id);
     if (before && patch.state && patch.state !== before.state) {
       if (patch.state !== "needs_login") {
         this.autoLoginRuns.get(id)?.abort();
         this.autoLoginRuns.delete(id);
       }
+      if (patch.state === "ready") this.autoLoginTried.delete(id);
       if (opts.silent) {
         this.requestSchedule();
         return a;
       }
-      if (patch.state === "ready") this.autoLoginTried.delete(id);
       if (patch.state === "needs_login") {
         // One automatic “Log in” on the remembered account per sign-out; the user is told only when that did not work.
-        if (before.state !== "logging_in" && before.state !== "takeover" && !this.autoLoginTried.has(id) && this.canResumeLogin(id)) {
-          this.autoLoginTried.add(id);
-          const abort = new AbortController();
-          this.autoLoginRuns.set(id, abort);
-          void this.autoRelogin(id, abort).catch((e) => {
-            this.d.log("warn", "account", "automatic re-login failed", { id, error: redact(e) });
-            const cur = this.repo.getAccount(id);
-            if (!this.stopped && !abort.signal.aborted && cur?.state === "needs_login" && this.autoLoginRuns.get(id) === abort) this.notifyNeedsLogin(cur);
-          }).finally(() => {
-            if (this.autoLoginRuns.get(id) === abort) this.autoLoginRuns.delete(id);
-          });
-        } else this.notifyNeedsLogin(a);
+        if (before.state === "logging_in" || before.state === "takeover" || !this.tryAutoRelogin(id)) this.notifyNeedsLogin(a);
       }
       if (patch.state === "checkpoint") this.d.notify({ kind: "checkpoint", title: `${a.alias} cần xác minh`, body: "Muse yêu cầu xác minh tài khoản", route: `/accounts/${id}/takeover` });
       if (patch.state === "limit_reached") this.notifyQuota(a);
@@ -668,6 +660,21 @@ export class Coordinator {
       this.requestSchedule();
     }
     return a;
+  }
+
+  private tryAutoRelogin(id: string): boolean {
+    if (this.stopped || this.autoLoginTried.has(id) || !this.canResumeLogin(id)) return false;
+    this.autoLoginTried.add(id);
+    const abort = new AbortController();
+    this.autoLoginRuns.set(id, abort);
+    void this.autoRelogin(id, abort).catch((e) => {
+      this.d.log("warn", "account", "automatic re-login failed", { id, error: redact(e) });
+      const cur = this.repo.getAccount(id);
+      if (!this.stopped && !abort.signal.aborted && cur?.state === "needs_login" && this.autoLoginRuns.get(id) === abort) this.notifyNeedsLogin(cur);
+    }).finally(() => {
+      if (this.autoLoginRuns.get(id) === abort) this.autoLoginRuns.delete(id);
+    });
+    return true;
   }
 
   private canResumeLogin(id: string): boolean {
