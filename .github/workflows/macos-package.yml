@@ -1,0 +1,56 @@
+name: macOS zip (experimental)
+
+# Issue #29: the unsigned, experimental macOS build. Built and started once on a macOS runner whenever desktop/
+# changes, like the Windows installer and the Linux archive. Not part of a release.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - '**'
+    paths:
+      - 'desktop/**'
+      - '.github/workflows/macos-package.yml'
+  pull_request:
+    paths:
+      - 'desktop/**'
+      - '.github/workflows/macos-package.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-zip-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  macos:
+    name: macOS zip (Apple silicon)
+    runs-on: macos-14
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - name: Install desktop dependencies
+        run: npm ci
+      - name: Build the macOS zip
+        env:
+          MAC_ARCH: arm64
+        run: npm run package:mac
+      - name: Smoke test (unpack, signature, start once, command line, quit)
+        run: bash e2e/macos-smoke.sh release/*-mac-arm64.zip "$(node -p "require('./package.json').version")"
+      - name: Upload the macOS zip
+        uses: actions/upload-artifact@v7
+        with:
+          name: Muse4AI-macOS-arm64-${{ github.run_number }}
+          path: |
+            desktop/release/*-mac-arm64.zip
+            desktop/release/*-mac-arm64.zip.sha256
+          if-no-files-found: error
+          retention-days: 14
