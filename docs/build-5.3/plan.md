@@ -14,3 +14,5 @@ Phát hành theo hai phần: 2.1.1-beta.1 là bản vá video và đăng nhập,
 Beta.2 chứa giữ lời media review + MCP conversation text đã kiểm; beta.1 không thay tag. Dựng CI/tag riêng, chờ contract widget không chặn bản vá không quảng cáo tự quyết.
 
 R2 17/12 06:41: Hợp đồng widgets đã đo; triển khai normalize + persisted labels + UI/REST/MCP, công tắc tự quyết theo việc. 3/6 vẫn PASS; H53-04/05 chờ UI và Muse thật; H53-06 chờ hồi quy trên lock an toàn và CI/tag beta.2. Reviewer độc lập: completion atomic đã sửa và có test crash/recover. Không kích hoạt auto từ câu hỏi thuần văn bản; đây là giới hạn công bố rõ.
+
+06:59: UI Electron thật đã đạt; còn Muse thật tự quyết và CI/tag phát hành. 1307 tests PASS qua ba shard trên cùng mã, 7 opt-in skip. Chạy giới hạn worker trên CI, giữ đủ soak 50×30.

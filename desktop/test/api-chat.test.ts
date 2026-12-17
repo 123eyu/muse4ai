@@ -87,6 +87,14 @@ describe("AC-AGT-02 — POST /v1/references for documents", () => {
 });
 
 describe("AC-AGT-03/04 — results and conversations", () => {
+  it("H53-04: a succeeded video keeps its file plus options and its owner's conversation", async () => {
+    await setup({ gw: () => ({ reply: () => ({ text: "Here is your video. Choose a next step.", choices: [{ options: ["Extend", "Keep this version"] }], files: [{ name: "clip.mp4", mime: "video/mp4", bytes: fixtureMedia("video", 0) }] }) }) });
+    const first = await rig!.req("POST", "/v1/jobs", { token: rig!.gen, json: { kind: "video", prompt: "Animate", account: "Mây" } });
+    const done = await untilJob(first.json.jobs[0].id, rig!.gen);
+    expect(done.json).toMatchObject({ status: "succeeded", result: { text: "Here is your video. Choose a next step.", choices: [{ options: ["Extend", "Keep this version"] }] } });
+    expect(done.json.outputs).toHaveLength(1); expect(done.json.outputs[0].kind).toBe("video"); expect(done.json.conversation_id).toMatch(/^mc_/);
+  });
+
   it("H53-04: a video question is reviewable, preserves the exact reply and continues in its owner's same conversation", async () => {
     const question = "Choose Gentle spin, Camera push-in, or Still image.\n[[hatch_widget:widget-1234]]";
     const [may] = await setup({ gw: () => ({ reply: (_prompt, _items, turn) => ({ text: turn === 0 ? question : "Selected: Gentle spin", choices: turn === 0 ? [{ options: ["Gentle spin", "Camera push-in", "Still image"] }] : [] }) }) });

@@ -523,8 +523,19 @@ export class HttpJobRunner {
     let job = this.o.repo.getJob(jobId)!;
     if (job.state !== "downloading") job = this.o.setJob(job, "downloading");
     const text = turn.assistant?.text ?? "";
-    job = this.o.setJob(job.id, job.state, { choices: turn.choices ?? [] });
-    if (job.kind !== "chat") return this.collectMedia(job, accountId, turn, files, signal, fail, earlier);
+    if (turn.choices?.length || job.choices?.length) job = this.o.setJob(job.id, job.state, { choices: turn.choices ?? [] });
+    if (job.kind !== "chat") {
+      if (job.choices?.length) {
+        const cut = truncateUtf8(text);
+        if (cut.truncated) {
+          const stored = await this.o.media().storeChatOutput({ jobId, n: 1, bytes: new TextEncoder().encode(text), declaredName: "tra-loi-day-du.md", declaredMime: "text/markdown", declaredBytes: null, at: this.o.now(), existingShas: this.o.repo.assetsForJob(jobId).map(a => a.sha256) });
+          if (!("duplicateOf" in stored)) this.insertOutput(job, accountId, stored);
+        }
+        const conversationId = job.conversationId ?? (job.remoteSessionId ? this.o.repo.ensureChatConversation(accountId, `${GW_CONV_PREFIX}${job.remoteSessionId}`, job.apiKeyId) : null);
+        job = this.o.setJob(job.id, job.state, { resultText: cut.text, resultTextTruncated: cut.truncated, conversationId });
+      }
+      return this.collectMedia(job, accountId, turn, files, signal, fail, earlier);
+    }
     // Chat: the text + every file Muse attached to this turn (R83).
     const cut = truncateUtf8(text);
     const { kept, truncated } = limitOutputs(files.map((f) => ({ ...f, byteLen: f.byteLen })));

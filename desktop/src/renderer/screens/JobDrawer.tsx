@@ -261,7 +261,7 @@ export function JobDrawer() {
                 {job.errorClass && ERROR_HINT[job.errorClass] && job.state === "failed" && <p className="mt-1 text-sm text-ink">{t("Gợi ý: {value}", { value: t(ERROR_HINT[job.errorClass]) })}</p>}
               </section>
             )}
-            {((job.kind === "chat" && job.state === "completed") || (job.resultText && ["needs_review", "failed"].includes(job.state))) && (
+            {(((job.kind === "chat" || !!job.choices?.length) && job.state === "completed") || (job.resultText && ["needs_review", "failed"].includes(job.state))) && (
               <section>
                 <h3 className="mb-2 text-sm font-medium text-ink-2">{t("Câu trả lời")}</h3>
                 <ChatAnswer job={job} files={data.assets.filter((a) => a.kind === "file")} alias={acc?.alias ?? null} />

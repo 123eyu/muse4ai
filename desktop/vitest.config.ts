@@ -10,5 +10,6 @@ export default defineConfig({
     setupFiles: ["test/setup-locale.ts"],
     testTimeout: 20000,
     pool: "forks",
+    maxWorkers: 2, // Keep bounded CI soak/CLI timings independent of runner core count.
   },
 });
