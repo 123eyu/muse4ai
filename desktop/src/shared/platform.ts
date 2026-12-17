@@ -87,3 +87,22 @@ export function linuxLaunchTarget(execPath: string, exists: (p: string) => boole
   const launcher = `${i >= 0 ? execPath.slice(0, i) : "."}/muse4ai`;
   return launcher !== execPath && exists(launcher) ? launcher : execPath;
 }
+
+// ---------------------------------------------------------------- macOS (experimental build)
+
+/**
+ * The application menu by platform. Windows and Linux have none (the app lives in the window and the tray). macOS
+ * keeps the standard App, Edit and Window menus: there the Edit menu is what makes ⌘C/⌘V/⌘X/⌘A work in text
+ * fields, and the App menu's Quit (⌘Q) goes through `before-quit`, the same path as tray › Quit.
+ */
+export function appMenuRoles(platform: string): Array<"appMenu" | "editMenu" | "windowMenu"> | null {
+  return platform === "darwin" ? ["appMenu", "editMenu", "windowMenu"] : null;
+}
+
+/**
+ * The scale factor the tray picture is read with. `resources/tray.png` is 32×32: macOS draws a menu-bar picture at
+ * its size in points, so read at 2× it is a sharp 16-point icon instead of a 32-point one twice the height of the bar.
+ */
+export function trayScaleFactor(platform: string): number {
+  return platform === "darwin" ? 2 : 1;
+}
