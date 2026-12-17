@@ -18,3 +18,5 @@ R2 17/12 06:41: Hợp đồng widgets đã đo; triển khai normalize + persist
 06:59: UI Electron thật đã đạt; còn Muse thật tự quyết và CI/tag phát hành. 1307 tests PASS qua ba shard trên cùng mã, 7 opt-in skip. Chạy giới hạn worker trên CI, giữ đủ soak 50×30.
 
 07:16: H53-04/05 PASS trên Muse thật (mã hiện tại qua Coordinator/HttpRunner/TaskService lab riêng): Muse trả Soft lighting/Bright lighting, tự quyết chọn Soft lighting it is, 2 lượt cùng hội thoại/tài khoản. Sáu lượt và reload đã kiểm riêng Electron renderer thật với fake Muse. Tiến độ 5/6; chỉ H53-06 chờ tagged CI 49998321784 và bộ cài beta.2 + web/updater. #27 giữ mở để người báo xác nhận, không khẳng định mọi lỗi provider đã hết.
+
+Final: 6/6 required AC PASS. Tagged beta.2, Windows upgrade, public downloads/CDN full hashes, live four-language website/updater and Audit all verified. See ledger for evidence and retained limits; #27 remains open for reporter confirmation, #29 awaits external contribution.
