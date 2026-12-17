@@ -6,7 +6,7 @@
 4. Hồi quy, mirror GitHub, CI Windows/Linux, phát hành bản mới và nâng máy thử; H53-06.
 5. Kiểm Muse thật trên bản mới, web/updater, trả lời #27; H53-01/03/06.
 
-Tiến độ 17/12: 1/6 AC PASS (H53-02). H53-01 có kiểm thu ảnh thật từ lượt trước, cần kiểm ảnh gốc trên bản mới; H53-03 đã kiểm riêng + DOM, cần Muse thật; H53-04/05 chưa làm, cần xác nhận dạng nút Muse thật; H53-06 đang dựng beta.5.
+Tiến độ 17/12: 2/6 AC PASS (H53-01/02). H53-03: no_offer đã kiểm trong app thật, successful recovery chưa kiểm. H53-04: text continuation và ownership đạt; widget metadata bị chặn. H53-05 chờ contract, không tạo công tắc hình thức. H53-06: CI tag và ba gói checksum đạt; chuẩn bị publish beta.1 + kiểm web.
 Bằng chứng và giới hạn ghi trong ledger.md. Không dựng lại beta.4 hay đổi tag cũ.
 
 Phát hành theo hai phần: 2.1.1-beta.1 là bản vá video và đăng nhập, chỉ công bố sau kiểm thật, không quảng cáo nút/tự quyết chưa làm. Các tag 2.1.0-beta.5/6 chưa phát hành: lần đầu thiếu phụ thuộc ở bốn fixture driver; lần sau quy tắc changelog từ chối bỏ qua hai số beta. Không di chuyển tag cũ hoặc nới bài kiểm; dùng bản vá kế tiếp theo đúng quy tắc phiên bản hiện có. Nối tiếp lựa chọn làm sau khi có bằng chứng upstream, không đoán action payload. Website giữ beta.4 tới khi bộ cài mới được kiểm đủ; một test đồng bộ phiên bản sẽ tạm không đạt trong khoảng này, không đổi kỳ vọng để che lỗi.

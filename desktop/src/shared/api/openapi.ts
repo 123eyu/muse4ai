@@ -190,7 +190,7 @@ export function openApiDocument(version: string, staff = true): Record<string, u
             prompt: { type: "string" },
             path: { type: ["string", "null"], enum: ["http", "ui", null], description: "How the send went to Muse (direct channel or the Muse web page)" },
             conversation_id: { type: ["string", "null"], description: "App handle of the Muse conversation (opaque, mc_…)" },
-            result: { type: ["object", "null"], properties: { text: { type: "string" }, text_truncated: { type: "boolean" } }, description: "Chat only, when succeeded: Muse's answer verbatim (≤ 1 MiB; the full text is a .md output when cut). Not verified by the app" },
+            result: { type: ["object", "null"], properties: { text: { type: "string" }, text_truncated: { type: "boolean" } }, description: "Muse's answer verbatim for succeeded chats or finished media turns in needs_review/failed (≤ 1 MiB; the full text is a .md output when cut). Use conversation_id to reply in the same conversation. Not verified by the app; widget actions are not exposed" },
             warnings: { type: "array", items: { type: "string", enum: ["outputs_truncated"] } },
             status: { type: "string", enum: ["queued", "running", "needs_review", "succeeded", "failed", "cancelled"] },
             state: { type: "string", description: "Internal state (queued, preparing, submitting, generating, downloading, …)" },

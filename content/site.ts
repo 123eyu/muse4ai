@@ -33,6 +33,38 @@ export const AUTHOR: Author = {
 /** Newest first. `url = null` keeps the download page in "private beta" mode. */
 export const RELEASES: Release[] = [
   {
+    version: "2.1.1-beta.1",
+    date: "2026-12-17",
+    bytes: 176250743,
+    sha256: "FBBED1C8CD6F0F356A170763C73641E680B3FA07C7DDFEB69FA24BB38D244338",
+    url: "/__l5e/assets-v1/d4fa1173-2a41-4384-bc21-312f8d0a4c12/muse4ai-setup-win-x64.exe",
+    linux: {
+      url: "/__l5e/assets-v1/207d2677-18b6-4ed4-92cd-099514e25d86/muse4ai-linux-x64.tar.gz",
+      bytes: 139559669,
+      sha256: "4fdfecf01f0ac2fc67e140f8a1b6863e31d3185bc60af119d732e266ee82a438",
+    },
+    notes: [
+      {
+        en: "Large PNG/JPEG references are resized to fit Muse's direct channel without changing the original file. Live Windows checks produced videos from 5 MB and 7.49 MB inputs. A video showing only its cover is no longer immediately rejected as an image; the page is reopened once before a bounded review handoff.",
+        vi: "Ảnh tham chiếu PNG/JPEG lớn được thu cho vừa kênh trực tiếp của Muse, không đổi tệp gốc. Kiểm thật trên Windows đã tạo video từ ảnh 5 MB và 7,49 MB. Video mới hiện ảnh bìa không còn bị kết luận ngay là ảnh; app mở lại trang một lần trước khi hết thời gian và chuyển Cần xem.",
+        zh: "较大的 PNG/JPEG 参考图会缩小以符合 Muse 直连通道的限制，原始文件保持不变。Windows 实测已从 5 MB 和 7.49 MB 的图片生成视频。仅显示封面的视频不会立即被判定为图片；应用会重新打开页面一次，超时后交由用户检查。",
+        ja: "大きなPNG/JPEG参照画像は、元のファイルを変更せずにMuseの直接接続に収まるよう縮小します。Windowsで5 MBと7.49 MBの画像から動画を生成できました。表紙だけ表示された動画を直ちに画像と判定せず、ページを一度開き直し、制限時間後は確認待ちにします。",
+      },
+      {
+        en: "After a session expires, the app attempts Log in once only when Muse offers one remembered account. Passwords, verification and account switching remain user-controlled. Two signed-out accounts correctly handed back to the user when no remembered-login offer was available; successful automatic recovery still needs live verification.",
+        vi: "Khi hết phiên, app thử Log in đúng một lần nếu Muse đưa ra một tài khoản đã nhớ. Mật khẩu, xác minh và đổi tài khoản vẫn do người dùng xử lý. Hai tài khoản hết phiên đã được trả lại cho người dùng đúng khi không có thẻ đăng nhập đã nhớ; trường hợp tự vào thành công còn cần kiểm thật.",
+        zh: "会话过期后，只有当 Muse 显示一个已记住的账号时，应用才会尝试登录一次。密码、验证和切换账号仍由用户处理。两个已退出登录的账号在没有可用登录卡片时正确交回用户处理；自动恢复成功的场景仍需实测。",
+        ja: "セッション切れ後、Museが記憶済みアカウントを一つ表示した場合に限り、ログインを一度試します。パスワード、本人確認、アカウント切り替えはユーザーが行います。記憶済みログインの提示がない二つのアカウントは正しくユーザーに引き継がれました。自動復帰に成功するケースは実環境での確認が必要です。",
+      },
+      {
+        en: "Unsigned Windows EXE and ZIP, plus experimental Linux x64 archive. Native Muse option buttons and per-task autonomous follow-up are not included in this release.",
+        vi: "Có EXE và ZIP Windows chưa ký số, cùng gói Linux x64 thử nghiệm. Bản này chưa có nút lựa chọn Muse và tự quyết theo từng việc.",
+        zh: "提供未签名的 Windows EXE、ZIP 和实验性 Linux x64 压缩包。本版本尚不包含 Muse 原生选项按钮和每项任务的自动后续回复。",
+        ja: "未署名のWindows EXEとZIP、実験的なLinux x64アーカイブを提供します。この版にはMuseの選択肢ボタンとタスク単位の自律的な追加返信は含まれていません。",
+      },
+    ],
+  },
+  {
   "version": "2.1.0-beta.4",
   "date": "2026-12-15",
   "bytes": 176240355,

@@ -5,6 +5,16 @@ All notable changes to Muse4AI, newest first. Downloads and the Vietnamese notes
 
 <!-- Generated from content/site.ts (RELEASES) by `bun scripts/changelog.ts`. Edit the release notes there, not here. -->
 
+## 2.1.1-beta.1 — 2026-12-17
+
+- Large PNG/JPEG references are resized to fit Muse's direct channel without changing the original file. Live Windows checks produced videos from 5 MB and 7.49 MB inputs. A video showing only its cover is no longer immediately rejected as an image; the page is reopened once before a bounded review handoff.
+- After a session expires, the app attempts Log in once only when Muse offers one remembered account. Passwords, verification and account switching remain user-controlled. Two signed-out accounts correctly handed back to the user when no remembered-login offer was available; successful automatic recovery still needs live verification.
+- Unsigned Windows EXE and ZIP, plus experimental Linux x64 archive. Native Muse option buttons and per-task autonomous follow-up are not included in this release.
+
+Installer `muse4ai-setup-win-x64.exe` · 176.3 MB · SHA-256 `FBBED1C8CD6F0F356A170763C73641E680B3FA07C7DDFEB69FA24BB38D244338`
+
+Linux x64 archive (experimental) `muse4ai-linux-x64.tar.gz` · 139.6 MB · SHA-256 `4fdfecf01f0ac2fc67e140f8a1b6863e31d3185bc60af119d732e266ee82a438`
+
 ## 2.1.0-beta.4 — 2026-12-15
 
 - Simplified Chinese and Japanese join English and Vietnamese across the app, website and built-in guide. Choose your language in setup or change it in Settings; updating keeps your saved language and local data.

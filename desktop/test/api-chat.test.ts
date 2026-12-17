@@ -87,6 +87,28 @@ describe("AC-AGT-02 — POST /v1/references for documents", () => {
 });
 
 describe("AC-AGT-03/04 — results and conversations", () => {
+  it("H53-04: a video question is reviewable, preserves the exact reply and continues in its owner's same conversation", async () => {
+    const question = "Choose Gentle spin, Camera push-in, or Still image.\n[[hatch_widget:widget-1234]]";
+    const [may] = await setup({ gw: () => ({ reply: (_prompt, _items, turn) => ({ text: turn === 0 ? question : "Selected: Gentle spin" }) }) });
+    const first = await rig!.req("POST", "/v1/jobs", { token: rig!.gen, json: { kind: "video", prompt: "Animate this scene", account: "Mây" } });
+    expect(first.status).toBe(202);
+    const id = first.json.jobs[0].id as string;
+    const review = await untilJob(id, rig!.gen);
+    expect(review.json).toMatchObject({ state: "needs_review", needs_human: true, outputs: [], result: { text: question, text_truncated: false } });
+    expect(review.json.conversation_id).toMatch(/^mc_/);
+    const other = rig!.api.createKey("Other agent", "generate");
+    const denied = await rig!.req("POST", "/v1/jobs", { token: other.token, json: { kind: "chat", prompt: "Gentle spin", conversation_id: review.json.conversation_id } });
+    expect(denied.status).toBe(404);
+    const follow = await rig!.req("POST", "/v1/jobs", { token: rig!.gen, json: { kind: "chat", prompt: "Gentle spin", conversation_id: review.json.conversation_id } });
+    expect(follow.status).toBe(202);
+    const done = await untilJob(follow.json.jobs[0].id, rig!.gen);
+    expect(done.json).toMatchObject({ state: "completed", conversation_id: review.json.conversation_id, result: { text: "Selected: Gentle spin" } });
+    const sends = h.gwCfg(may).sent!;
+    expect(sends).toHaveLength(2);
+    expect(sends[1].sessionId).toBe(sends[0].sessionId);
+    expect(JSON.stringify(review.json)).not.toContain(sends[0].sessionId);
+  });
+
   it("a finished chat shows result.text, outputs with filename and a working signed link, path, account, conversation_id; no Muse id", async () => {
     await setup({
       gw: () => ({ reply: () => ({ text: "Đây là bảng", files: [{ name: "bang.csv", mime: "text/csv", bytes: new TextEncoder().encode("a,b\n1,2\n") }, { name: "ghi-chu.txt", mime: "text/plain", bytes: new TextEncoder().encode("ok") }] }) }),

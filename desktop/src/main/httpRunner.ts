@@ -595,15 +595,27 @@ export class HttpJobRunner {
     const wanted = wantedMedia(job.kind, files).filter((f) => !source || (museSandboxLocator(f.path) !== source.output && !earlier.has(f.path)));
     if (!wanted.length) {
       // R6/R64 — what a finished reply without the requested file means (same rules as the UI path).
-      const other = files.length && job.kind === "video" && files.some((f) => f.mime?.startsWith("image/"));
-      if (other) throw new TurnFailed("UNKNOWN", "Muse trả về ảnh thay vì video");
       const text = turn.assistant?.text ?? "";
+      // A finished media turn can ask a question instead of attaching a file. Keep the actual answer and an
+      // owner-scoped handle before classifying it; a retry must not erase the conversation or resend the prompt.
+      if (text.trim()) {
+        const cut = truncateUtf8(text);
+        if (cut.truncated) {
+          const stored = await this.o.media().storeChatOutput({ jobId: job.id, n: 1, bytes: new TextEncoder().encode(text), declaredName: "tra-loi-day-du.md", declaredMime: "text/markdown", declaredBytes: null, at: this.o.now(), existingShas: this.o.repo.assetsForJob(job.id).map((a) => a.sha256) });
+          if (!("duplicateOf" in stored)) this.insertOutput(job, accountId, stored);
+          this.o.media().cleanupStaging(job.id);
+        }
+        const conversationId = job.conversationId ?? (job.remoteSessionId ? this.o.repo.ensureChatConversation(accountId, `${GW_CONV_PREFIX}${job.remoteSessionId}`, job.apiKeyId) : null);
+        this.o.setJob(job.id, job.state, { resultText: cut.text, resultTextTruncated: cut.truncated, conversationId });
+      }
       const cls = classifyMuseReply(text);
       if (cls === "quota") throw new AdapterError("QUOTA_LIMIT", "Muse báo hết hạn mức", { afterSend: true });
       if (cls === "refused") throw new TurnFailed("CONTENT_REFUSED", text.slice(0, 300) || ERROR_LABEL.CONTENT_REFUSED);
       if (cls === "provider_error" || turn.status === "failed") throw new TurnFailed("PROVIDER_ERROR", `Muse gặp lỗi kỹ thuật, chưa tạo được tệp${text ? `: “${text.slice(0, 160)}”` : ""}`);
       if (cls === "media_pending") throw new TurnFailed("UNKNOWN", "Muse báo đã tạo tệp nhưng lượt không có tệp nào", true);
-      throw new TurnFailed("UNKNOWN", "Muse không trả về tệp nào");
+      const other = files.length && job.kind === "video" && files.some((f) => f.mime?.startsWith("image/"));
+      if (other) throw new TurnFailed("UNKNOWN", "Muse trả về ảnh thay vì video", true);
+      throw new TurnFailed("UNKNOWN", "Muse không trả về tệp nào", !!text.trim());
     }
     // R58 — an extend step accepts exactly one new video with a valid workspace locator; anything else goes to review
     // (never re-sent), like the UI path. Candidates are fetched first so nothing ambiguous reaches the library.
