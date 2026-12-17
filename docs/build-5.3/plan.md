@@ -16,3 +16,5 @@ Beta.2 chứa giữ lời media review + MCP conversation text đã kiểm; beta
 R2 17/12 06:41: Hợp đồng widgets đã đo; triển khai normalize + persisted labels + UI/REST/MCP, công tắc tự quyết theo việc. 3/6 vẫn PASS; H53-04/05 chờ UI và Muse thật; H53-06 chờ hồi quy trên lock an toàn và CI/tag beta.2. Reviewer độc lập: completion atomic đã sửa và có test crash/recover. Không kích hoạt auto từ câu hỏi thuần văn bản; đây là giới hạn công bố rõ.
 
 06:59: UI Electron thật đã đạt; còn Muse thật tự quyết và CI/tag phát hành. 1307 tests PASS qua ba shard trên cùng mã, 7 opt-in skip. Chạy giới hạn worker trên CI, giữ đủ soak 50×30.
+
+07:16: H53-04/05 PASS trên Muse thật (mã hiện tại qua Coordinator/HttpRunner/TaskService lab riêng): Muse trả Soft lighting/Bright lighting, tự quyết chọn Soft lighting it is, 2 lượt cùng hội thoại/tài khoản. Sáu lượt và reload đã kiểm riêng Electron renderer thật với fake Muse. Tiến độ 5/6; chỉ H53-06 chờ tagged CI 49998321784 và bộ cài beta.2 + web/updater. #27 giữ mở để người báo xác nhận, không khẳng định mọi lỗi provider đã hết.

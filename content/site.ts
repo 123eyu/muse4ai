@@ -32,6 +32,38 @@ export const AUTHOR: Author = {
 
 /** Newest first. `url = null` keeps the download page in "private beta" mode. */
 export const RELEASES: Release[] = [
+{
+  "version": "2.1.1-beta.2",
+  "date": "2026-12-17",
+  "bytes": 176261851,
+  "sha256": "160539A1541E085710B98D81B7B192974BEAB0971422771DA8CDE04CDF08A117",
+  "url": "/__l5e/assets-v1/ec7b1e7e-2b9d-49f2-bb87-2676a8f6fc92/muse4ai-setup-win-x64.exe",
+  "linux": {
+    "url": "/__l5e/assets-v1/367c4e20-56b7-43b2-a328-9a3bd74a02f8/muse4ai-linux-x64.tar.gz",
+    "bytes": 139572809,
+    "sha256": "8545bb3c5a8f065fb09a075dc20e1c893f5898ee74fa76243e2aa364bc729e3d"
+  },
+  "notes": [
+    {
+      "en": "Muse option widgets are returned as verified labels to the app and API/MCP agents. Choose a label or send your own answer in the same conversation. Media replies keep their text and choices even when no file was returned; this does not guarantee a video when Muse reports provider or region limits.",
+      "vi": "Nút lựa chọn Muse được trả thành nhãn có kiểm tra cho app và agent API/MCP. Chọn nhãn hoặc gửi câu trả lời riêng trong cùng hội thoại. Việc ảnh/video giữ lời trả lời và lựa chọn ngay cả khi chưa có tệp; không bảo đảm tạo video khi Muse báo giới hạn nhà cung cấp hoặc vùng.",
+      "zh": "Muse 选项以经过验证的标签返回给应用及 API/MCP 代理。可选择标签或在同一对话中发送自己的回答。即使未返回文件，媒体任务也保留文本和选项；Muse 报告供应商或地区限制时，不保证生成视频。",
+      "ja": "Museの選択肢を検証済みラベルとしてアプリとAPI/MCPエージェントに返します。ラベルまたは自分の回答を同じ会話に送れます。ファイルが返らなくてもメディアタスクの文章と選択肢を保持します。提供元や地域の制限がある場合、動画生成は保証しません。"
+    },
+    {
+      "en": "Per-task automatic follow-up is off by default. Opt in to let Muse choose within the original request, at most six additional turns in the same conversation. The counter survives restarting. Real Muse verification completed a two-turn lighting choice; six-turn limits, cancellation and restart were tested separately. Plain-text questions without structured options still need a person or external agent to reply.",
+      "vi": "Tự quyết theo từng việc mặc định tắt. Bật để Muse chọn trong phạm vi đề bài gốc, tối đa sáu lượt mới cùng hội thoại; bộ đếm giữ khi mở lại app. Muse thật đã hoàn tất việc chọn ánh sáng qua hai lượt; giới hạn sáu lượt, huỷ và khởi động lại đã kiểm riêng. Câu hỏi chỉ có chữ, không có lựa chọn có cấu trúc, vẫn cần người dùng hoặc agent ngoài trả lời.",
+      "zh": "每项任务的自动后续回复默认关闭。启用后，Muse 在原始请求范围内选择，同一对话最多增加六轮，重启后保留计数。真实 Muse 已完成两轮灯光选择；六轮上限、取消和重启另有测试。没有结构化选项的纯文本问题仍需用户或外部代理回答。",
+      "ja": "タスクごとの自動追加返信は初期状態でオフです。有効にすると元の依頼の範囲内でMuseが選び、同じ会話で最大6回追加返信します。再起動後も回数を保持します。実際のMuseで2往復の照明選択を確認しました。6回の上限、キャンセル、再起動は別途テスト済みです。構造化された選択肢のない文章だけの質問は、ユーザーまたは外部エージェントの返信が必要です。"
+    },
+    {
+      "en": "Includes the large-reference and remembered-login fixes from beta.1. Real Windows login recovery used one click and verified the session; passwords and verification remain user-controlled. Updated desktop dependencies passed the vulnerability audit. Unsigned Windows EXE/ZIP and experimental Linux x64 archive; no macOS package is announced.",
+      "vi": "Bao gồm sửa ảnh tham chiếu lớn và đăng nhập đã nhớ của beta.1. Kiểm thật Windows đã tự bấm một lần và xác minh phiên; mật khẩu và xác minh vẫn do người dùng xử lý. Phụ thuộc desktop đã cập nhật và qua kiểm lỗ hổng. EXE/ZIP Windows chưa ký số, Linux x64 thử nghiệm; chưa công bố bản Mac.",
+      "zh": "包含 beta.1 的大参考图和记忆账号登录修复。Windows 实测通过一次点击恢复登录并验证会话；密码和身份验证仍由用户处理。桌面依赖已更新并通过漏洞检查。提供未签名的 Windows EXE/ZIP 和实验性 Linux x64 压缩包；尚未发布 macOS 软件包。",
+      "ja": "beta.1の大きな参照画像と記憶済みログインの修正を含みます。Windows実測では1回のクリックでログインを復帰し、セッションを確認しました。パスワードと本人確認はユーザーが行います。デスクトップ依存関係を更新し、脆弱性検査を通過しました。未署名のWindows EXE/ZIPと実験的なLinux x64アーカイブを提供します。Mac版はまだ公開していません。"
+    }
+  ]
+},
   {
     version: "2.1.1-beta.1",
     date: "2026-12-17",

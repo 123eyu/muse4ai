@@ -12,8 +12,8 @@ body:
     id: version
     attributes:
       label: Muse4AI version / Phiên bản
-      description: Settings › About (e.g. 2.1.0-beta.2)
-      placeholder: 2.1.0-beta.2
+      description: Settings › About (e.g. 2.1.1-beta.2)
+      placeholder: 2.1.1-beta.2
     validations:
       required: true
   - type: dropdown
