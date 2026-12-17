@@ -457,7 +457,7 @@ function jobLine(j: ApiJob): string {
     .map((o) => (o.kind === "file" ? `\n  file ${o.filename ?? o.asset_id} (${o.bytes} bytes): ${o.download_url}` : `\n  ${o.kind} ${o.width}×${o.height}: ${o.download_url}`))
     .join("");
   const err = j.error ? ` — ${j.error.code}: ${j.error.message}` : j.note ? ` — ${j.note}` : "";
-  const conv = j.kind === "chat" && j.conversation_id ? ` conversation_id=${j.conversation_id}` : "";
+  const conv = j.conversation_id ? ` conversation_id=${j.conversation_id}` : "";
   const answer = j.result ? `\nMuse answered${j.result.text_truncated ? " (cut at 1 MiB — full text is the .md output)" : ""}:\n${j.result.text.slice(0, 20_000)}${j.result.text.length > 20_000 ? "\n[…see structured result.text]" : ""}` : "";
   return `job ${j.id}: ${j.status} (${j.label})${conv}${err}${answer}${out}`;
 }

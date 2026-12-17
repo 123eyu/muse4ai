@@ -96,6 +96,9 @@ describe("AC-AGT-03/04 — results and conversations", () => {
     const review = await untilJob(id, rig!.gen);
     expect(review.json).toMatchObject({ state: "needs_review", needs_human: true, outputs: [], result: { text: question, text_truncated: false } });
     expect(review.json.conversation_id).toMatch(/^mc_/);
+    const mcp = await mcpPost(rig!, { jsonrpc: "2.0", id: 5304, method: "tools/call", params: { name: "muse_get_job", arguments: { job_id: id } } }, { token: rig!.gen, headers: { "mcp-protocol-version": "2025-11-25" } });
+    expect(mcp.json.result.content[0].text).toContain(question);
+    expect(mcp.json.result.content[0].text).toContain(`conversation_id=${review.json.conversation_id}`);
     const other = rig!.api.createKey("Other agent", "generate");
     const denied = await rig!.req("POST", "/v1/jobs", { token: other.token, json: { kind: "chat", prompt: "Gentle spin", conversation_id: review.json.conversation_id } });
     expect(denied.status).toBe(404);
