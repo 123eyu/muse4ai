@@ -318,6 +318,7 @@ export default {
   "Muse từ chối lượt gửi (HTTP {status})": "Muse 拒绝了提交（HTTP {status}）",
   "Muse từ chối lượt gửi: {msg}": "Muse 拒绝了提交：{msg}",
   "Tệp đính kèm không còn trên máy": "附件已不在此电脑上",
+  "Muse đã tạo video nhưng trang chưa tải được tệp video": "Muse 已生成视频，但页面尚未加载出视频文件",
   "Ảnh lớn hơn mức kênh trực tiếp gửi được": "图片超过直连通道的上传上限",
   "Hội thoại có tin khác với lời nhắn đã gửi — cần anh xem": "对话中有一条与已发送消息不同的消息 — 需要查看",
   "Chưa xác minh được Muse đã nhận lượt này — kênh trực tiếp lỗi": "无法验证 Muse 是否已收到此任务 — 直连通道失败",

@@ -6,7 +6,7 @@ import { vmConnectFirst, vmDisabled } from "../../../shared/gateway/vmState";
 import { parseTokenAmount, resetLabelToTime } from "../../../shared/quota";
 import type { SendTurn } from "../../../shared/execution";
 import type { CapabilityKey, JobKind, Quota } from "../../../shared/types";
-import { AbortedError, AdapterError, type MediaRef, type MuseAdapter, type ObserveHooks, type ObserveResult, type SubmitHooks, type SubmitResult, type SubmitSpec, sleep, throwIfAborted } from "../types";
+import { AbortedError, AdapterError, type MediaRef, type MuseAdapter, type ObserveHooks, type ObserveResult, type ResumeLoginResult, type SubmitHooks, type SubmitResult, type SubmitSpec, sleep, throwIfAborted } from "../types";
 import {
   ATTACHMENTS_FN,
   MUSE_TURNS_FN,
@@ -28,6 +28,7 @@ import {
   TIMEOUTS,
   UPLOAD_CONFIRMED_FN,
   VIDEO_EXT_RE,
+  RESUME_LOGIN_FN,
 } from "./selectors";
 
 /**
@@ -273,6 +274,45 @@ export class MuseDriver implements MuseAdapter {
     throw new AdapterError("PRE_SUBMIT_TRANSIENT", "Máy ảo Muse chưa khởi động xong");
   }
 
+  async resumeLogin(signal?: AbortSignal): Promise<ResumeLoginResult> {
+    const sig = signal ?? new AbortController().signal;
+    type S = { ready: boolean; form: boolean; offer: boolean };
+    const read = (click: boolean) => this.page.eval<S | null>(js(RESUME_LOGIN_FN, SEL, click, new URL(MUSE.home).origin)).catch(() => null);
+    throwIfAborted(sig);
+    await this.load(MUSE.home);
+    let pressed = false;
+    const offerUntil = this.now() + TIMEOUTS.resumeOffer;
+    while (this.now() < offerUntil) {
+      throwIfAborted(sig);
+      if (!this.onMuse()) return "needs_user"; // Muse sent the page elsewhere (its sign-in site): the user's turn
+      const s = await read(false);
+      if (s?.ready) return "in";
+      if (s?.form) return "needs_user";
+      if (s?.offer) {
+        throwIfAborted(sig);
+        // Consume the attempt before dispatch: navigation may destroy the evaluation reply after the click landed.
+        pressed = true;
+        const c = await read(true);
+        if (c?.ready) return "in";
+        if (c?.form) return "needs_user";
+        break;
+      }
+      await this.wait(500, sig);
+    }
+    if (!pressed) return "no_offer";
+    this.d.log?.("muse remembered account: attempted Log in once");
+    const until = this.now() + TIMEOUTS.resumeLogin;
+    while (this.now() < until) {
+      throwIfAborted(sig);
+      await this.wait(1000, sig);
+      if (!this.onMuse()) return "needs_user";
+      const s = await read(false);
+      if (s?.ready) return "in";
+      if (s?.form) return "needs_user";
+    }
+    return "needs_user";
+  }
+
   async probeCapabilities(): Promise<Partial<Record<CapabilityKey, boolean>>> {
     await this.checkSession();
     // Muse capabilities only: Vibes keys are decided by the app version (rules B37), never by a Muse probe.
@@ -439,6 +479,24 @@ export class MuseDriver implements MuseAdapter {
     let otherStable = 0;
     let lastOtherKey = "";
     let reloaded = false;
+    let coverOnly = false;
+    // Reply in, no usable attachment seen: open the thread once more before judging — a result Muse finished on a page
+    // that sat hidden may only show on a fresh load (seen on the reference VPS 27/10/2026). Everything in the
+    // job's own thread is ours, so the baseline starts empty, as after a restart.
+    const reopenOnce = async (threadRef: string, quietMs: number, why: string): Promise<void> => {
+      reloaded = true;
+      this.d.log?.(why, { kind, quietMs });
+      await this.reopenThread(threadRef, signal);
+      resumed = true;
+      baseline = new Set<string>();
+      baseAgents = 0;
+      stable = 0;
+      lastKey = "";
+      quietSince = 0;
+      lastText = "";
+      otherStable = 0;
+      lastOtherKey = "";
+    };
     while (this.now() - t0 < hooks.timeoutMs) {
       throwIfAborted(signal);
       await this.wait(TIMEOUTS.pollMs, signal);
@@ -504,6 +562,15 @@ export class MuseDriver implements MuseAdapter {
       const quietFor = this.now() - quietSince;
       if (TEXT.quota.test(s.agentText)) throw new AdapterError("QUOTA_LIMIT", "Muse báo hết hạn mức", { afterSend: true });
       if (fresh.length) {
+        // Issue #27 — a video attachment whose player has not mounted shows only its cover picture. That is a video
+        // still loading, never "an image instead of a video": reopen the thread once, then keep waiting for the file.
+        if (kind === "video" && fresh.some((m) => /video/i.test(m.tid) && !m.vSrc)) {
+          coverOnly = true;
+          const ref = remoteRef ?? (s.path.startsWith("/thread/") ? s.path : null);
+          if (quietFor >= TIMEOUTS.refusalGrace[kind] && !reloaded && ref) await reopenOnce(ref, quietFor, "muse video shows only its cover, re-opening thread");
+          continue;
+        }
+        coverOnly = false;
         // Only media of the other kind (e.g. a still image for a video job): hand it to the coordinator after the grace.
         const k = allSources(fresh).join("|");
         otherStable = k === lastOtherKey ? otherStable + 1 : 1;
@@ -518,28 +585,14 @@ export class MuseDriver implements MuseAdapter {
       if (graceOver && classifyMuseReply(s.agentText) === "provider_error") throw replyError(s.agentText);
       const threadRef = remoteRef ?? (s.path.startsWith("/thread/") ? s.path : null);
       if (graceOver && !reloaded && threadRef) {
-        // Reply in, no attachment seen: open the thread once more before judging — a result Muse finished on a page
-        // that sat hidden may only show on a fresh load (seen on the reference VPS 27/10/2026). Everything in the
-        // job's own thread is ours, so the baseline starts empty, as after a restart.
-        reloaded = true;
-        this.d.log?.("muse result not seen after reply, re-opening thread", { kind, quietMs: quietFor });
-        await this.reopenThread(threadRef, signal);
-        resumed = true;
-        baseline = new Set<string>();
-        baseAgents = 0;
-        stable = 0;
-        lastKey = "";
-        quietSince = 0;
-        lastText = "";
-        otherStable = 0;
-        lastOtherKey = "";
+        await reopenOnce(threadRef, quietFor, "muse result not seen after reply, re-opening thread");
         continue;
       }
       // Says it produced a file, or offers to animate the result — keep waiting for the attachment.
       if (TEXT.mediaReport.test(s.agentText) || TEXT.mediaOffer.test(s.agentText)) continue;
       if (graceOver) throw replyError(s.agentText);
     }
-    throw new AdapterError("AMBIGUOUS_SUBMIT", "Quá thời gian chờ Muse trả kết quả", { afterSend: true });
+    throw new AdapterError("AMBIGUOUS_SUBMIT", coverOnly ? "Muse đã tạo video nhưng trang chưa tải được tệp video" : "Quá thời gian chờ Muse trả kết quả", { afterSend: true });
   }
 
   private async turns(): Promise<TurnsState> {

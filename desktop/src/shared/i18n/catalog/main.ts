@@ -318,6 +318,7 @@ export default {
   "Muse từ chối lượt gửi (HTTP {status})": "Muse rejected the submission (HTTP {status})",
   "Muse từ chối lượt gửi: {msg}": "Muse rejected the submission: {msg}",
   "Tệp đính kèm không còn trên máy": "The attachment is no longer on this computer",
+  "Muse đã tạo video nhưng trang chưa tải được tệp video": "Muse made the video, but the page has not loaded the video file",
   "Ảnh lớn hơn mức kênh trực tiếp gửi được": "The image exceeds the direct channel’s upload limit",
   "Hội thoại có tin khác với lời nhắn đã gửi — cần anh xem": "The conversation contains a message that differs from the one sent — needs review",
   "Chưa xác minh được Muse đã nhận lượt này — kênh trực tiếp lỗi": "Could not verify that Muse received this job — direct channel failed",

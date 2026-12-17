@@ -4,6 +4,7 @@ import { CHAT_OUTPUT_FILE_MAX_BYTES, leafName, limitOutputs, outputExt, sameProm
 import type { SendItem } from "../shared/gateway/bridge";
 import { sessionSaysDone, turnLooksDone, TERMINAL_STATUS, type GwEvent, type GwFile, type GwHistory, type GwTurn } from "../shared/gateway/events";
 import type { HttpReason } from "../shared/execution";
+import { fittedName, isShrinkableImage, type FittedImage } from "../shared/imageFit";
 import { ERROR_LABEL } from "../shared/jobMachine";
 import type { Asset, ErrorClass, JobState } from "../shared/types";
 import { AdapterError, sleep, throwIfAborted, AbortedError } from "./adapter/types";
@@ -44,6 +45,8 @@ export interface RunnerOps {
   /** Image/video asset with lineage (same as the UI path); a video carries its `gw:` Muse source so it can be extended. */
   insertMediaAsset(job: JobRow, accountId: string, stored: { path: string; sha256: string; mime: string; width: number; height: number; durationMs: number | null; bytes: number }, museSource?: { conversation: string; turn: string; output: string }): Asset;
   completeChainStep?(jobId: string): void;
+  /** Issue #27 — see CoordinatorDeps.shrinkImage. */
+  shrinkImage?(bytes: Uint8Array, maxBytes: number): FittedImage | null;
 }
 
 const SIGNAL_CLASS: Record<string, ErrorClass> = { needs_login: "SESSION_EXPIRED", checkpoint: "CHECKPOINT", quota: "QUOTA_LIMIT", anomaly: "ANOMALY_REPORTED", proxy: "PROXY_FAILED" };
@@ -241,7 +244,14 @@ export class HttpJobRunner {
       const filename = attachmentName(ref);
       if (ref.kind === "image") {
         // Images always go inline (Muse's web app does the same); the scheduler kept bigger ones off HTTP.
-        if (bytes.length > INLINE_DOC_MAX_BYTES) throw new TurnFailed("UNKNOWN", "Ảnh lớn hơn mức kênh trực tiếp gửi được");
+        if (bytes.length > INLINE_DOC_MAX_BYTES) {
+          // Issue #27 — fit the image into one inline request instead of failing (the scheduler sent it here for that).
+          const fitted = isShrinkableImage(ref.mime) ? (this.o.shrinkImage?.(bytes, INLINE_DOC_MAX_BYTES) ?? null) : null;
+          if (!fitted) throw new TurnFailed("UNKNOWN", "Ảnh lớn hơn mức kênh trực tiếp gửi được");
+          this.o.log("info", "job", "job.image_fit", { jobId: job.id, from: bytes.length, to: fitted.bytes.length, mime: fitted.mime, scale: fitted.scale });
+          items.push({ type: "image", mime_type: fitted.mime, data_base64: Buffer.from(fitted.bytes).toString("base64"), filename: fittedName(filename, fitted.mime) });
+          continue;
+        }
         items.push({ type: "image", mime_type: ref.mime, data_base64: bytes.toString("base64"), filename });
         continue;
       }

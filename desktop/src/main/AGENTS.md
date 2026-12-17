@@ -12,6 +12,7 @@
 - A proxy change holds an exclusive `proxy` lease for its whole wait and, after the 60 s wait, while the user is asked “Dừng chờ” (lapsing after 2 minutes); it then drops the direct channel, because nothing may be sent between the old and new proxy and the channel socket was opened through the old one.
 
 ## Sending
+- Remembered-account re-login consumes one attempt before dispatch, holds an abortable check lease and verifies the session before ready; manual login, takeover, removal or shutdown invalidate it, because navigation can lose a click reply and a late recovery must never control a user's page.
 - One account's sends are spaced by a turn (`ExecutionManager.paced` → `SendTurn`) that the sender ends at the moment it hands the message over (`sent()`), or gives back unsent (`cancel()`), on the channel and on the page path alike, because a gap measured between the ends of two waits shrank by whatever the first sender still did before sending (weekly audit 16/11, public issue #12).
 
 ## Muse quota

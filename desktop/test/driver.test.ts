@@ -112,6 +112,60 @@ const mk = (scene: Scene) => {
 const spec = { jobId: "j1", kind: "image" as const, mode: "text" as const, prompt: "a cat", referencePaths: [] };
 const hooks = () => ({ signal: new AbortController().signal, onBeforeSend: () => undefined });
 
+describe("H53-03 MuseDriver.resumeLogin", () => {
+  it("consumes the single click even when navigation destroys its evaluation reply", async () => {
+    let now = 0;
+    let clicks = 0;
+    const f = fakePage({});
+    f.page.eval = async <T,>(code: string) => {
+      if (code.includes("const EMAIL")) {
+        if (code.includes(',true,')) { clicks++; throw new Error("execution context destroyed"); }
+        return { ready: false, form: false, offer: true } as T;
+      }
+      return null as T;
+    };
+    const d = new MuseDriver({ page: () => f.page, now: () => now, sleep: async (ms) => { now += ms; } });
+    expect(await d.resumeLogin()).toBe("needs_user");
+    expect(clicks).toBe(1);
+  });
+
+  it("a password/checkpoint form is left to the user without clicking", async () => {
+    let now = 0;
+    let clicks = 0;
+    const f = fakePage({});
+    f.page.eval = async <T,>(code: string) => {
+      if (code.includes(',true,')) clicks++;
+      return { ready: false, form: true, offer: false } as T;
+    };
+    const d = new MuseDriver({ page: () => f.page, now: () => now, sleep: async (ms) => { now += ms; } });
+    expect(await d.resumeLogin()).toBe("needs_user");
+    expect(clicks).toBe(0);
+  });
+
+  it("an already cancelled request never even navigates", async () => {
+    const f = fakePage({});
+    const abort = new AbortController();
+    abort.abort();
+    const d = new MuseDriver({ page: () => f.page });
+    await expect(d.resumeLogin(abort.signal)).rejects.toThrow();
+    expect(f.log).toEqual([]);
+  });
+
+  it("cancellation during the offer read prevents the click", async () => {
+    const f = fakePage({});
+    const abort = new AbortController();
+    let clicks = 0;
+    f.page.eval = async <T,>(code: string) => {
+      if (code.includes(',true,')) clicks++;
+      abort.abort();
+      return { ready: false, form: false, offer: true } as T;
+    };
+    const d = new MuseDriver({ page: () => f.page });
+    await expect(d.resumeLogin(abort.signal)).rejects.toThrow();
+    expect(clicks).toBe(0);
+  });
+});
+
 describe("pickSource — strict per-kind matching (muse2api)", () => {
   const cover = { tid: "hatch-chat-attachment-presentation-video", hasVideo: false, src: "blob:cover", vSrc: "", iSrc: "blob:cover", w: 1280, h: 720 };
   it("never accepts a video cover image as the video", () => {
@@ -251,6 +305,31 @@ describe("MuseDriver.observe", () => {
   });
   it("a reply that reports a produced file is not a refusal (keeps waiting)", async () => {
     await expect(obs({ states: [{ path: ref, agentCount: 1, agentText: "Saved as output.webp" }] }, "image", 60_000)).rejects.toMatchObject({ cls: "AMBIGUOUS_SUBMIT" });
+  });
+  describe("issue #27 — a video that shows only its cover picture", () => {
+    const cover = { tid: "hatch-chat-attachment-presentation-video", hasVideo: false, src: "blob:cover", vSrc: "", iSrc: "blob:cover", w: 1280, h: 720 };
+    const video = { ...cover, hasVideo: true, src: "blob:v", vSrc: "blob:v" };
+    const done = { path: ref, agentCount: 1, agentText: "Here is your video." };
+    it("is never reported as an image: the job waits and ends unverified (not failed) at the timeout", async () => {
+      const m = mk({ states: [{ path: ref, stop: true }, { ...done, media: [cover] }] });
+      await m.d.submit({ ...spec, kind: "video" }, hooks());
+      const e = await m.d.observe(ref, "video", { signal: new AbortController().signal, timeoutMs: 600_000 }).catch((x) => x);
+      expect(e.cls).toBe("AMBIGUOUS_SUBMIT");
+      expect(e.message).toBe("Muse đã tạo video nhưng trang chưa tải được tệp video");
+      expect(m.log.filter((l) => l === "load https://muse.ai" + ref)).toHaveLength(1);
+    });
+    it("is collected as soon as the player mounts, however long the cover stood alone", async () => {
+      const m = mk({ states: [{ path: ref, stop: true }, ...Array.from({ length: 60 }, () => ({ ...done, media: [cover] })), { ...done, media: [video] }] });
+      await m.d.submit({ ...spec, kind: "video" }, hooks());
+      const r = await m.d.observe(ref, "video", { signal: new AbortController().signal, timeoutMs: 900_000 });
+      expect(r.media.map((x) => ({ src: x.src, kind: x.kind }))).toEqual([{ src: "blob:v", kind: "video" }]);
+    });
+    it("a real still image for a video job is still handed over as an image", async () => {
+      const m = mk({ states: [{ path: ref, stop: true }, { ...done, media: [img] }] });
+      await m.d.submit({ ...spec, kind: "video" }, hooks());
+      const r = await m.d.observe(ref, "video", { signal: new AbortController().signal, timeoutMs: 600_000 });
+      expect(r.media.map((x) => x.kind)).toEqual(["image"]);
+    });
   });
   it("quota text in the finished reply becomes QUOTA_LIMIT", async () => {
     await expect(obs({ states: [{ path: ref, agentCount: 1, agentText: "You've reached your weekly limit reached." }] })).rejects.toMatchObject({ cls: "QUOTA_LIMIT" });

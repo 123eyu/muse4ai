@@ -5,6 +5,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { shrinkImage } from "./imageFit";
 import { app, BrowserWindow, clipboard, ClipboardItem, dialog, ipcMain, Menu, nativeImage, net, Notification, safeStorage, screen, shell, systemPreferences, Tray } from "electron";
 import { registerAllLocales } from "@content/locales/all";
 import { BRAND } from "../shared/brand";
@@ -497,6 +498,7 @@ async function boot(): Promise<void> {
     secretStore: () => vault.status(),
     media,
     adapterFor,
+    shrinkImage,
     workAdapterFor: (id, jobId) => TEST ? adapterFor(id) : accounts.workAdapter(id, jobId),
     releaseUiWork: (id, jobId) => { if (!TEST) accounts.releaseWork(id, jobId); },
     // Vibes provider removed; legacy persisted records remain readable.

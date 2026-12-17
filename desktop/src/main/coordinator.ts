@@ -41,6 +41,7 @@ import { capKey, schedule, type SchedAccount } from "../shared/scheduler";
 import { suggestProxy } from "../shared/proxyShare";
 import { clampInt, EXEC_DEFAULTS, GLOBAL_CONCURRENCY_RANGE, inRange, MAX_CONCURRENT_RANGE, SELF_CHECK_FIRST_MS, UI_MAX_RANGE, UI_PAGES_RANGE, UI_PAGE_MIN_FREE_BYTES, type ExecMode, type ExecPath, type HttpReason, type BridgeStatus, EXEC_REASON_LABEL } from "../shared/execution";
 import { anyPathSupports, jobNeeds, type AttachmentNeed } from "../shared/pathCapability";
+import { isShrinkableImage, type FittedImage } from "../shared/imageFit";
 import { CHAT_ATTACH_MAX, CHAT_ATTACH_TOTAL_MAX, validateChatPrompt } from "../shared/chat";
 import { ExecutionManager, type HttpTimings } from "./execution";
 import { GW_CONV_PREFIX, HttpJobRunner, httpSourceFp } from "./httpRunner";
@@ -127,6 +128,8 @@ export interface CoordinatorDeps {
   repo: Repo;
   media: MediaStore;
   adapterFor: (accountId: string) => MuseAdapter;
+  /** Issue #27 — re-encodes a PNG/JPEG reference to fit one inline request on the direct channel (null = cannot decode). */
+  shrinkImage?: (bytes: Uint8Array, maxBytes: number) => FittedImage | null;
   /** R99 — each UI run keeps a dedicated page until its last download. */
   workAdapterFor?: (accountId: string, jobId: string) => MuseAdapter;
   releaseUiWork?: (accountId: string, jobId: string) => void;
@@ -267,6 +270,7 @@ export class Coordinator {
         this.setAccount(id, { lastActiveAt: this.now(), todayDate: today, todayCount: (a2.todayDate === today ? a2.todayCount : 0) + 1 });
       },
       completeChainStep: (id) => this.completeChainStep(id),
+      shrinkImage: this.d.shrinkImage,
       insertMediaAsset: (job, accountId, stored, museSource) => this.insertMuseAsset(job, accountId, { src: "", kind: job.kind === "video" ? "video" : "image", ...(museSource ? { museSource } : {}) }, stored, this.repo.getAccount(accountId)?.alias ?? null),
     });
   }
@@ -382,6 +386,8 @@ export class Coordinator {
 
   async stop(): Promise<void> {
     this.stopped = true;
+    for (const abort of this.autoLoginRuns.values()) abort.abort();
+    this.autoLoginRuns.clear();
     this.exec.stop();
     if (this.tickTimer) clearInterval(this.tickTimer);
     if (this.diskTimer) clearInterval(this.diskTimer);
@@ -623,22 +629,92 @@ export class Coordinator {
     return updated;
   }
 
+  /** Accounts whose current sign-out already had its one automatic “Log in” (cleared when the account is ready again). */
+  private autoLoginTried = new Set<string>();
+  private autoLoginRuns = new Map<string, AbortController>();
+
   private setAccount(id: string, patch: Partial<Account>, opts: { silent?: boolean } = {}): Account {
     const before = this.repo.getAccount(id);
     const a = this.repo.updateAccount(id, patch);
     this.emitAccount(id);
     if (before && patch.state && patch.state !== before.state) {
+      if (patch.state !== "needs_login") {
+        this.autoLoginRuns.get(id)?.abort();
+        this.autoLoginRuns.delete(id);
+      }
       if (opts.silent) {
         this.requestSchedule();
         return a;
       }
-      if (patch.state === "needs_login") this.d.notify({ kind: "needs_login", title: `${a.alias} cần đăng nhập lại`, body: "Mở để đăng nhập lại tài khoản Muse", route: `/accounts/${id}/takeover` });
+      if (patch.state === "ready") this.autoLoginTried.delete(id);
+      if (patch.state === "needs_login") {
+        // One automatic “Log in” on the remembered account per sign-out; the user is told only when that did not work.
+        if (before.state !== "logging_in" && before.state !== "takeover" && !this.autoLoginTried.has(id) && this.canResumeLogin(id)) {
+          this.autoLoginTried.add(id);
+          const abort = new AbortController();
+          this.autoLoginRuns.set(id, abort);
+          void this.autoRelogin(id, abort).catch((e) => {
+            this.d.log("warn", "account", "automatic re-login failed", { id, error: redact(e) });
+            const cur = this.repo.getAccount(id);
+            if (!this.stopped && !abort.signal.aborted && cur?.state === "needs_login" && this.autoLoginRuns.get(id) === abort) this.notifyNeedsLogin(cur);
+          }).finally(() => {
+            if (this.autoLoginRuns.get(id) === abort) this.autoLoginRuns.delete(id);
+          });
+        } else this.notifyNeedsLogin(a);
+      }
       if (patch.state === "checkpoint") this.d.notify({ kind: "checkpoint", title: `${a.alias} cần xác minh`, body: "Muse yêu cầu xác minh tài khoản", route: `/accounts/${id}/takeover` });
       if (patch.state === "limit_reached") this.notifyQuota(a);
       else this.allQuotaNotified = false;
       this.requestSchedule();
     }
     return a;
+  }
+
+  private canResumeLogin(id: string): boolean {
+    try {
+      return typeof this.d.adapterFor(id).resumeLogin === "function";
+    } catch {
+      return false;
+    }
+  }
+
+  private notifyNeedsLogin(a: Account): void {
+    this.d.notify({ kind: "needs_login", title: `${a.alias} cần đăng nhập lại`, body: "Mở để đăng nhập lại tài khoản Muse", route: `/accounts/${a.id}/takeover` });
+  }
+
+  /**
+   * Muse signs accounts out now and then but keeps them remembered: press “Log in” on the remembered account once
+   * (the adapter never types anything). Back in → `ready` without a notice; anything else → the usual notice.
+   */
+  private async autoRelogin(id: string, abort: AbortController): Promise<void> {
+    const still = () => !this.stopped && !abort.signal.aborted && this.autoLoginRuns.get(id) === abort && this.repo.getAccount(id)?.state === "needs_login";
+    // The run or check that found the sign-out still holds the account: wait for it to let go.
+    for (let i = 0; i < 180 && still() && (this.leases.has(id) || this.pageRunsOn(id) > 0); i++) await sleep(1000);
+    const acc = this.repo.getAccount(id);
+    if (!acc || !still()) return;
+    const adapter = this.d.adapterFor(id);
+    if (!adapter.resumeLogin || !acc.proxyId || this.leases.has(id) || this.pageRunsOn(id) > 0) return this.notifyNeedsLogin(acc);
+    const lease: Lease = { kind: "check", abort };
+    this.leases.set(id, lease);
+    const owns = () => still() && this.leases.get(id) === lease && this.repo.getAccount(id)?.proxyId === acc.proxyId;
+    let result = "error";
+    try {
+      result = await adapter.resumeLogin(abort.signal);
+      if (result === "in" && owns()) await adapter.checkSession(abort.signal);
+    } catch (e) {
+      result = `error: ${redact(e instanceof Error ? e.message : e)}`;
+    } finally {
+      // A login/takeover/proxy change may have replaced our lease while the page was waiting.
+      // Only the original owner may publish the result; do this before releasing that ownership.
+      if (owns()) {
+        const cur = this.repo.getAccount(id)!;
+        if (result === "in") this.setAccount(id, { state: "ready", stateUntil: null, stateNote: null });
+        else this.notifyNeedsLogin(cur);
+      }
+      if (this.leases.get(id) === lease) this.leases.delete(id);
+    }
+    this.d.log("info", "account", "automatic re-login", { id, result });
+    this.requestSchedule();
   }
 
   /** R75 — one notice per account entering `limit_reached` (both sources), and one when every account is out. */
@@ -864,7 +940,9 @@ export class Coordinator {
     const out: AttachmentNeed[] = [];
     for (const id of refIds) {
       const r = this.repo.getRef(id);
-      if (r) out.push({ kind: r.kind ?? (r.mime.startsWith("video/") ? "video" : "image"), bytes: r.bytes });
+      if (!r) continue;
+      const kind = r.kind ?? (r.mime.startsWith("video/") ? "video" : "image");
+      out.push({ kind, bytes: r.bytes, ...(kind === "image" && this.d.shrinkImage && isShrinkableImage(r.mime) ? { shrinkable: true } : {}) });
     }
     return out;
   }
@@ -2480,6 +2558,7 @@ export class Coordinator {
     if (!this.d.vibesFor) plan = plan.filter((s) => s !== "vibes");
     if (!plan.length) plan = ["muse"]; // nothing pending: the button still opens Muse (previous behaviour)
     const lease: Lease = { kind: "login" };
+    l?.abort?.abort();
     this.leases.set(id, lease);
     const progress: LoginProgress = { accountId: id, steps: plan.map((site) => ({ site, state: "pending" as const })), active: null, done: false };
     this.loginProgress.set(id, progress);
@@ -2700,6 +2779,7 @@ export class Coordinator {
   private takeoverSite = new Map<string, Site>();
 
   private enterTakeover(id: string, site: Site = this.takeoverSite.get(id) ?? "muse"): void {
+    this.leases.get(id)?.abort?.abort();
     this.leases.set(id, { kind: "takeover" });
     this.setAccount(id, { state: "takeover", stateNote: null });
     this.d.ui.showTakeover(id, site);
