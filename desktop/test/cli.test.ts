@@ -279,7 +279,7 @@ describe("AC-API-06 the muse4ai command line: commands, --json, exit codes", () 
     expect(blocked.json.timed_out).toBe(true);
 
     const cancelled = await cli(["cancel", code]);
-    expect(cancelled).toMatchObject({ code: 0, out: `${code} · ${tl("en", TASK_LABEL.cancelled)}\n` });
+    expect(cancelled, cancelled.err).toMatchObject({ code: 0, out: `${code} · ${tl("en", TASK_LABEL.cancelled)}\n` });
     const after = await cli(["wait", code]);
     expect(after.code).toBe(3);
     expect(after.err).toContain(tl("en", TASK_LABEL.cancelled));

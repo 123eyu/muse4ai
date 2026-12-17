@@ -1,3 +1,4 @@
+import { publicMuseText } from "../../shared/museChoices";
 import { API_LIST_DEFAULT } from "../../shared/api/constants";
 import { ApiError } from "../../shared/api/problem";
 import { parseOrThrow } from "../../shared/api/schemas";
@@ -83,6 +84,8 @@ export interface ApiTask {
   note: string | null;
   error: { message: string } | null;
   turn_count: number;
+  autonomous: boolean;
+  auto_reply_count: number;
   given_by: string | null;
   actions: string[];
   created_at: string | null;
@@ -94,7 +97,7 @@ export interface ApiTask {
   account?: string | null;
   // ---- the full view (GET /v1/tasks/{code}, task_get, task_wait and every call that changes a task)
   prompt?: string;
-  result?: { text: string; truncated: boolean; files: ApiTaskFile[] } | null;
+  result?: { text: string; truncated: boolean; choices?: import("../../shared/museChoices").MuseChoice[]; files: ApiTaskFile[] } | null;
   turns?: {
     no: number;
     message: string;
@@ -104,7 +107,8 @@ export interface ApiTask {
     created_at: string | null;
     started_at: string | null;
     ended_at: string | null;
-    answer: { text: string; truncated: boolean } | null;
+    origin?: "user" | "autonomous";
+    answer: { text: string; truncated: boolean; choices?: import("../../shared/museChoices").MuseChoice[] } | null;
     files: ApiTaskFile[];
     account?: string | null;
   }[];
@@ -285,6 +289,8 @@ export class StaffApi {
       note: t.note ? tl(locale, t.note) : null,
       error: t.error ? { message: tl(locale, t.error) } : null,
       turn_count: t.turnCount,
+      autonomous: !!t.autonomous,
+      auto_reply_count: t.autoReplyCount ?? 0,
       given_by: t.ownerLabel,
       actions: [...taskActions(t.state)],
       created_at: iso(t.createdAt),
@@ -309,7 +315,8 @@ export class StaffApi {
         created_at: iso(turn.createdAt),
         started_at: iso(turn.startedAt),
         ended_at: iso(turn.endedAt),
-        answer: turn.answer,
+        origin: turn.origin ?? "user",
+        answer: turn.answer ? { ...turn.answer, text: publicMuseText(turn.answer.text) } : null,
         files: this.fileLinks(turn.files, base, ctx),
       };
       if (staff) row.account = this.alias(turn.accountId);
@@ -320,7 +327,7 @@ export class StaffApi {
       ...this.taskItem(d.task, ctx, locale),
       prompt: d.task.prompt,
       // What the newest message got back; null while that message is still waiting or running.
-      result: last && last.status === "done" && last.answer ? { text: last.answer.text, truncated: last.answer.truncated, files: last.files } : null,
+      result: last && last.status === "done" && last.answer ? { text: last.answer.text, truncated: last.answer.truncated, choices: last.answer.choices ?? [], files: last.files } : null,
       turns,
       events: d.events.map((e) => ({ at: iso(e.at), kind: e.kind, text: taskEventText(e.kind, e.data, locale, { showAccounts: staff }) })),
     };
@@ -353,7 +360,7 @@ export class StaffApi {
     return this.run(() => {
       // A request that only repeats an earlier one adds nothing, so the ceiling is looked at for new tasks only.
       const before = this.d.tasks.openCountOf(ctx.id);
-      const r = this.d.tasks.assignOnce({ employee: b.employee, prompt: b.prompt, title: b.title, by: this.giver(ctx), idempotencyKey: idem });
+      const r = this.d.tasks.assignOnce({ employee: b.employee, prompt: b.prompt, title: b.title, autonomous: b.autonomous, by: this.giver(ctx), idempotencyKey: idem });
       if (!r.replayed && before + 1 > API_OPEN_TASKS_PER_KEY) {
         // Over the ceiling: the task just made is taken back before anything was sent for it.
         this.d.tasks.cancel(r.task.code, { by: this.giver(ctx), viewer: this.viewer(ctx) });

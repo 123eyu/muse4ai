@@ -188,7 +188,7 @@ describe("AC-TSK-03 a turn is a “Hỏi đáp” job on the employee's own acco
     await flush();
     await jobAnswer(lastJob().id, "x".repeat(1024));
     await jobSet(lastJob().id, "completed", { resultTextTruncated: true });
-    expect(h.tasks.detail(t.code).turns[0].answer).toEqual({ text: "x".repeat(1024), truncated: true });
+    expect(h.tasks.detail(t.code).turns[0].answer).toEqual({ text: "x".repeat(1024), truncated: true, choices: [] });
   });
 });
 

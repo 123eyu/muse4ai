@@ -306,6 +306,7 @@ export function RemoveEmployeeDialog({ employee: e, onClose, onRemoved }: { empl
 
 export function AssignTaskDialog({ open, employeeId, onClose }: { open: boolean; /** Fixed when opened from an employee's page. */ employeeId?: string; onClose: () => void }) {
   const employees = useEmployees();
+  const [autonomous, setAutonomous] = useState(false);
   const [who, setWho] = useState(employeeId ?? "");
   const [title, setTitle] = useState("");
   const [prompt, setPrompt] = useState("");
@@ -316,6 +317,7 @@ export function AssignTaskDialog({ open, employeeId, onClose }: { open: boolean;
   const [requestId, setRequestId] = useState("");
   useEffect(() => {
     if (!open) return;
+    setAutonomous(false);
     setWho(employeeId ?? employees[0]?.id ?? "");
     setTitle("");
     setPrompt("");
@@ -326,7 +328,7 @@ export function AssignTaskDialog({ open, employeeId, onClose }: { open: boolean;
   }, [open]);
   useEffect(() => {
     if (open) setRequestId(crypto.randomUUID());
-  }, [open, who, title, prompt]);
+  }, [open, who, title, prompt, autonomous]);
 
   const target = employees.find((e) => e.id === who) ?? null;
   const check = validateTaskInput({ prompt, title: title.trim() ? title : undefined });
@@ -337,7 +339,7 @@ export function AssignTaskDialog({ open, employeeId, onClose }: { open: boolean;
     setBusy(true);
     setError(null);
     try {
-      const task = await call<Task>("task.assign", { employee: target.id, prompt, ...(title.trim() ? { title } : {}), clientRequestId: requestId }, { quiet: true });
+      const task = await call<Task>("task.assign", { employee: target.id, prompt, autonomous, ...(title.trim() ? { title } : {}), clientRequestId: requestId }, { quiet: true });
       pushToast({ tone: "ok", title: t("Đã giao việc {code} cho {name}", { code: task.code, name: target.name }) }, 3500);
       onClose();
       navigate(employeeId ? `/employees/${target.id}/tasks/${task.code}` : `/employees/tasks/${task.code}`);
@@ -384,6 +386,7 @@ export function AssignTaskDialog({ open, employeeId, onClose }: { open: boolean;
         {target && target.accountId && target.accountTrouble && (
           <Band tone="attention">{target.accountTrouble === "needs_login" ? t("Tài khoản của {name} cần đăng nhập lại — việc sẽ chờ tài khoản.", { name: target.name }) : t("Tài khoản của {name} đã hết lượt — việc sẽ chờ tài khoản.", { name: target.name })}</Band>
         )}
+        <label className="flex items-center gap-2 text-sm text-ink"><input type="checkbox" checked={autonomous} onChange={e => setAutonomous(e.target.checked)} />{t("Tự quyết trong phạm vi việc này (tối đa 6 lượt)")}</label>
         <Field label={t("Tiêu đề (tuỳ chọn)")} htmlFor="task-title" hint={t("Để trống thì lấy dòng đầu của nội dung.")} error={touched && !check.ok && charCount(title.trim()) > TASK_TITLE_MAX ? t(check.reason) : null}>
           <TextInput id="task-title" value={title} maxLength={TASK_TITLE_MAX + 40} onChange={(e) => setTitle(e.target.value)} autoComplete="off" />
         </Field>

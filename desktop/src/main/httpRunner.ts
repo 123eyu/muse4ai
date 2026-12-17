@@ -523,6 +523,7 @@ export class HttpJobRunner {
     let job = this.o.repo.getJob(jobId)!;
     if (job.state !== "downloading") job = this.o.setJob(job, "downloading");
     const text = turn.assistant?.text ?? "";
+    job = this.o.setJob(job.id, job.state, { choices: turn.choices ?? [] });
     if (job.kind !== "chat") return this.collectMedia(job, accountId, turn, files, signal, fail, earlier);
     // Chat: the text + every file Muse attached to this turn (R83).
     const cut = truncateUtf8(text);

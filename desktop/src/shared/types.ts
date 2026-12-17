@@ -318,6 +318,8 @@ export interface Job {
   execPath: ExecPath | null;
   /** Build 2.0 R83 — chat answer (≤ 1 MiB) and whether it was cut (full text is then an output file). */
   resultText: string | null;
+  /** Verified Muse option labels, persisted for this answer only. */
+  choices?: import("./museChoices").MuseChoice[];
   resultTextTruncated: boolean;
   /** R83(c): Muse returned more files than the limit. */
   outputsTruncated: boolean;
@@ -506,7 +508,7 @@ export interface DomainStatus {
   lastOnlineAt: number | null;
   /** Caddy restart attempt (R35 back-off). */
   attempt: number;
-  /** Path of the app's Caddy executable, for the administrator firewall command. */
+  /** Path of the app's Caddy executable, for the elevated firewall command. */
   caddyPath: string | null;
 }
 

@@ -193,7 +193,7 @@ export class StaffIpc {
         return t.detail(a.code);
       case "task.assign":
         // The window's request id makes a double click (or a retry after a lost answer) one task, not two (AC-TSK-07).
-        return t.assignOnce({ employee: a.employee, prompt: a.prompt, title: a.title, by: null, idempotencyKey: String(a.clientRequestId) }).task;
+        return t.assignOnce({ employee: a.employee, prompt: a.prompt, title: a.title, autonomous: a.autonomous, by: null, idempotencyKey: String(a.clientRequestId) }).task;
       case "task.reply":
         return t.reply(a.code, a.message);
       case "task.rerun":

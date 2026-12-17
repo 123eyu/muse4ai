@@ -6,7 +6,7 @@ import path from "node:path";
 export type SqliteModule = typeof import("node:sqlite");
 export type Database = import("node:sqlite").DatabaseSync;
 
-export const SCHEMA_VERSION = 8;
+export const SCHEMA_VERSION = 9;
 
 /** WAL + synchronous=NORMAL: a committed write survives the app process being killed (AC-JOB-04). */
 export const CONNECTION_PRAGMAS = "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA foreign_keys=OFF; PRAGMA busy_timeout=5000;";
@@ -250,6 +250,12 @@ CREATE TABLE employee_task_events(
   id INTEGER PRIMARY KEY AUTOINCREMENT, task_seq INTEGER NOT NULL, at INTEGER NOT NULL, kind TEXT NOT NULL,
   data TEXT NOT NULL DEFAULT '{}');
 CREATE INDEX employee_task_events_task ON employee_task_events(task_seq, id);
+`,
+  9: `
+ALTER TABLE jobs ADD COLUMN choices TEXT NOT NULL DEFAULT '[]';
+ALTER TABLE employee_tasks ADD COLUMN autonomous INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE employee_tasks ADD COLUMN auto_reply_count INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE employee_task_turns ADD COLUMN origin TEXT NOT NULL DEFAULT 'user';
 `,
 };
 

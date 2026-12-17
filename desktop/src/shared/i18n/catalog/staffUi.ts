@@ -5,6 +5,11 @@ import type { Catalog } from "../index";
 // the English for the same Vietnamese word in another role (see tc()).
 
 const staffUi: Catalog = {
+  "Tự quyết trong phạm vi việc này (tối đa 6 lượt)": "Decide within this task (up to 6 follow-ups)",
+  "Tự quyết: {count}/6 lượt": "Automatic follow-ups: {count}/6",
+  "Tự quyết · lượt {no}": "Automatic follow-up · turn {no}",
+  "Tự quyết không hợp lệ": "Invalid autonomy setting",
+
   // ---------------------------------------------------------------- main process
   "Tệp đã đổi từ lúc mở — tải lại bản mới rồi sửa tiếp": "The file changed after it was opened — reload it, then edit again",
   "Tệp ZIP lớn hơn giới hạn của hồ sơ": "The ZIP file is larger than a profile allows",

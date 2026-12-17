@@ -128,12 +128,13 @@ const JOB_COLS: Record<string, string> = {
   remoteSessionId: "remote_session_id",
   baselineUserMsgs: "baseline_user_msgs",
   resultText: "result_text",
+  choices: "choices",
   resultTextTruncated: "result_text_truncated",
   outputsTruncated: "outputs_truncated",
   conversationId: "conversation_id",
 };
 const ASSET_COLS: Record<string, string> = { favorite: "favorite", trashedAt: "trashed_at", missing: "missing", path: "path" };
-const JSON_FIELDS = new Set(["capabilities", "quota", "failTimes", "referenceIds", "settings", "rows", "plan"]);
+const JSON_FIELDS = new Set(["choices", "capabilities", "quota", "failTimes", "referenceIds", "settings", "rows", "plan"]);
 
 function toDb(key: string, v: unknown): unknown {
   if (JSON_FIELDS.has(key)) return v === null ? null : JSON.stringify(v);
@@ -549,6 +550,7 @@ export class Repo {
     remoteSessionId: (r.remote_session_id as string) ?? null,
     baselineUserMsgs: N(r.baseline_user_msgs),
     resultText: (r.result_text as string) ?? null,
+    choices: JSON.parse(String(r.choices ?? "[]")),
     resultTextTruncated: Number(r.result_text_truncated ?? 0) === 1,
     outputsTruncated: Number(r.outputs_truncated ?? 0) === 1,
     conversationId: (r.conversation_id as string) ?? null,

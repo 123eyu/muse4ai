@@ -89,6 +89,7 @@ export async function runStaffTool(staff: StaffApi, name: StaffToolName, args: u
       const a = parseOrThrow(mcpStaffSchemas.task_create, args);
       const body: Record<string, unknown> = { employee: a.employee, prompt: a.prompt };
       if (a.title !== undefined) body.title = a.title;
+      if (a.autonomous !== undefined) body.autonomous = a.autonomous;
       const r = staff.createTask(ctx, body, a.request_id ?? null, base);
       const task = a.wait_seconds ? (await staff.waitTask(ctx, r.task.id, a.wait_seconds, base, signal)).task : r.task;
       return taskOut(r.replayed ? "Same request_id as before — returning the existing task (nothing new was given)." : "Task given.", task, { replayed: r.replayed });

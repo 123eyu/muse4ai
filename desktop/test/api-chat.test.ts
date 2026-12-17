@@ -89,15 +89,18 @@ describe("AC-AGT-02 — POST /v1/references for documents", () => {
 describe("AC-AGT-03/04 — results and conversations", () => {
   it("H53-04: a video question is reviewable, preserves the exact reply and continues in its owner's same conversation", async () => {
     const question = "Choose Gentle spin, Camera push-in, or Still image.\n[[hatch_widget:widget-1234]]";
-    const [may] = await setup({ gw: () => ({ reply: (_prompt, _items, turn) => ({ text: turn === 0 ? question : "Selected: Gentle spin" }) }) });
+    const [may] = await setup({ gw: () => ({ reply: (_prompt, _items, turn) => ({ text: turn === 0 ? question : "Selected: Gentle spin", choices: turn === 0 ? [{ options: ["Gentle spin", "Camera push-in", "Still image"] }] : [] }) }) });
     const first = await rig!.req("POST", "/v1/jobs", { token: rig!.gen, json: { kind: "video", prompt: "Animate this scene", account: "Mây" } });
     expect(first.status).toBe(202);
     const id = first.json.jobs[0].id as string;
     const review = await untilJob(id, rig!.gen);
-    expect(review.json).toMatchObject({ state: "needs_review", needs_human: true, outputs: [], result: { text: question, text_truncated: false } });
+    expect(review.json).toMatchObject({ state: "needs_review", needs_human: true, outputs: [], result: { text: question.split("\n")[0], text_truncated: false } });
+    expect(review.json.result.choices).toEqual([{ options: ["Gentle spin", "Camera push-in", "Still image"] }]);
     expect(review.json.conversation_id).toMatch(/^mc_/);
     const mcp = await mcpPost(rig!, { jsonrpc: "2.0", id: 5304, method: "tools/call", params: { name: "muse_get_job", arguments: { job_id: id } } }, { token: rig!.gen, headers: { "mcp-protocol-version": "2025-11-25" } });
-    expect(mcp.json.result.content[0].text).toContain(question);
+    expect(mcp.json.result.content[0].text).toContain(question.split("\n")[0]);
+    expect(mcp.json.result.content[0].text).not.toContain("widget-1234");
+    expect(mcp.json.result.content[0].text).toContain("Muse options:");
     expect(mcp.json.result.content[0].text).toContain(`conversation_id=${review.json.conversation_id}`);
     const other = rig!.api.createKey("Other agent", "generate");
     const denied = await rig!.req("POST", "/v1/jobs", { token: other.token, json: { kind: "chat", prompt: "Gentle spin", conversation_id: review.json.conversation_id } });

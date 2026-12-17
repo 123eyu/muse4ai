@@ -42,7 +42,7 @@ export interface ShellOps {
   testVibes?(accountId: string, steps: Record<string, unknown>[] | undefined, me: unknown[] | undefined): void;
   /** Test mode: what the fake Usage panel shows (`null` = default, `"fail"` = the read fails). */
   testQuota?(accountId: string, text: string | null, delayMs?: number): void;
-  testGw?(accountId: string, steps: Record<string, unknown>[] | undefined, opts?: { completeMs?: number; replyText?: string; replyFiles?: { name: string; mime: string; text: string }[] }): void;
+  testGw?(accountId: string, steps: Record<string, unknown>[] | undefined, opts?: { completeMs?: number; replyText?: string; replyChoices?: import("../shared/museChoices").MuseChoice[]; replyFiles?: { name: string; mime: string; text: string }[] }): void;
   /** Test mode: seed or remove files in an account's fake Muse home folder; returns its file paths. */
   testMuseFs?(accountId: string, files?: { path: string; text: string }[], drop?: string[], read?: string[], faults?: Record<string, unknown>[]): { paths: string[]; texts: Record<string, string | null> };
   /** Same function the tray menu "Thoát" calls (AC-APP-03 E2E). */
@@ -602,7 +602,7 @@ export class IpcDispatcher {
       case "__test.setVerified":
         return c.testSetVerified(a.caps as Record<string, boolean>);
       case "__test.gw":
-        this.sh.testGw?.(String(a.accountId), a.steps as Record<string, unknown>[] | undefined, { completeMs: a.completeMs as number | undefined, replyText: a.replyText as string | undefined, replyFiles: a.replyFiles as { name: string; mime: string; text: string }[] | undefined });
+        this.sh.testGw?.(String(a.accountId), a.steps as Record<string, unknown>[] | undefined, { completeMs: a.completeMs as number | undefined, replyText: a.replyText as string | undefined, replyChoices: a.replyChoices as import("../shared/museChoices").MuseChoice[] | undefined, replyFiles: a.replyFiles as { name: string; mime: string; text: string }[] | undefined });
         return null;
       case "__test.museFs":
         return this.sh.testMuseFs?.(String(a.accountId), a.files as { path: string; text: string }[] | undefined, a.drop as string[] | undefined, a.read as string[] | undefined, a.faults as Record<string, unknown>[] | undefined) ?? null;

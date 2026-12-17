@@ -1,5 +1,6 @@
 import { ERROR_LABEL } from "../../shared/jobMachine";
 import {
+  autonomousFollowup,
   carryOverPrompt,
   freeTaskSlots,
   NEW_CONVERSATION_NOTE,
@@ -205,7 +206,7 @@ export class TaskService {
     const turns = this.store.listTurns(task.seq).map((turn): TaskTurnView => {
       const job = turn.jobId ? this.host.job(turn.jobId) : null;
       const files = job ? this.host.assets(job.id).filter((a) => !a.trashedAt).map((a) => ({ id: a.id, name: a.filename || a.path.split(/[\\/]/).pop() || a.id, mime: a.mime, bytes: a.bytes, kind: a.kind })) : [];
-      return { ...turn, answer: job && job.resultText !== null ? { text: job.resultText, truncated: job.resultTextTruncated } : null, files, jobState: job?.state ?? null };
+      return { ...turn, answer: job && job.resultText !== null ? { text: job.resultText, truncated: job.resultTextTruncated, choices: job.choices ?? [] } : null, files, jobState: job?.state ?? null };
     });
     return { task, turns, events: this.store.listEvents(task.seq) };
   }
@@ -262,23 +263,25 @@ export class TaskService {
    * AC-TSK-01 — a new task at the end of the employee's queue. With an idempotency key the same request made again
    * returns the task it made the first time; the same key with another request is refused (AC-TSK-07).
    */
-  assign(input: { employee: unknown; prompt: unknown; title?: unknown; by?: Giver | null; idempotencyKey?: string | null }): Task {
+  assign(input: { employee: unknown; prompt: unknown; title?: unknown; autonomous?: unknown; by?: Giver | null; idempotencyKey?: string | null }): Task {
     return this.assignOnce(input).task;
   }
 
   /** `assign`, also saying whether the task already existed (the same request made again — AC-TSK-07). */
-  assignOnce(input: { employee: unknown; prompt: unknown; title?: unknown; by?: Giver | null; idempotencyKey?: string | null }): { task: Task; replayed: boolean } {
+  assignOnce(input: { employee: unknown; prompt: unknown; title?: unknown; autonomous?: unknown; by?: Giver | null; idempotencyKey?: string | null }): { task: Task; replayed: boolean } {
     const e = this.employees.resolve(input.employee);
     if (!e) throw new CommandError(NO_EMPLOYEE, "not_found");
     const v = validateTaskInput({ prompt: input.prompt, title: input.title });
     if (!v.ok) throw new CommandError(v.reason, "validation");
+    if (input.autonomous !== undefined && typeof input.autonomous !== "boolean") throw new CommandError("Tự quyết không hợp lệ", "validation");
+    const autonomous = input.autonomous === true;
     const by = input.by ?? null;
     let clientRequestId: string | null = null;
     let fingerprint: string | null = null;
     if (input.idempotencyKey) {
       clientRequestId = `${by?.id ?? "app"}:${input.idempotencyKey}`;
       const givenTitle = typeof input.title === "string" ? input.title.normalize("NFC").replace(/\s+/g, " ").trim() : "";
-      fingerprint = sha256Hex(Buffer.from(JSON.stringify([e.id, v.value.prompt, givenTitle]), "utf8"));
+      fingerprint = sha256Hex(Buffer.from(JSON.stringify([e.id, v.value.prompt, givenTitle, autonomous]), "utf8"));
       const prior = this.store.taskByClientRequest(clientRequestId);
       if (prior) {
         if (prior.fingerprint !== fingerprint) throw new CommandError("Idempotency-Key này đã dùng cho một yêu cầu khác", "idempotency_conflict");
@@ -287,7 +290,7 @@ export class TaskService {
     }
     const now = this.now();
     const task = this.store.tx(() => {
-      const t = this.store.insertTask({ employeeId: e.id, employeeName: e.name, employeeHandle: e.handle, title: v.value.title, prompt: v.value.prompt, ownerId: by?.id ?? null, ownerLabel: by?.label ?? null, clientRequestId, fingerprint }, now);
+      const t = this.store.insertTask({ employeeId: e.id, employeeName: e.name, employeeHandle: e.handle, title: v.value.title, prompt: v.value.prompt, autonomous, ownerId: by?.id ?? null, ownerLabel: by?.label ?? null, clientRequestId, fingerprint }, now);
       this.store.insertTurn(t.seq, v.value.prompt, now);
       this.store.addEvent(t.seq, "assigned", { by: by?.label ?? null }, now);
       return this.store.getTask(t.seq)!;
@@ -567,6 +570,11 @@ export class TaskService {
     // AC-TSK-08 — the conversation lives on one account. Still there: continue it. The employee has moved since:
     // a new conversation that starts with what the app kept of the old one.
     const sameAccount = !!task.conversationId && task.accountId === account.id;
+    if (turn.origin === "autonomous" && !sameAccount) {
+      this.store.updateTurn(task.seq, turn.no, { state: "failed", error: NEW_CONVERSATION_NOTE, endedAt: now });
+      this.set(task, { state: "failed", error: NEW_CONVERSATION_NOTE, endedAt: now });
+      return false;
+    }
     let conversationId = sameAccount ? task.conversationId : null;
     let prompt = turn.message;
     let carried = false;
@@ -592,6 +600,7 @@ export class TaskService {
             return;
           }
           if (err.code !== "not_found" && err.code !== "capability" && err.code !== "conversation_account_mismatch") throw err;
+          if (turn!.origin === "autonomous") throw err; // Never auto-open a different conversation/account.
           // The conversation cannot be continued any more: a new one, with the summary.
           const c = carryOverPrompt({ request: task.prompt, answer: this.lastAnswer(task.seq), message: turn!.message });
           conversationId = null;
@@ -700,15 +709,25 @@ export class TaskService {
   }
 
   private finish(task: Task, turn: TaskTurn, job: JobRow): void {
+    const latest = this.store.lastTurn(task.seq);
+    if (!latest || latest.no !== turn.no || latest.state === "done") return;
     const now = this.now();
     const files = this.host.assets(job.id).filter((a) => !a.trashedAt).length;
     this.sentLogged.delete(job.id);
+    const message = autonomousFollowup({ enabled: !!task.autonomous, count: task.autoReplyCount ?? 0, request: task.prompt, choices: job.choices ?? [], sameConversation: !!job.conversationId && job.accountId === task.accountId });
     this.store.tx(() => {
       this.store.updateTurn(task.seq, turn.no, { state: "done", endedAt: now, error: null });
       this.store.addEvent(task.seq, "answered", { files: files || null }, now);
+      if (message) {
+        this.store.insertTurn(task.seq, message, now, "autonomous");
+        this.store.updateTask(task.seq, { state: "queued", jobId: null, error: null, note: null, endedAt: null, conversationId: job.conversationId!, autoReplyCount: (task.autoReplyCount ?? 0) + 1 }, now);
+      } else {
+        this.store.updateTask(task.seq, { state: "done", error: null, note: null, endedAt: now, accountId: job.accountId ?? task.accountId, conversationId: job.conversationId ?? task.conversationId }, now);
+      }
     });
     this.logged(task.seq);
-    this.set(task, { state: "done", error: null, note: null, endedAt: now, accountId: job.accountId ?? task.accountId, conversationId: job.conversationId ?? task.conversationId });
+    if (message) { this.changed(this.store.getTask(task.seq)!); this.turnOver(task.seq); this.kick(); return; }
+    this.told(task, this.store.getTask(task.seq)!);
     this.turnOver(task.seq);
   }
 }

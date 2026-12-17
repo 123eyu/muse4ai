@@ -68,6 +68,7 @@ const turn = z.object({
   assistant: z.object({ text: shortStr(8 * 1024 * 1024), ready: z.boolean(), final: z.boolean(), updatedAtMs: z.number().nullable() }).nullable(),
   status: shortStr(50).nullable(),
   files: z.array(gwFile).max(500),
+  choices: z.array(z.object({ options: z.array(shortStr(2000)).min(1).max(20) })).max(20).optional(),
 });
 export const HistoryResult = z.object({
   status: z.number().int().nullable(),

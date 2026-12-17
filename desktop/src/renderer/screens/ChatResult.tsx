@@ -1,3 +1,4 @@
+import { publicMuseText } from "@shared/museChoices";
 import type React from "react";
 import { Copy, Eye, ExternalLink, FileText, FolderOpen, IdCard, MessageSquarePlus } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -37,9 +38,9 @@ export function copyText(text: string, title: string) {
 }
 
 /** R85 — continue the job's conversation from the composer (same account, app handle only). */
-export function continueConversation(job: Pick<Job, "conversationId" | "accountId">, alias: string | null) {
+export function continueConversation(job: Pick<Job, "conversationId" | "accountId">, alias: string | null, prompt = "") {
   if (!job.conversationId || !job.accountId) return;
-  setDraft({ kind: "chat", prompt: "", chatFiles: [], conversation: { id: job.conversationId, accountId: job.accountId, alias } });
+  setDraft({ kind: "chat", prompt, chatFiles: [], conversation: { id: job.conversationId, accountId: job.accountId, alias } });
   navigate("/studio");
   focusComposer();
 }
@@ -231,7 +232,7 @@ export function OpenTaskButton({ code, primary, onOpen }: { code: string; primar
 export function ChatAnswer({ job, files, alias, compact = false }: { job: Job; files: Asset[]; alias: string | null; compact?: boolean }) {
   const [full, setFull] = useState(false);
   const convBusy = useUi((s) => !!job.conversationId && !!s.snap?.busyConversations?.[job.conversationId]);
-  const text = job.resultText ?? "";
+  const text = job.choices?.length ? publicMuseText(job.resultText ?? "") : job.resultText ?? "";
   // Build 4.0: a turn of an employee's task is continued at the task (“Nhắn tiếp”), which keeps its place in line.
   const taskOf = taskCodeOfTurnRequest(job.clientRequestId);
   const long = text.length > ANSWER_PREVIEW;
@@ -251,6 +252,7 @@ export function ChatAnswer({ job, files, alias, compact = false }: { job: Job; f
       ) : (
         !files.length && <p className="text-sm text-ink-2">{t("Muse không viết câu trả lời nào.")}</p>
       )}
+      {!!job.choices?.length && <div className="flex flex-wrap gap-2">{job.choices.flatMap(c => c.options).map((option, i) => <Button key={i} size="sm" variant="secondary" disabled={convBusy || !!taskOf || !job.conversationId} onClick={() => continueConversation(job, alias, option)}>{option}</Button>)}</div>}
       <ChatFiles assets={files} />
       {job.outputsTruncated && <p className="text-sm text-ink-2">{t("Muse trả nhiều tệp hơn giới hạn — app chỉ giữ 20 tệp đầu.")}</p>}
       <div className="flex flex-wrap items-center gap-2">

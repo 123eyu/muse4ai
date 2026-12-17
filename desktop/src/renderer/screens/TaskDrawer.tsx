@@ -1,3 +1,4 @@
+import { publicMuseText } from "@shared/museChoices";
 import { Ban, Copy, ExternalLink, Eye, FileText, FolderOpen, RotateCcw, Send, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { canOpenFile, canPreviewText } from "@shared/chat";
@@ -129,6 +130,7 @@ export function TaskDrawer({ code, onClose }: { code: string | null; onClose: ()
               {formatUntil(task.createdAt, Date.now())}
             </p>
           </header>
+          {task.autonomous && <Band tone="neutral">{t("Tự quyết: {count}/6 lượt", { count: task.autoReplyCount ?? 0 })}</Band>}
           <StateNote detail={detail} />
           <Section title={t("Yêu cầu")}>
             <Folded text={task.prompt} />
@@ -136,7 +138,7 @@ export function TaskDrawer({ code, onClose }: { code: string | null; onClose: ()
           {detail.turns.map((turn) => (
             <Turn key={turn.no} turn={turn} rerun={rerunTurns(detail.events).has(turn.no)} />
           ))}
-          {actions.includes("reply") && <ReplyBox code={task.code} />}
+          {actions.includes("reply") && <ReplyBox code={task.code} options={detail.turns.at(-1)?.answer?.choices?.flatMap(c => c.options) ?? []} />}
           <Section title={t("Dòng việc")}>
             <ol className="flex flex-col gap-1.5" aria-label={t("Dòng việc")}>
               {detail.events.map((ev) => (
@@ -281,7 +283,7 @@ function Turn({ turn, rerun }: { turn: TaskTurnView; rerun: boolean }) {
   return (
     <>
       {turn.no > 1 && (
-        <Section title={rerun ? t("Chạy lại · lượt {no}", { no: turn.no }) : t("Nhắn tiếp · lượt {no}", { no: turn.no })} aside={turn.carried ? <Pill tone="neutral">{t("Hội thoại mới")}</Pill> : undefined}>
+        <Section title={turn.origin === "autonomous" ? t("Tự quyết · lượt {no}", { no: turn.no }) : rerun ? t("Chạy lại · lượt {no}", { no: turn.no }) : t("Nhắn tiếp · lượt {no}", { no: turn.no })} aside={turn.carried ? <Pill tone="neutral">{t("Hội thoại mới")}</Pill> : undefined}>
           <Folded text={turn.message} />
         </Section>
       )}
@@ -298,7 +300,7 @@ function Turn({ turn, rerun }: { turn: TaskTurnView; rerun: boolean }) {
         >
           {answer && (
             <div className="rounded-[12px] bg-surface/70 px-4 py-3 ring-1 ring-line">
-              <AnswerBody text={answer.text} clamp={long && !full} />
+              <AnswerBody text={answer.choices?.length ? publicMuseText(answer.text) : answer.text} clamp={long && !full} />
               {long && (
                 <button type="button" className="mt-2 text-sm font-semibold text-accent-ink hover:underline" aria-expanded={full} onClick={() => setFull((f) => !f)}>
                   {full ? t("Thu gọn") : t("Xem đầy đủ")}
@@ -362,7 +364,7 @@ function TaskFiles({ files }: { files: TaskFileView[] }) {
 }
 
 /** AC-TSK-08 — a further message for a finished task. */
-function ReplyBox({ code }: { code: string }) {
+function ReplyBox({ code, options }: { code: string; options: string[] }) {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -388,6 +390,7 @@ function ReplyBox({ code }: { code: string }) {
   };
   return (
     <Section title={t("Nhắn tiếp")}>
+      {!!options.length && <div className="flex flex-wrap gap-2">{options.map((option, i) => <Button key={i} size="sm" variant="secondary" disabled={busy} onClick={() => setText(option)}>{option}</Button>)}</div>}
       <TextArea
         rows={3}
         value={text}

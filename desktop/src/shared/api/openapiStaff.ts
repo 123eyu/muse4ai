@@ -103,6 +103,7 @@ export function staffSchemas(): Json {
       required: ["employee", "prompt"],
       additionalProperties: false,
       properties: {
+        autonomous: { type: "boolean", default: false, description: "Explicitly delegate safe option follow-ups within this task; at most six, same conversation only." },
         employee: { type: "string", description: "Handle, id or exact name" },
         prompt: { type: "string", minLength: 1, maxLength: TASK_PROMPT_MAX, description: "Sent to Muse as written, on the employee's own account" },
         title: { type: "string", maxLength: TASK_TITLE_MAX, description: "Shown in lists; made from the prompt when left out" },
@@ -123,6 +124,8 @@ export function staffSchemas(): Json {
         note: nullable("string"),
         error: { oneOf: [{ type: "null" }, obj({ message: { type: "string" } })] },
         turn_count: { type: "integer" },
+        autonomous: { type: "boolean" },
+        auto_reply_count: { type: "integer", minimum: 0, maximum: 6 },
         given_by: nullable("string"),
         actions: { type: "array", items: { type: "string", enum: ["reply", "cancel", "rerun"] }, description: "What may be done with the task in this state" },
         created_at: dateTime,
@@ -134,12 +137,13 @@ export function staffSchemas(): Json {
         prompt: { type: "string" },
         result: {
           description: "What the newest message got back; null while it waits or runs",
-          oneOf: [{ type: "null" }, obj({ text: { type: "string" }, truncated: { type: "boolean" }, files: { type: "array", items: refTo("TaskFile") } })],
+          oneOf: [{ type: "null" }, obj({ text: { type: "string" }, choices: { type: "array", items: obj({ options: { type: "array", items: { type: "string" } } }) }, truncated: { type: "boolean" }, files: { type: "array", items: refTo("TaskFile") } })],
         },
         turns: {
           type: "array",
           items: obj({
             no: { type: "integer" },
+            origin: { type: "string", enum: ["user", "autonomous"] },
             message: { type: "string" },
             status: { type: "string" },
             new_conversation: { type: "boolean", description: "true when this turn went on in a new Muse conversation because the employee changed account" },
@@ -147,7 +151,7 @@ export function staffSchemas(): Json {
             created_at: dateTime,
             started_at: dateTime,
             ended_at: dateTime,
-            answer: { oneOf: [{ type: "null" }, obj({ text: { type: "string" }, truncated: { type: "boolean" } })] },
+            answer: { oneOf: [{ type: "null" }, obj({ text: { type: "string" }, choices: { type: "array", items: obj({ options: { type: "array", items: { type: "string" } } }) }, truncated: { type: "boolean" } })] },
             files: { type: "array", items: refTo("TaskFile") },
             account: { ...nullable("string"), description: "staff only" },
           }),

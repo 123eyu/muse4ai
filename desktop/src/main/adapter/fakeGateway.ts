@@ -14,6 +14,7 @@ import { FakeMuseFs } from "./fakeMuseFs";
 
 export interface FakeReply {
   text?: string;
+  choices?: import("../../shared/museChoices").MuseChoice[];
   files?: { name: string; mime: string; bytes: Uint8Array; declaredBytes?: number | null }[];
   status?: "completed" | "failed";
   /** The files show up in history only this long after the turn is done (no files event) — Muse's late presentation. */
@@ -326,6 +327,7 @@ export class FakeHttpChannel implements HttpChannel {
                 : { text: "", ready: false, final: false, updatedAtMs: null },
         // Real history carries no task status: a streaming turn only differs by its message status (R94). A files-only
         // reply (live 01/11) has neither an answer message nor a status once done.
+        choices: done ? t.reply.choices ?? [] : [],
         status: done ? (t.reply.filesOnly ? null : (t.reply.status ?? "completed")) : early ? null : "running",
         files: done && now >= t.doneAt + (t.reply.filesLateMs ?? 0) ? (t.reply.files ?? []).map((f, i) => this.fileRef(sessionId, idx, i, f)) : [],
       };

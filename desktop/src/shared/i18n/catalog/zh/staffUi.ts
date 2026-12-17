@@ -4,6 +4,11 @@ import type { Catalog } from "../../index";
 // 以及这些界面显示的主进程消息的简体中文。键为越南语原文；`@@context` 键表示同一越南语词在另一角色下的译文（见 tc()）。
 
 const staffUi: Catalog = {
+  "Tự quyết trong phạm vi việc này (tối đa 6 lượt)": "在本任务范围内自主决定（最多 6 轮）",
+  "Tự quyết: {count}/6 lượt": "自主跟进：{count}/6 轮",
+  "Tự quyết · lượt {no}": "自主跟进 · 第 {no} 轮",
+  "Tự quyết không hợp lệ": "自主决定设置无效",
+
   // ---------------------------------------------------------------- main process
   "Tệp đã đổi từ lúc mở — tải lại bản mới rồi sửa tiếp": "文件自打开后已更改 — 请重新加载后再继续编辑",
   "Tệp ZIP lớn hơn giới hạn của hồ sơ": "ZIP 文件超过档案允许的上限",

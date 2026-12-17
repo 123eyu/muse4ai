@@ -15,3 +15,7 @@ Anh giao 17/12 tiếp tục liền mạch, xử lý #27, đón nhận #29, thêm
 
 ## Cổng và giới hạn
 Không xem mock là Muse thật. H53-04/05 phải có bằng chứng cấu trúc Muse trước triển khai; không giả lập lựa chọn bằng suy luận từ văn bản. Không vượt CAPTCHA/MFA hoặc tự vào tài khoản khác. Ảnh nhiễu cũ bị Muse trả không có tệp cần đọc lời trả lời trước kết luận nguyên nhân. #29 chờ cộng đồng gửi PR, không tự công bố Mac chưa kiểm.
+
+## Delta R2 — hợp đồng đã đo 17/12 06:21 UTC
+H53-04: `payload.widgets` kind option có `data.options`; chỉ trả nhãn đã kiểm, không thực thi widget code. Muse nút thật gọi send-message với chính nhãn + metadata; app dùng nhắn tiếp cùng hội thoại (không hứa ghi selected-state trên Muse). API bỏ marker nội bộ; app giữ bản gốc.
+H53-05: opt-in theo việc, mặc định tắt; không chọn bừa nút đầu. Gửi Muse đề bài gốc + danh sách lựa chọn để Muse tự quyết trong phạm vi; chỉ kích hoạt khi có option metadata đã đọc, không đoán từ dấu hỏi. Tối đa sáu lượt mới tổng cộng, origin/counter lưu nguyên tử, không reset khi khởi động lại hoặc nhắn tay. Không tự mở hội thoại khác sau đổi tài khoản; huỷ và reply trùng không tạo lượt thêm. Không bypass vùng/quota/login; không tự publish/pay/delete dữ liệu ngoài đề bài. Câu hỏi thuần văn bản không có metadata vẫn trả cho người/agent nhắn tiếp.

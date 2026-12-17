@@ -90,8 +90,9 @@ export interface NewTask {
   /** `api:<key>:<idempotency key>` — unique, so a repeated request finds its task (AC-TSK-07). */
   clientRequestId?: string | null;
   fingerprint?: string | null;
+  autonomous?: boolean;
 }
-export type TaskPatch = Partial<Pick<Task, "employeeId" | "employeeName" | "employeeHandle" | "title" | "state" | "accountId" | "conversationId" | "jobId" | "error" | "note" | "startedAt" | "endedAt">>;
+export type TaskPatch = Partial<Pick<Task, "employeeId" | "employeeName" | "employeeHandle" | "title" | "state" | "accountId" | "conversationId" | "jobId" | "error" | "note" | "startedAt" | "endedAt" | "autonomous" | "autoReplyCount">>;
 export type TurnPatch = Partial<Pick<TaskTurn, "state" | "jobId" | "accountId" | "carried" | "error" | "startedAt" | "endedAt" | "message">>;
 
 export interface TaskQuery {
@@ -138,6 +139,8 @@ const TASK_COLS: Record<keyof TaskPatch, string> = {
   employeeHandle: "employee_handle",
   title: "title",
   state: "state",
+  autonomous: "autonomous",
+  autoReplyCount: "auto_reply_count",
   accountId: "account_id",
   conversationId: "conversation_id",
   jobId: "job_id",
@@ -443,6 +446,8 @@ export class EmployeeStore {
     ownerId: S(r.owner_id),
     ownerLabel: S(r.owner_label),
     turnCount: Number(r.turn_count),
+    autonomous: Number(r.autonomous) === 1,
+    autoReplyCount: Number(r.auto_reply_count ?? 0),
     accountId: S(r.account_id),
     conversationId: S(r.conversation_id),
     jobId: S(r.job_id),
@@ -463,6 +468,7 @@ export class EmployeeStore {
          VALUES(?,?,?,?,?,'queued',?,?,?,?,?,?,?)`,
       )
       .run(t.employeeId, t.employeeName, t.employeeHandle, t.title, t.prompt, t.ownerId ?? null, t.ownerLabel ?? null, t.clientRequestId ?? null, t.fingerprint ?? null, now, now, this.repo.nextRev());
+    this.db.prepare("UPDATE employee_tasks SET autonomous=? WHERE seq=?").run(t.autonomous ? 1 : 0, Number(r.lastInsertRowid));
     return this.getTask(Number(r.lastInsertRowid))!;
   }
   getTask(seq: number): Task | null {
@@ -534,6 +540,7 @@ export class EmployeeStore {
   // ---------------------------------------------------------------- turns
   private mapTurn = (r: Row): TaskTurn => ({
     no: Number(r.no),
+    origin: r.origin === "autonomous" ? "autonomous" : "user",
     message: String(r.message),
     state: r.state as TurnState,
     jobId: S(r.job_id),
@@ -546,10 +553,10 @@ export class EmployeeStore {
   });
 
   /** Adds the next turn of a task (queued) and counts it on the task. */
-  insertTurn(taskSeq: number, message: string, now: number): TaskTurn {
+  insertTurn(taskSeq: number, message: string, now: number, origin: "user" | "autonomous" = "user"): TaskTurn {
     return this.tx(() => {
       const no = Number((this.db.prepare("SELECT COALESCE(MAX(no),0)+1 n FROM employee_task_turns WHERE task_seq=?").get(taskSeq) as { n: number }).n);
-      this.db.prepare("INSERT INTO employee_task_turns(task_seq,no,message,state,created_at) VALUES(?,?,?,'queued',?)").run(taskSeq, no, message, now);
+      this.db.prepare("INSERT INTO employee_task_turns(task_seq,no,message,state,created_at,origin) VALUES(?,?,?,'queued',?,?)").run(taskSeq, no, message, now, origin);
       this.db.prepare("UPDATE employee_tasks SET turn_count=?, updated_at=?, rev=? WHERE seq=?").run(no, now, this.repo.nextRev(), taskSeq);
       return this.getTurn(taskSeq, no)!;
     });

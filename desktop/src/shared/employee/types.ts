@@ -128,6 +128,7 @@ export type TurnState = "queued" | "running" | "done" | "failed" | "cancelled";
 /** One message of a task and its run: an ordinary “Hỏi đáp” job on the employee's account. */
 export interface TaskTurn {
   no: number;
+  origin?: "user" | "autonomous";
   /** What was asked in this turn (the first turn's message is the task's request). */
   message: string;
   state: TurnState;
@@ -160,6 +161,8 @@ export interface Task {
   /** Its name at the time (shown in the log). */
   ownerLabel: string | null;
   turnCount: number;
+  autonomous?: boolean;
+  autoReplyCount?: number;
   /** The account its conversation lives on. */
   accountId: string | null;
   /** App conversation handle (never Muse's own id). */

@@ -39,7 +39,7 @@ export interface TaskFileView {
 }
 export interface TaskTurnView extends TaskTurn {
   /** Muse's answer as stored with the job (≤ 1 MiB; the whole text is among the files when cut). */
-  answer: { text: string; truncated: boolean } | null;
+  answer: { text: string; truncated: boolean; choices?: import("../museChoices").MuseChoice[] } | null;
   files: TaskFileView[];
   jobState: JobState | null;
 }

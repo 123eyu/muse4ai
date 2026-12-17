@@ -3,6 +3,10 @@ import type { Catalog } from "../../index";
 // Japanese for the Vietnamese UI texts. Written by scripts/i18n/build.py — do not edit by hand.
 
 export default {
+  "Tự quyết trong phạm vi việc này (tối đa 6 lượt)": "このタスクの範囲内で自律判断（最大6回）",
+  "Tự quyết: {count}/6 lượt": "自律的な続行：{count}/6回",
+  "Tự quyết · lượt {no}": "自律的な続行 · {no}回目",
+  "Tự quyết không hợp lệ": "自律判断の設定が無効です",
   "Tệp đã đổi từ lúc mở — tải lại bản mới rồi sửa tiếp": "ファイルは開いた後に変更されました。再読み込みしてから編集してください",
   "Tệp ZIP lớn hơn giới hạn của hồ sơ": "ZIPファイルがプロフィールの上限サイズを超えています",
   "Không đọc được tệp ZIP đã chọn": "選択したZIPファイルを読み取れませんでした",

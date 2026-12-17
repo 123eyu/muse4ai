@@ -954,12 +954,12 @@ async function boot(): Promise<void> {
       fakeGwCfgs.set(accountId, cfg);
       if (steps) cfg.script = [...(cfg.script ?? []), ...(steps as unknown as FakeGwStep[])];
       if (typeof opts?.completeMs === "number") cfg.completeMs = opts.completeMs;
-      if (typeof opts?.replyText === "string" || opts?.replyFiles) {
+      if (typeof opts?.replyText === "string" || opts?.replyFiles || opts?.replyChoices) {
         const text = opts.replyText;
         const files = opts.replyFiles?.map((f) => ({ name: f.name, mime: f.mime, bytes: new TextEncoder().encode(f.text) }));
         cfg.reply = (prompt, items, turn) => {
           const base = fixtureReply(prompt, items, turn);
-          return { text: text ?? base.text, files: files ?? base.files };
+          return { text: text ?? base.text, files: files ?? base.files, choices: opts?.replyChoices ?? [] };
         };
       }
     },

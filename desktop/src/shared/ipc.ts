@@ -236,7 +236,7 @@ export const COMMANDS = {
   "employee.undoSwap": z.object({ swapId: id }),
   "task.list": z.object({ employee: z.string().max(200).optional(), states: z.array(taskState).max(6).optional(), before: taskCode.optional(), code: z.string().max(20).optional(), limit: z.number().int().min(1).max(200).optional() }),
   "task.detail": z.object({ code: taskCode }),
-  "task.assign": z.object({ employee: z.string().min(1).max(200), prompt: taskText, title: z.string().max(400).optional(), clientRequestId: z.string().min(8).max(100) }),
+  "task.assign": z.object({ autonomous: z.boolean().optional(), employee: z.string().min(1).max(200), prompt: taskText, title: z.string().max(400).optional(), clientRequestId: z.string().min(8).max(100) }),
   "task.reply": z.object({ code: taskCode, message: taskText }),
   "task.rerun": z.object({ code: taskCode }),
   "task.cancel": z.object({ code: taskCode }),
@@ -268,6 +268,7 @@ export const COMMANDS = {
     steps: z.array(z.record(z.string(), z.unknown())).max(40).optional(),
     completeMs: z.number().int().min(0).max(600_000).optional(),
     replyText: z.string().max(100_000).optional(),
+    replyChoices: z.array(z.object({ options: z.array(z.string().min(1).max(2000)).min(1).max(20) })).max(20).optional(),
     /** Files the fake Muse returns with every answer on this account (E2E of chat outputs). */
     replyFiles: z.array(z.object({ name: z.string().min(1).max(200), mime: z.string().min(1).max(100), text: z.string().max(100_000) })).max(5).optional(),
   }),

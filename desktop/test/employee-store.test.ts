@@ -316,7 +316,7 @@ describe("task store", () => {
     const e = store.insertEmployee({ name: "A", handle: "a-1" }, 1);
     const t = mk(e, "Viết mở bài", { ownerId: "k1", ownerLabel: "Claude" });
     const turn1 = store.insertTurn(t.seq, "Viết mở bài", 10);
-    expect(turn1).toEqual({ no: 1, message: "Viết mở bài", state: "queued", jobId: null, accountId: null, carried: false, error: null, createdAt: 10, startedAt: null, endedAt: null });
+    expect(turn1).toEqual({ no: 1, origin: "user", message: "Viết mở bài", state: "queued", jobId: null, accountId: null, carried: false, error: null, createdAt: 10, startedAt: null, endedAt: null });
     expect(store.getTask(t.seq)!.turnCount).toBe(1);
     store.updateTurn(t.seq, 1, { state: "running", jobId: "job-1", accountId: "acc1", startedAt: 11 });
     expect(store.turnOfJob("job-1")).toEqual({ taskSeq: t.seq, turn: { ...turn1, state: "running", jobId: "job-1", accountId: "acc1", startedAt: 11 } });

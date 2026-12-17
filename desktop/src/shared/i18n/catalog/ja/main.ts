@@ -306,7 +306,7 @@ export default {
   "Muse từ chối lượt gửi (HTTP {status})": "Muse は送信を拒否しました（HTTP {status}）",
   "Muse từ chối lượt gửi: {msg}": "Muse は送信を拒否しました：{msg}",
   "Tệp đính kèm không còn trên máy": "添付ファイルはこのコンピューター上にありません",
-  "Muse đã tạo video nhưng trang chưa tải được tệp video": "Muse は動画を作成しましたが、ページが動画ファイルを読み込めていません",
+  "Muse đã tạo video nhưng trang chưa tải được tệp video": "Museは動画を生成しましたが、ページが動画ファイルをまだ読み込めていません",
   "Ảnh lớn hơn mức kênh trực tiếp gửi được": "画像が直接チャンネルのアップロード上限を超えています",
   "Hội thoại có tin khác với lời nhắn đã gửi — cần anh xem": "会話に送信したメッセージと異なるメッセージがあります — 確認が必要です",
   "Chưa xác minh được Muse đã nhận lượt này — kênh trực tiếp lỗi": "Muse がこのジョブを受信したことを確認できませんでした — 直接チャンネルでエラーが発生しました",
