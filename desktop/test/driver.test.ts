@@ -124,7 +124,7 @@ describe("H53-03 MuseDriver.resumeLogin", () => {
       }
       return null as T;
     };
-    const d = new MuseDriver({ page: () => f.page, now: () => now, sleep: async (ms) => { now += ms; } });
+    const d = new MuseDriver({ page: () => f.page, exitIp: async () => ({ ip: "1.1.1.1", country: "US" }), now: () => now, sleep: async (ms) => { now += ms; } });
     expect(await d.resumeLogin()).toBe("needs_user");
     expect(clicks).toBe(1);
   });
@@ -137,7 +137,7 @@ describe("H53-03 MuseDriver.resumeLogin", () => {
       if (code.includes(',true,')) clicks++;
       return { ready: false, form: true, offer: false } as T;
     };
-    const d = new MuseDriver({ page: () => f.page, now: () => now, sleep: async (ms) => { now += ms; } });
+    const d = new MuseDriver({ page: () => f.page, exitIp: async () => ({ ip: "1.1.1.1", country: "US" }), now: () => now, sleep: async (ms) => { now += ms; } });
     expect(await d.resumeLogin()).toBe("needs_user");
     expect(clicks).toBe(0);
   });
@@ -146,7 +146,7 @@ describe("H53-03 MuseDriver.resumeLogin", () => {
     const f = fakePage({});
     const abort = new AbortController();
     abort.abort();
-    const d = new MuseDriver({ page: () => f.page });
+    const d = new MuseDriver({ page: () => f.page, exitIp: async () => ({ ip: "1.1.1.1", country: "US" }) });
     await expect(d.resumeLogin(abort.signal)).rejects.toThrow();
     expect(f.log).toEqual([]);
   });
@@ -160,7 +160,7 @@ describe("H53-03 MuseDriver.resumeLogin", () => {
       abort.abort();
       return { ready: false, form: false, offer: true } as T;
     };
-    const d = new MuseDriver({ page: () => f.page });
+    const d = new MuseDriver({ page: () => f.page, exitIp: async () => ({ ip: "1.1.1.1", country: "US" }) });
     await expect(d.resumeLogin(abort.signal)).rejects.toThrow();
     expect(clicks).toBe(0);
   });
