@@ -5,6 +5,16 @@ All notable changes to Muse4AI, newest first. Downloads and the Vietnamese notes
 
 <!-- Generated from content/site.ts (RELEASES) by `bun scripts/changelog.ts`. Edit the release notes there, not here. -->
 
+## 2.1.1-beta.3 — 2026-12-18
+
+- Thanks to samniu for PR #30: Settings → API & agent refreshes when an agent requests connection, showing the confirmation code without reopening the page.
+- Unanswered connection requests disappear when their ten-minute lifetime expires; the connected-app list also refreshes when a connection is closed for token reuse. Includes all beta.2 Muse follow-up and remembered-login fixes.
+- Unsigned Windows EXE/ZIP and experimental Linux x64 archive. No macOS package or CLI expansion in this release; separate community contributions remain under review when submitted.
+
+Installer `muse4ai-setup-win-x64.exe` · 176.3 MB · SHA-256 `6536C9A36A402CA13D631B0F22BB0862FCFEF9AFCE518FACED963357951BBD06`
+
+Linux x64 archive (experimental) `muse4ai-linux-x64.tar.gz` · 139.6 MB · SHA-256 `3b7dfb75066963c10f3886cc49157e1b58e873f0025c3dfdf842ab7f96156e31`
+
 ## 2.1.1-beta.2 — 2026-12-17
 
 - Muse option widgets are returned as verified labels to the app and API/MCP agents. Choose a label or send your own answer in the same conversation. Media replies keep their text and choices even when no file was returned; this does not guarantee a video when Muse reports provider or region limits.

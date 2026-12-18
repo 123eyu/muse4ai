@@ -33,6 +33,38 @@ export const AUTHOR: Author = {
 /** Newest first. `url = null` keeps the download page in "private beta" mode. */
 export const RELEASES: Release[] = [
 {
+  "version": "2.1.1-beta.3",
+  "date": "2026-12-18",
+  "bytes": 176265535,
+  "sha256": "6536C9A36A402CA13D631B0F22BB0862FCFEF9AFCE518FACED963357951BBD06",
+  "url": "/__l5e/assets-v1/186b4959-5c2d-43ea-8412-521cec3297ed/muse4ai-setup-win-x64.exe",
+  "linux": {
+    "url": "/__l5e/assets-v1/525ae040-bd6a-493f-b159-842d2b6ef4a3/muse4ai-linux-x64.tar.gz",
+    "bytes": 139577638,
+    "sha256": "3b7dfb75066963c10f3886cc49157e1b58e873f0025c3dfdf842ab7f96156e31"
+  },
+  "notes": [
+    {
+      "en": "Thanks to samniu for PR #30: Settings → API & agent refreshes when an agent requests connection, showing the confirmation code without reopening the page.",
+      "vi": "Cảm ơn samniu với PR #30: Cài đặt → API & agent tự làm mới khi agent xin kết nối, hiện mã xác nhận mà không cần mở lại trang.",
+      "zh": "感谢 samniu 的 PR #30：代理请求连接时，“设置 → API 与代理”会自动刷新，无需重新打开页面即可显示确认码。",
+      "ja": "PR #30を提供してくれたsamniuに感謝します。エージェントが接続を要求すると「設定 → APIとエージェント」が更新され、ページを開き直さずに確認コードが表示されます。"
+    },
+    {
+      "en": "Unanswered connection requests disappear when their ten-minute lifetime expires; the connected-app list also refreshes when a connection is closed for token reuse. Includes all beta.2 Muse follow-up and remembered-login fixes.",
+      "vi": "Yêu cầu kết nối chưa trả lời tự biến mất khi hết hạn mười phút; danh sách ứng dụng cũng cập nhật khi kết nối bị đóng do token dùng lại. Giữ mọi sửa Muse hỏi lại và đăng nhập đã nhớ của beta.2.",
+      "zh": "未答复的连接请求在十分钟有效期结束后自动消失；因令牌重复使用而关闭连接时，已连接应用列表也会刷新。包含 beta.2 的 Muse 后续回复和记忆账号登录修复。",
+      "ja": "未回答の接続要求は10分の有効期間後に消えます。トークンの再利用で接続が閉じられた際も接続済みアプリ一覧を更新します。beta.2のMuse追加返信と記憶済みログインの修正も含みます。"
+    },
+    {
+      "en": "Unsigned Windows EXE/ZIP and experimental Linux x64 archive. No macOS package or CLI expansion in this release; separate community contributions remain under review when submitted.",
+      "vi": "EXE/ZIP Windows chưa ký số và gói Linux x64 thử nghiệm. Bản này chưa có gói Mac hay mở rộng CLI; đóng góp cộng đồng riêng sẽ được kiểm khi gửi PR.",
+      "zh": "提供未签名的 Windows EXE/ZIP 和实验性 Linux x64 压缩包。本版本没有 macOS 安装包或 CLI 扩展；其他社区贡献将在提交 PR 后审查。",
+      "ja": "未署名のWindows EXE/ZIPと実験的なLinux x64アーカイブを提供します。この版にMac用パッケージやCLI機能拡張はありません。別のコミュニティ貢献はPR提出後に確認します。"
+    }
+  ]
+},
+{
   "version": "2.1.1-beta.2",
   "date": "2026-12-17",
   "bytes": 176261851,
