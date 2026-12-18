@@ -30,6 +30,14 @@ Muse4AI là app máy tính miễn phí, mã nguồn mở, biến mỗi tài kho�
 
 **2.1.1-beta.3:** [EXE Windows, ZIP và tar.gz Linux trên GitHub](https://github.com/andrew-babo/muse4ai/releases/tag/v2.1.1-beta.3). App, bộ cài và hướng dẫn hỗ trợ English, Tiếng Việt, 简体中文 và 日本語. Chọn ngôn ngữ khi cài hoặc trong Cài đặt; hướng dẫn Trung/Nhật tạm dùng ảnh tiếng Anh.
 
+### Muse Video 2 & Image 2. Vẫn trợ lý của bạn, vẫn cách làm quen thuộc.
+
+Muse bước sang một chương sáng tạo mới. Muse4AI nối trợ lý AI với Muse qua tài khoản của bạn — cả Muse Video 2 và Muse Image 2 khi tài khoản được mở quyền dùng. Giao ý tưởng cho trợ lý, tiếp tục việc của bạn, nhận lại tệp kết quả.
+
+Meta công bố Muse Video 2 tạo clip tới 30 giây với âm thanh đồng bộ. Khả năng dùng và thời lượng thực tế tùy tài khoản Muse và yêu cầu; Muse4AI không chọn model hay bảo đảm đủ 30 giây. Các mẫu Muse4AI trước đây dài 8–10 giây.
+
+[Muse có gì mới — thông báo từ Meta](https://about.fb.com/news/2026/12/introducing-muse-image-2-muse-video-2-new-ai-features/).
+
 ## Một việc, từ đầu đến cuối
 
 <img src="assets/2.0/demo-assign-task.vi.gif" alt="Bốn ảnh chụp thật của Muse4AI: đội nhân viên, giao việc cho Biên kịch, danh sách việc có mã, câu trả lời nằm ngay trong việc" width="100%" />
@@ -68,7 +76,7 @@ Nhờ @scriptwriter viết ba câu mở đầu cho video ra mắt, chờ câu tr
 
 ## Nhân viên Muse4AI là gì?
 
-Nhân viên Muse4AI là một hồ sơ bền — danh tính, linh hồn, trí nhớ và kỹ năng, lưu thành các tệp bạn đọc và sửa được — làm việc trên một tài khoản Muse của bạn tại một thời điểm. Đây không phải một mô hình AI được huấn luyện riêng: phần suy nghĩ do Muse đảm nhận bằng tài khoản đó. Muse4AI giữ hồ sơ, gắn mã cho từng việc và sao lưu tất cả ngay trên máy bạn.
+Nhân viên Muse4AI là một hồ sơ bền — danh tính, linh hồn, trí nhớ và kỹ năng, lưu thành các tệp bạn đọc và sửa được — làm việc trên một tài khoản Muse của bạn tại một thời điểm.
 
 <img src="assets/2.0/employee-profile.vi.jpg" alt="Hồ sơ của một nhân viên gồm: Linh hồn, Danh tính, Trí nhớ, Kỹ năng và Sao lưu" width="100%" />
 
@@ -84,7 +92,7 @@ Một nhân viên dùng một tài khoản Muse tại một thời điểm, và 
 
 ## Đổi tài khoản. Giữ nguyên nhân viên.
 
-Một nhân viên AI không nên biến mất chỉ vì một tài khoản gặp chuyện. Thao tác đổi chuyển hồ sơ sang một tài khoản Muse khác của bạn qua 7 bước: sao lưu, đọc tài khoản đích, lập kế hoạch, ghi, đọc lại và so khớp, gắn, ghi nhận. Bước nào hỏng thì nhân viên ở nguyên chỗ cũ, và bạn có thể thử lại hoặc hoàn tác.
+Một nhân viên AI không nên biến mất chỉ vì một tài khoản gặp chuyện.
 
 <img src="assets/2.0/keep-the-employee.vi.jpg" alt="Một bạn mascot Muse4AI ôm sổ ghi chép đi qua cây cầu nhỏ, từ ngôi nhà này sang ngôi nhà khác" width="100%" />
 
@@ -202,8 +210,6 @@ Bản 2.0 thêm một đội ngũ lên trên bản 1.0 và không thay thế th�
 </table>
 
 ## Những gì chúng tôi đã đo
-
-Kết quả từ các lần thử của chính chúng tôi, kèm điều kiện. Mỗi con số mô tả một lần chạy, không phải lời hứa cho tài khoản của bạn.
 
 | | Cái gì | Điều kiện |
 | --- | --- | --- |

@@ -20,7 +20,7 @@ Muse4AI is a bridge: you (the agent) send a request, Muse4AI runs it in the user
 3. Wait with `muse_get_job` and `wait_seconds` (up to 50) until `status` is `succeeded`, `failed`, `cancelled` or `needs_review`. Images take about 30–90 seconds; videos take several minutes.
 4. Give the user the `download_url` of each output (links stay valid for 60 minutes) and save files they asked for.
 
-Muse videos are short clips (about 8–10 seconds, 1280×720). For a longer piece, plan several clips and let the user (or a tool such as Remotion or CapCut) assemble them. Never promise a long seamless video or perfect character consistency.
+Muse Video 2 and Muse Image 2 are available in Muse according to Meta's December 2026 announcement. Muse4AI uses the user's Muse session, not the separate Meta Model API, and does not select a model. Availability depends on the account and rollout. Meta announces individual clips up to 30 seconds with synchronized audio; this is not a Muse4AI duration guarantee. Earlier Muse4AI samples were 8–10 seconds. Request the desired length in plain words, then inspect the returned file's actual duration and sound. For longer work, plan several clips or use extension only when reported by `muse_status`. Never promise a long seamless video or perfect character consistency. Source: https://about.fb.com/news/2026/12/introducing-muse-image-2-muse-video-2-new-ai-features/
 
 ## Use a reference image or video
 

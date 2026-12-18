@@ -124,11 +124,7 @@ export const DOCS_STUDIO: DocArticle[] = [
       },
       {
         title: { en: "2. Describe one short scene", vi: "2. Mô tả một cảnh ngắn", zh: "2. 描述一个短场景" },
-        body: {
-          en: `Muse clips are about ${FACTS.media.videoSeconds} seconds. Describe the subject, its motion, the camera movement, and the setting rather than asking for many scenes.`,
-          vi: `Clip Muse dài khoảng ${FACTS.media.videoSeconds} giây. Hãy mô tả chủ thể, chuyển động, cách máy quay di chuyển và bối cảnh thay vì yêu cầu quá nhiều cảnh.`,
-          zh: `Muse 片段时长约为 ${FACTS.media.videoSeconds} 秒。请描述主体、它的动作、镜头运动和场景，而不是要求很多个场景。`,
-        },
+        body: FACTS.media.durationNote,
       },
       {
         title: { en: "3. Send and follow progress", vi: "3. Gửi và theo dõi", zh: "3. 发送并跟进进度" },
@@ -159,11 +155,7 @@ export const DOCS_STUDIO: DocArticle[] = [
           vi: "Vì sao clip ngắn hơn câu chuyện tôi mô tả?",
           zh: "为什么片段比我描述的故事短？",
         },
-        a: {
-          en: `Muse normally produces clips of about ${FACTS.media.videoSeconds} seconds. Simplify the request to one scene; do not assume a longer prompt produces a longer video.`,
-          vi: `Muse thường tạo clip khoảng ${FACTS.media.videoSeconds} giây. Hãy rút yêu cầu còn một cảnh; mô tả dài hơn không đồng nghĩa video sẽ dài hơn.`,
-          zh: `Muse 通常生成约 ${FACTS.media.videoSeconds} 秒的片段。请把请求简化为一个场景；不要以为提示词越长，视频就会越长。`,
-        },
+        a: FACTS.media.durationNote,
       },
       {
         q: {

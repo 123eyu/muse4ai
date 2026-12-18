@@ -109,10 +109,7 @@ export const DOCS_HELP: DocArticle[] = [
       },
       {
         q: { en: "The video is shorter than requested.", vi: "Video ngắn hơn yêu cầu.", zh: "视频比要求的短。" },
-        a: {
-          en: `Muse clips are about ${FACTS.media.videoSeconds} seconds. Prompting for more does not guarantee length. Extension is available only when reported by the server, and added duration is not guaranteed.`,
-          vi: `Video Muse thường dài khoảng ${FACTS.media.videoSeconds} giây. Yêu cầu dài hơn trong prompt không đảm bảo độ dài. Chỉ nối video khi máy chủ báo hỗ trợ; thời lượng tăng thêm cũng không được đảm bảo.`, zh: `Muse 片段约为 ${FACTS.media.videoSeconds} 秒。在提示中要求更长并不能保证长度。仅当服务器报告时才可扩展，额外时长不作保证。`,
-        },
+        a: FACTS.media.durationNote,
       },
       {
         q: { en: "The app disappeared after I clicked X.", vi: "App biến mất sau khi tôi bấm X.", zh: "我点击 X 后应用消失了。" },

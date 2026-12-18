@@ -41,6 +41,13 @@ export const FACTS = {
   /** Measured on real Muse outputs: 5 clips of 8.0 s (02/11 03:52 UTC, research S25) and 11 clips of 10.0 s (02/11 12:09 UTC, P5 ledger). */
   media: {
     videoSeconds: "8–10",
+    /** Provider announcement, not an application guarantee; older measured samples above remain historical. */
+    durationNote: {
+      en: "Meta announces clips up to 30 seconds with synchronized audio in Muse Video 2. Availability and actual duration depend on your Muse account and request; Muse4AI does not select the model or guarantee 30 seconds. Earlier Muse4AI samples were 8–10 seconds.",
+      vi: "Meta công bố Muse Video 2 tạo clip tới 30 giây với âm thanh đồng bộ. Khả năng dùng và thời lượng thực tế tùy tài khoản Muse và yêu cầu; Muse4AI không chọn model hay bảo đảm đủ 30 giây. Các mẫu Muse4AI trước đây dài 8–10 giây.",
+      zh: "Meta 宣布 Muse Video 2 可生成最长 30 秒、带同步音频的片段。可用性和实际时长取决于你的 Muse 账号及请求；Muse4AI 不选择模型，也不保证 30 秒。此前的 Muse4AI 样片为 8–10 秒。",
+      ja: "Meta は Muse Video 2 で同期音声付きの最大30秒の動画を生成できると発表しています。利用可否と実際の長さは Muse アカウントと依頼内容によります。Muse4AI はモデルを選択せず、30秒を保証しません。従来の Muse4AI の作例は8〜10秒でした。",
+    } satisfies L,
     videoWidth: 1280,
     videoHeight: 720,
     videoCodec: "H.264 + AAC",

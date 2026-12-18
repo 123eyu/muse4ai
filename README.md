@@ -30,6 +30,14 @@ Muse4AI is a free, open-source desktop app that turns each of your Muse accounts
 
 **2.1.1-beta.3:** [GitHub EXE · ZIP · Linux](https://github.com/andrew-babo/muse4ai/releases/tag/v2.1.1-beta.3).
 
+### Muse Video 2 & Image 2. Your agent, same workflow.
+
+Muse is taking a new creative step. Muse4AI connects your agent to Muse through your own account — including Muse Video 2 and Muse Image 2 when available to you. Brief your agent, keep working, get the files back.
+
+Meta announces clips up to 30 seconds with synchronized audio in Muse Video 2. Availability and actual duration depend on your Muse account and request; Muse4AI does not select the model or guarantee 30 seconds. Earlier Muse4AI samples were 8–10 seconds.
+
+[What’s new in Muse — Meta’s announcement](https://about.fb.com/news/2026/12/introducing-muse-image-2-muse-video-2-new-ai-features/).
+
 ## One task, start to finish
 
 <img src="docs/assets/2.0/demo-assign-task.en.gif" alt="Four real screenshots of Muse4AI: the team, assigning a task to Scriptwriter, the task list with codes, the answer inside the task" width="100%" />
@@ -68,7 +76,7 @@ Ask @scriptwriter for three opening lines for the launch video, wait for the ans
 
 ## What is a Muse4AI employee?
 
-A Muse4AI employee is a lasting profile — identity, soul, memory and skills, kept as files you can read and edit — that works on one of your Muse accounts at a time. It is not a separately trained AI model: Muse does the thinking under that account. Muse4AI keeps the profile, gives every piece of work a task code and backs it all up on your computer.
+A Muse4AI employee is a lasting profile — identity, soul, memory and skills, kept as files you can read and edit — that works on one of your Muse accounts at a time.
 
 <img src="docs/assets/2.0/employee-profile.en.jpg" alt="What an employee's profile holds: Soul, Identity, Memory, Skills and Backups" width="100%" />
 
@@ -84,7 +92,7 @@ One employee uses one Muse account at a time, and one account works for at most 
 
 ## Change the account. Keep the employee.
 
-An AI employee should not disappear because one account did. Switching moves the profile to another Muse account of yours in 7 steps: back up, read the target, plan, write, read back and compare, attach, record. If any step fails, the employee stays where it was and you can retry or undo.
+An AI employee should not disappear because one account did.
 
 <img src="docs/assets/2.0/keep-the-employee.en.jpg" alt="A Muse4AI mascot carrying its notebooks across a small bridge from one little house to another" width="100%" />
 
@@ -202,8 +210,6 @@ A department here is simply how you name and group your employees — Muse4AI ha
 </table>
 
 ## What we measured
-
-Results of our own tests, with the conditions. They describe one run each, not a promise about your accounts.
 
 | | What | Conditions |
 | --- | --- | --- |

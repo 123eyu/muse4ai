@@ -147,6 +147,28 @@ export const UI = {
 };
 
 export const HOME = {
+  muse2: {
+    title: {
+      en: "Muse Video 2 & Image 2. Your agent, same workflow.",
+      vi: "Muse Video 2 & Image 2. Vẫn trợ lý của bạn, vẫn cách làm quen thuộc.",
+      zh: "Muse Video 2 与 Image 2。你的助手，熟悉的工作流程。",
+      ja: "Muse Video 2 と Image 2。いつものエージェント、いつもの使い方。",
+    } satisfies L,
+    body: {
+      en: "Muse is taking a new creative step. Muse4AI connects your agent to Muse through your own account — including Muse Video 2 and Muse Image 2 when available to you. Brief your agent, keep working, get the files back.",
+      vi: "Muse bước sang một chương sáng tạo mới. Muse4AI nối trợ lý AI với Muse qua tài khoản của bạn — cả Muse Video 2 và Muse Image 2 khi tài khoản được mở quyền dùng. Giao ý tưởng cho trợ lý, tiếp tục việc của bạn, nhận lại tệp kết quả.",
+      zh: "Muse 的创作能力迈出新一步。Muse4AI 通过你自己的账号将 AI 助手连接到 Muse，包括账号开放后可用的 Muse Video 2 和 Muse Image 2。把想法交给助手，继续工作，收回结果文件。",
+      ja: "Muse の創作が新たな一歩へ。Muse4AI はあなたのアカウントを通じて AI エージェントを Muse につなぎます。アカウントで利用可能になれば、Muse Video 2 と Muse Image 2 も同じ流れで。アイデアを伝え、作業を続け、成果物を受け取れます。",
+    } satisfies L,
+    note: FACTS.media.durationNote,
+    source: {
+      en: "What’s new in Muse — Meta’s announcement",
+      vi: "Muse có gì mới — thông báo từ Meta",
+      zh: "Muse 的新功能 — Meta 官方公告",
+      ja: "Muse の新機能 — Meta の発表",
+    } satisfies L,
+    sourceUrl: "https://about.fb.com/news/2026/12/introducing-muse-image-2-muse-video-2-new-ai-features/",
+  },
   /** 2.0 hero (Build 5.0): the promise plus the literal sentence; the wording lives in workforce.ts. */
   eyebrow: HOME2.eyebrow,
   h1: HOME2.h1,
