@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -22,6 +22,7 @@ import {
   scopeText,
   validRedirectUri,
   pkceChallenge,
+  OAUTH_CONSENT_TTL_S,
 } from "../src/shared/api/oauth";
 import { loadOrCreateKeyPair } from "../src/main/api/oauth/keys";
 import { signAccessToken, verifyAccessToken, type AccessClaims } from "../src/main/api/oauth/jwt";
@@ -402,6 +403,10 @@ describe("AC-OAS-03 — the connection flow over HTTP", () => {
     const reuse = await form(rig, "/oauth/token", { grant_type: "refresh_token", refresh_token: r1 });
     expect(reuse.status).toBe(400);
     expect(reuse.json.error).toBe("invalid_grant");
+    // the open window hears about it: the app leaves "Connected apps" without reopening Settings
+    await new Promise((r) => setTimeout(r, 300));
+    const afterReuse = rig.apiEvents.filter((e) => e.type === "api").at(-1)?.payload as ApiStatus | undefined;
+    expect(afterReuse?.oauth?.clients).toEqual([]);
     const alsoDead = await form(rig, "/oauth/token", { grant_type: "refresh_token", refresh_token: r2 });
     expect(alsoDead.status).toBe(400);
     expect(rig.api.oauth.context(access, rig.base)).toBeNull();
@@ -477,6 +482,37 @@ describe("AC-OAS-03 — the connection flow over HTTP", () => {
     expect(deny.status).toBe(200);
     expect((await sent())?.oauth?.pending).toEqual([]);
     await rig.close();
+  });
+
+  it("a request nobody answers leaves the open window when its time runs out, with no other event", async () => {
+    const h = await makeHarness();
+    const rig = await makeApi(h);
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      const last = () => rig.apiEvents.filter((e) => e.type === "api").at(-1)?.payload as ApiStatus | undefined;
+      await start(rig);
+      await vi.advanceTimersByTimeAsync(300);
+      expect(last()?.oauth?.pending).toHaveLength(1);
+      rig.apiEvents.length = 0;
+
+      // one second before the deadline nothing is sent and the request still shows
+      h.clock.t += (OAUTH_CONSENT_TTL_S - 1) * 1000;
+      await vi.advanceTimersByTimeAsync((OAUTH_CONSENT_TTL_S - 1) * 1000);
+      expect(last()).toBeUndefined();
+
+      h.clock.t += 2000;
+      await vi.advanceTimersByTimeAsync(2000);
+      expect(last()?.oauth?.pending).toEqual([]);
+
+      // nothing waits any more, so no timer keeps firing
+      rig.apiEvents.length = 0;
+      h.clock.t += OAUTH_CONSENT_TTL_S * 1000;
+      await vi.advanceTimersByTimeAsync(OAUTH_CONSENT_TTL_S * 1000);
+      expect(last()).toBeUndefined();
+    } finally {
+      vi.useRealTimers();
+      await rig.close();
+    }
   });
 
   it("the list of apps holds only apps the user approved, with what was granted, until the approval is gone", async () => {

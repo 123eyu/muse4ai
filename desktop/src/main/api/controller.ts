@@ -88,6 +88,8 @@ export class ApiController {
   private touched = new Map<string, number>();
   private pruneTimer: NodeJS.Timeout | null = null;
   private emitTimer: NodeJS.Timeout | null = null;
+  /** Fires when the oldest waiting connection request runs out, so the window drops it without another event. */
+  private expiryTimer: NodeJS.Timeout | null = null;
   private stopped = false;
 
   constructor(private d: ApiControllerDeps) {
@@ -272,6 +274,8 @@ export class ApiController {
     if (this.pruneTimer) clearInterval(this.pruneTimer);
     if (this.emitTimer) clearTimeout(this.emitTimer);
     this.emitTimer = null;
+    if (this.expiryTimer) clearTimeout(this.expiryTimer);
+    this.expiryTimer = null;
     this.monitor.stop();
     await Promise.all([this.tunnel.stop(), this.caddy.stop(), this.server.close()]);
   }
@@ -643,11 +647,29 @@ export class ApiController {
     if (this.emitTimer) clearTimeout(this.emitTimer);
     this.emitTimer = null;
     try {
-      this.d.emit("api", this.status());
+      const st = this.status();
+      this.d.emit("api", st);
+      this.armExpiry(st.oauth.pending.map((p) => p.expiresAt));
     } catch (e) {
       // The store can already be closed while the app exits.
       this.d.log("warn", "api", "status event skipped", { error: String(e) });
     }
+  }
+
+  /**
+   * A waiting request that nobody answers disappears from the store's view when its time is up, but nothing else
+   * would tell the window. One timer for the earliest deadline; each status event re-arms it for what still waits.
+   */
+  private armExpiry(deadlines: number[]): void {
+    if (this.expiryTimer) clearTimeout(this.expiryTimer);
+    this.expiryTimer = null;
+    if (this.stopped || !deadlines.length) return;
+    const wait = Math.max(250, Math.min(...deadlines) - this.now() + 50);
+    this.expiryTimer = setTimeout(() => {
+      this.expiryTimer = null;
+      this.emitSoon();
+    }, wait);
+    this.expiryTimer.unref?.();
   }
 
   private emitSoon(): void {

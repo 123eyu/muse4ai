@@ -317,6 +317,7 @@ export class OAuthService {
     // A token already rotated and used again past its grace window means the family leaked: kill the approval.
     if (row.replacedAt !== null && now - row.replacedAt > OAUTH_REFRESH_GRACE_S * 1000) {
       this.d.store.revokeFamily(row.family, now);
+      this.d.onChange?.(); // the app leaves "Connected apps" at once, so the user sees the connection was closed
       this.d.log("warn", "oauth refresh token reuse: family revoked", { clientId: row.clientId, family: row.family.slice(0, 8) });
       bad(400, "invalid_grant", "Refresh token này đã dùng hai lần — kết nối bị đóng để bảo mật, hãy kết nối lại");
     }
