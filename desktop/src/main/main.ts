@@ -45,7 +45,7 @@ import { defaultSettings, Repo } from "./repo";
 import { Services } from "./services";
 import { Vault } from "./vault";
 import { directChosen } from "../shared/directConnection";
-import { autostartEntry, LINUX_DESKTOP_FILE, linuxLaunchTarget, secretBackend, secretsEncrypted } from "../shared/platform";
+import { appMenuRoles, autostartEntry, LINUX_DESKTOP_FILE, linuxLaunchTarget, secretBackend, secretsEncrypted, trayScaleFactor } from "../shared/platform";
 import { toastId } from "./toastId";
 import { buildToastXml, launchArgument, resolveNoticeRoute, routeFromActivation, routeFromArgv, runFromActivation, TOAST_ACTIVATOR_CLSID } from "./toast";
 import { parseReducedMotion, parseTransparency } from "./winDisplay";
@@ -147,7 +147,8 @@ function main(): void {
   if (process.platform === "win32") app.setToastActivatorCLSID(TOAST_ACTIVATOR_CLSID);
   // Linux: the window belongs to the app-menu entry the install script writes (its icon in the dock, one group).
   if (process.platform === "linux") app.setDesktopName(LINUX_DESKTOP_FILE);
-  Menu.setApplicationMenu(null);
+  const menuRoles = appMenuRoles(process.platform);
+  Menu.setApplicationMenu(menuRoles ? Menu.buildFromTemplate(menuRoles.map((role) => ({ role }))) : null);
   app.on("window-all-closed", () => {
     /* keep running in tray; quit is explicit */
   });
@@ -823,7 +824,9 @@ async function boot(): Promise<void> {
   }
 
   function createTray(): void {
-    const img = nativeImage.createFromPath(resourcePath("tray.png"));
+    const file = nativeImage.createFromPath(resourcePath("tray.png"));
+    const scale = trayScaleFactor(process.platform);
+    const img = file.isEmpty() || scale === 1 ? file : nativeImage.createFromBuffer(file.toPNG(), { scaleFactor: scale });
     tray = new Tray(img.isEmpty() ? nativeImage.createFromPath(icon) : img);
     tray.setContextMenu(trayMenu());
     tray.on("click", () => showWindow());
@@ -1046,6 +1049,8 @@ async function boot(): Promise<void> {
     if (route) logger.log("info", "notice", "clicked", { route, via: "relaunch" });
     showWindow(route ?? undefined);
   });
+  // macOS: a click on the Dock icon (or opening the app again from Finder) brings the window back.
+  app.on("activate", () => showWindow());
   app.on("before-quit", (e) => {
     if (!quitting) {
       e.preventDefault();

@@ -1,7 +1,8 @@
 #!/bin/sh
 # muse4ai for Linux and macOS: runs muse4ai.mjs (beside this file) with the app's own runtime when this file sits
-# inside an installed Muse4AI (<app>/resources/cli), else with Node.js from PATH. Arguments and the exit code pass
-# through. A symlink to this file (for example in ~/.local/bin) works.
+# inside an installed Muse4AI (<app>/resources/cli, or Muse4AI.app/Contents/Resources/cli on macOS), else with
+# Node.js from PATH. Arguments and the exit code pass through. A symlink to this file (for example in ~/.local/bin)
+# works.
 dir_of() {
   case $1 in
     /*/*) printf '%s\n' "${1%/*}" ;;
@@ -20,7 +21,7 @@ while [ -L "$self" ]; do
 done
 here=$(CDPATH= cd -- "$(dir_of "$self")" && pwd -P) || exit 1
 cli=$here/muse4ai.mjs
-for app in "$here/../../muse4ai-app" "$here/../../Muse4AI"; do
+for app in "$here/../../muse4ai-app" "$here/../../Muse4AI" "$here/../../MacOS/Muse4AI"; do
   if [ -f "$app" ] && [ -x "$app" ]; then
     ELECTRON_RUN_AS_NODE=1 exec "$app" "$cli" "$@"
   fi

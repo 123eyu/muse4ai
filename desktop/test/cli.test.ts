@@ -1049,6 +1049,23 @@ describe("the wrappers start the same file (AC-API-06: Windows and Linux)", () =
     expect(bare.err).toContain("Node.js 20 or newer is needed");
   });
 
+  it.skipIf(WIN)("muse4ai (sh) inside the macOS app bundle runs with the app's own runtime, not Node.js", async () => {
+    // Muse4AI.app/Contents/{MacOS/Muse4AI, Resources/cli/muse4ai}: the runtime is two folders up, then MacOS/.
+    const contents = path.join(dir, "Muse4AI.app", "Contents");
+    const cliDir = path.join(contents, "Resources", "cli");
+    fs.mkdirSync(cliDir, { recursive: true });
+    fs.mkdirSync(path.join(contents, "MacOS"));
+    fs.copyFileSync(path.join(CLI_DIR, "muse4ai"), path.join(cliDir, "muse4ai"));
+    fs.chmodSync(path.join(cliDir, "muse4ai"), 0o755);
+    fs.writeFileSync(path.join(cliDir, "muse4ai.mjs"), "");
+    const runtime = path.join(contents, "MacOS", "Muse4AI");
+    fs.writeFileSync(runtime, '#!/bin/sh\necho "runtime ELECTRON_RUN_AS_NODE=$ELECTRON_RUN_AS_NODE $*"\n');
+    fs.chmodSync(runtime, 0o755);
+    const env = { ...baseEnv({}), PATH: [path.dirname(process.execPath), "/usr/bin", "/bin"].join(":") };
+    const r = await start("/bin/sh", [path.join(cliDir, "muse4ai"), "--version"], env);
+    expect(r).toMatchObject({ code: 0, out: `runtime ELECTRON_RUN_AS_NODE=1 ${path.join(fs.realpathSync(cliDir), "muse4ai.mjs")} --version\n` });
+  });
+
   it.skipIf(!WIN)("muse4ai.cmd: passes arguments, standard input and the exit code through cmd.exe", async () => {
     const wrapper = `"${path.join(CLI_DIR, "muse4ai.cmd")}"`;
     const env = { ...baseEnv({}), ComSpec: process.env.ComSpec ?? "cmd.exe", PATHEXT: process.env.PATHEXT ?? ".COM;.EXE;.BAT;.CMD" };

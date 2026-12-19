@@ -1,0 +1,104 @@
+// Builds the experimental macOS archive: Muse4AI-<version>-mac-<arch>.zip + .sha256 (arch: arm64, or x64 with
+// MAC_ARCH=x64). Usage: node scripts/package-mac.mjs   (run `npm run build` first; needs macOS or Linux with `zip`)
+//
+// Layout of the archive (one top folder named like the archive):
+//   Muse4AI.app                  the app; the command line is Muse4AI.app/Contents/Resources/cli/muse4ai
+//   Install Muse4AI.command      copies the app to /Applications, clears the quarantine, signs it ad hoc, opens it
+//   README.txt
+// Not signed with a developer ID and not notarized. Built on macOS the app is also signed ad hoc here, so the archive
+// starts as it is; built elsewhere, the install script signs it on the user's Mac.
+import { packager } from "@electron/packager";
+import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { icnsFromPng } from "./mac-icns.mjs";
+
+if (process.platform === "win32") throw new Error("package:mac needs macOS or Linux: the archive carries file modes and symbolic links");
+
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
+const version = pkg.version;
+const arch = process.env.MAC_ARCH || "arm64";
+if (!["arm64", "x64"].includes(arch)) throw new Error(`MAC_ARCH must be arm64 or x64, not ${arch}`);
+const out = path.join(root, "release");
+const work = path.join(out, `mac-work-${arch}`);
+const name = `Muse4AI-${version}-mac-${arch}`;
+const archive = path.join(out, `${name}.zip`);
+
+// Only this script's own output is cleared: Windows and Linux packages built before stay in release/.
+fs.rmSync(work, { recursive: true, force: true });
+for (const f of [archive, `${archive}.sha256`]) fs.rmSync(f, { force: true });
+fs.mkdirSync(work, { recursive: true });
+
+for (const f of ["dist/main/main.cjs", "dist/main/preload.cjs", "dist/renderer/index.html", "dist/renderer/probe.html"]) {
+  if (!fs.existsSync(path.join(root, f))) throw new Error(`Missing ${f} — run npm run build first`);
+}
+
+// The command line ships beside the app, outside the asar, as Contents/Resources/cli (same as Linux).
+const cliStage = path.join(work, "cli-stage", "cli");
+fs.mkdirSync(cliStage, { recursive: true });
+for (const f of ["muse4ai.mjs", "muse4ai"]) {
+  fs.writeFileSync(path.join(cliStage, f), fs.readFileSync(path.join(root, "cli", f), "utf8").replace(/\r\n/g, "\n"), { mode: 0o755 });
+}
+const cliVersion = /^export const VERSION = "([^"]+)";$/m.exec(fs.readFileSync(path.join(cliStage, "muse4ai.mjs"), "utf8"))?.[1];
+if (cliVersion !== version) throw new Error(`cli/muse4ai.mjs says version ${cliVersion}, package.json says ${version}`);
+
+const icns = path.join(work, "icon.icns");
+fs.writeFileSync(icns, icnsFromPng(fs.readFileSync(path.join(root, "resources", "icon.png"))));
+
+const keep = [/^\/package\.json$/, /^\/dist(\/|$)/, /^\/resources(\/|$)/, /^\/LICENSES(\/|$)/];
+const [outDir] = await packager({
+  dir: root,
+  name: "Muse4AI",
+  platform: "darwin",
+  arch,
+  out: path.join(work, "pkg"),
+  overwrite: true,
+  asar: true,
+  prune: false,
+  icon: icns,
+  appVersion: version,
+  // The same identity as the Windows AppUserModelID (AUMID in src/main/main.ts).
+  appBundleId: "vn.musestudio.app",
+  appCategoryType: "public.app-category.productivity",
+  appCopyright: "© 2026 Andrew Babo",
+  darwinDarkModeSupport: true,
+  extraResource: ["resources/icon.png", "resources/tray.png", "LICENSES/muse2api.txt", "LICENSES/VibesAI-api.txt"].map((p) => path.join(root, p)).concat(cliStage),
+  ignore: (p) => p !== "" && !keep.some((re) => re.test(p.replaceAll("\\", "/"))) && !/^\/(dist|resources|LICENSES)$/.test(p),
+});
+
+const top = path.join(work, name);
+fs.mkdirSync(top);
+const app = path.join(top, "Muse4AI.app");
+fs.renameSync(path.join(outDir, "Muse4AI.app"), app);
+const put = (from, to, mode) => fs.writeFileSync(path.join(top, to), fs.readFileSync(path.join(root, "macos", from), "utf8").replace(/\r\n/g, "\n"), { mode });
+put("install.command", "Install Muse4AI.command", 0o755);
+put("README.txt", "README.txt", 0o644);
+fs.chmodSync(path.join(top, "Install Muse4AI.command"), 0o755);
+
+const contents = path.join(app, "Contents");
+for (const [f, exec] of [["MacOS/Muse4AI", true], ["Resources/cli/muse4ai", true], ["Resources/cli/muse4ai.mjs", false], ["Resources/app.asar", false], ["Resources/electron.icns", false], ["Resources/tray.png", false], ["Info.plist", false]]) {
+  const st = fs.statSync(path.join(contents, f));
+  if (!st.isFile()) throw new Error(`The packaged app has no ${f}`);
+  if (exec && !(st.mode & 0o100)) throw new Error(`${f} is not executable in the packaged app`);
+}
+// The packager copies the icon in as Resources/electron.icns, the name Info.plist's CFBundleIconFile points to.
+if (!fs.readFileSync(path.join(contents, "Resources", "electron.icns")).equals(fs.readFileSync(icns))) {
+  throw new Error("The packaged app does not carry the Muse4AI icon");
+}
+
+if (process.platform === "darwin") {
+  execFileSync("codesign", ["--force", "--deep", "--sign", "-", app], { stdio: "inherit" });
+  execFileSync("codesign", ["--verify", "--deep", "--strict", app], { stdio: "inherit" });
+  // ditto keeps the framework symlinks, file modes and extended attributes the way Finder's own Compress does.
+  execFileSync("ditto", ["-c", "-k", "--sequesterRsrc", "--keepParent", top, archive], { stdio: "inherit" });
+} else {
+  // -y stores the frameworks' symbolic links as links (Electron's frameworks do not start without them).
+  execFileSync("zip", ["-q", "-r", "-y", "-X", archive, name], { cwd: work, stdio: "inherit" });
+}
+const sha = createHash("sha256").update(fs.readFileSync(archive)).digest("hex");
+// `shasum -a 256 -c` reads exactly this: lower-case digest, two spaces, the file name.
+fs.writeFileSync(`${archive}.sha256`, `${sha}  ${path.basename(archive)}\n`);
+console.log(JSON.stringify({ archive, sha256: sha, bytes: fs.statSync(archive).size, app }, null, 2));
