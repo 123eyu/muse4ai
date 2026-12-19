@@ -18,17 +18,18 @@ Muse4AI は無料のオープンソースのデスクトップアプリです。
 [Tiếng Việt](README-vi.md)
 
 ![MITライセンス](https://img.shields.io/badge/license-MIT-2D664D?style=flat-square)
-![バージョン 2.1.1-beta.3 · 公開ベータ](https://img.shields.io/badge/version-2.1.1--beta.3%20%C2%B7%20public%20beta-B4762B?style=flat-square)
+![バージョン 2.1.1-beta.4 · 公開ベータ](https://img.shields.io/badge/version-2.1.1--beta.4%20%C2%B7%20public%20beta-B4762B?style=flat-square)
 ![Windows 10 / 11](https://img.shields.io/badge/Windows-10%20%2F%2011-1A50D7?style=flat-square)
 ![Linux x64 試験版](https://img.shields.io/badge/Linux%20x64-experimental-5F5A52?style=flat-square)
-![テスト 1,243 件](https://img.shields.io/badge/tests-1%2C243-2D664D?style=flat-square)
+![macOS arm64 試験版](https://img.shields.io/badge/macOS%20arm64-experimental-5F5A52?style=flat-square)
+![テスト 1,334 件](https://img.shields.io/badge/tests-1%2C334-2D664D?style=flat-square)
 
 </div>
 
-> Muse4AI 2.0 は公開ベータ版です。Windows は実際の Muse でテスト済みで、Linux ビルドは試験版です。独立した研究プロジェクトであり、Meta や Muse とは提携していません。ご自身の Muse アカウントで動作し、Muse の利用規約の遵守はご自身の責任となります。商用利用はできません。
+> Muse4AI 2.0 は公開ベータ版です。Windows は実際の Muse でテスト済みで、Linux ビルドと macOS ビルドは試験版です。独立した研究プロジェクトであり、Meta や Muse とは提携していません。ご自身の Muse アカウントで動作し、Muse の利用規約の遵守はご自身の責任となります。商用利用はできません。
 
 <!-- release:start (written by scripts/launch/readme.ts; edit content/, not this block) -->
-**2.1.1-beta.3:** [GitHub で Windows EXE・ZIP、Linux tar.gz](https://github.com/andrew-babo/muse4ai/releases/tag/v2.1.1-beta.3)。
+**2.1.1-beta.4:** [GitHub で Windows EXE・ZIP、Linux tar.gz、macOS zip](https://github.com/andrew-babo/muse4ai/releases/tag/v2.1.1-beta.4)。
 
 ### Muse Video 2 と Image 2。いつものエージェント、いつもの使い方。
 
@@ -47,7 +48,7 @@ Meta は Muse Video 2 で同期音声付きの最大30秒の動画を生成で�
 
 ## クイックスタート
 
-1. **インストール。** Windows 10 / 11: [ダウンロードページ](https://muse4ai.andrewbabo.com/ja/download)からインストーラーを実行します。まだコード署名されていないため、**詳細情報 → 実行** を選んでください（ページに SHA-256 が記載されています）。Linux x64（試験版）: 同じページにある `.tar.gz` を使います — [Linux へのインストール](https://muse4ai.andrewbabo.com/ja/docs/install-linux)。
+1. **インストール。** Windows 10 / 11: [ダウンロードページ](https://muse4ai.andrewbabo.com/ja/download)からインストーラーを実行します。まだコード署名されていないため、**詳細情報 → 実行** を選んでください（ページに SHA-256 が記載されています）。Linux x64 と macOS（Apple シリコン）はどちらも試験版で、同じページからアーカイブを入手できます — [Linux へのインストール](https://muse4ai.andrewbabo.com/ja/docs/install-linux) · [macOS へのインストール](https://muse4ai.andrewbabo.com/ja/docs/install-macos)。
 2. **Muse アカウントを追加。** **アカウント → アカウントを追加** を開き、表示されるウィンドウで Muse にサインインします。[手順を見る](https://muse4ai.andrewbabo.com/ja/docs/add-muse-account)。
 3. **社員を作成。** **社員 → 社員を作成** を開き、そのアカウントと `@scriptwriter` のようなハンドルを選びます。[Muse の社員](https://muse4ai.andrewbabo.com/ja/docs/employees)。
 4. **エージェントを接続。** **設定 → APIとエージェント** を開きます。MCP エージェントに以下のアドレスを指定し、表示される 6 桁のコードで承認するか、API キー（`msk_…`）を作成します。[エージェントごとの設定](https://muse4ai.andrewbabo.com/ja/agents)。
@@ -129,7 +130,7 @@ Muse4AI の社員とは、継続して使えるプロフィールです。アイ
                Muse  (does the thinking, under each account's own limit)
 ```
 
-私たちが運営するサーバーを経由するものは何もなく、Muse4AI のアカウントもテレメトリもありません。私たちのサイトへの通信は、新しいバージョンの確認だけです。アプリはあなたのマシンから、サインイン済みのあなた自身のセッションで Muse と通信し、データを `%APPDATA%\MuseStudio`（Windows）または `~/.config/MuseStudio`（Linux）に保存します。ただし、Muse と、あなたのエージェントを提供する企業は、送信された内容を引き続き処理します。
+私たちが運営するサーバーを経由するものは何もなく、Muse4AI のアカウントもテレメトリもありません。私たちのサイトへの通信は、新しいバージョンの確認だけです。アプリはあなたのマシンから、サインイン済みのあなた自身のセッションで Muse と通信し、データを `%APPDATA%\MuseStudio`（Windows）、`~/.config/MuseStudio`（Linux）、または `~/Library/Application Support/MuseStudio`（macOS）に保存します。ただし、Muse と、あなたのエージェントを提供する企業は、送信された内容を引き続き処理します。
 
 ## エージェントにできること
 
@@ -230,19 +231,19 @@ Muse4AI の社員とは、継続して使えるプロフィールです。アイ
 
 予定であり、約束ではありません。日付も未定です。
 
-- Linux で実際の Muse へのサインインをテストし、Linux ビルドから「試験版」の表記を外すこと。
-- コード署名済みの Windows インストーラー。
-- 実際の Mac でテストできるようになり次第、macOS ビルド。
+- Linux と macOS で実際の Muse へのサインインをテストし、両方のビルドから「試験版」の表記を外すこと。
+- コード署名済みの Windows インストーラーと、公証済みの macOS アプリ。
 
 ## 自分でビルドする
 
 ```bash
 cd desktop            # Node.js 22+, no native modules
 npm install
-npm test              # 1,243 tests
+npm test              # 1,334 tests
 npm run build && npm start
 npm run package:win   # Windows ZIP + installer inputs
 npm run package:linux # Linux x64 tar.gz (experimental)
+npm run package:mac   # macOS arm64 zip (experimental, on a Mac)
 ```
 
 プッシュのたびと毎週月曜日に、GitHub Actions がテスト、型チェック、依存関係とシークレットのスキャンを再実行し、公開されたインストーラーを公表済みの SHA-256 と照合します。

@@ -1,0 +1,37 @@
+{
+  "tag": "v2.1.1-beta.4",
+  "release_id": 488877054,
+  "draft": true,
+  "source": "b6217af2493f51c41719c6bfda3830079a76b91d",
+  "ci": 50459673069,
+  "files": [
+    {
+      "file": "Muse4AI-2.1.1-beta.4-Setup-win-x64.exe",
+      "bytes": 176172446,
+      "sha256": "72cb1b61f23a186eaa2aec7a29b09d66bdb5cd696d24231c431a829a263f6428",
+      "source": "b6217af2493f51c41719c6bfda3830079a76b91d",
+      "ci": 50459673069
+    },
+    {
+      "file": "Muse4AI-2.1.1-beta.4-win-x64.zip",
+      "bytes": 173739927,
+      "sha256": "50bdf31ab26a3cff005ed3e89ec67b90db5dc99bec9992cb5dac4350af7d2bf0",
+      "source": "b6217af2493f51c41719c6bfda3830079a76b91d",
+      "ci": 50459673069
+    },
+    {
+      "file": "Muse4AI-2.1.1-beta.4-linux-x64.tar.gz",
+      "bytes": 139398207,
+      "sha256": "bfc25c5fa923320bf9a137f900bbe01711bc3acde50d917bc889ac0e438ed340",
+      "source": "b6217af2493f51c41719c6bfda3830079a76b91d",
+      "ci": 50459673069
+    },
+    {
+      "file": "Muse4AI-2.1.1-beta.4-mac-arm64.zip",
+      "bytes": 135629539,
+      "sha256": "4144e1c1fdc1dd2b0607d16c9f0b91e3536da65badcd0caa53eb37b267f789db",
+      "source": "b6217af2493f51c41719c6bfda3830079a76b91d",
+      "ci": 50459673069
+    }
+  ]
+}

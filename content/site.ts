@@ -33,6 +33,49 @@ export const AUTHOR: Author = {
 /** Newest first. `url = null` keeps the download page in "private beta" mode. */
 export const RELEASES: Release[] = [
 {
+  "version": "2.1.1-beta.4",
+  "date": "2026-12-19",
+  "bytes": 176172446,
+  "sha256": "72CB1B61F23A186EAA2AEC7A29B09D66BDB5CD696D24231C431A829A263F6428",
+  "url": "/__l5e/assets-v1/104ee8e7-607f-41c3-9d18-66ab2c0acdbd/muse4ai-setup-win-x64.exe",
+  "linux": {
+    "url": "/__l5e/assets-v1/2f5c9f7d-da84-41e0-a49c-2645307fdf0f/muse4ai-linux-x64.tar.gz",
+    "bytes": 139398207,
+    "sha256": "bfc25c5fa923320bf9a137f900bbe01711bc3acde50d917bc889ac0e438ed340"
+  },
+  "mac": {
+    "url": "/__l5e/assets-v1/629ec2c4-00ae-4e06-8604-fae78457d8be/muse4ai-mac-arm64.zip",
+    "bytes": 135629539,
+    "sha256": "4144e1c1fdc1dd2b0607d16c9f0b91e3536da65badcd0caa53eb37b267f789db"
+  },
+  "notes": [
+    {
+      "en": "Thanks to samniu: an experimental macOS build for Apple silicon (PR #33) — an unsigned zip with an install script — and an opt-in direct connection for an account that should not use a proxy (PR #34). No account goes out without a proxy unless you add that entry in Settings › Proxy and choose it for that account.",
+      "vi": "Cảm ơn samniu: bản macOS thử nghiệm cho máy Mac chip Apple (PR #33) — gói zip chưa ký số kèm tệp cài — và kết nối trực tiếp tuỳ chọn cho tài khoản không cần proxy (PR #34). Không tài khoản nào ra mạng thiếu proxy, trừ khi bạn tự thêm mục đó trong Cài đặt › Proxy và chọn nó cho tài khoản ấy.",
+      "zh": "感谢 samniu：适用于 Apple 芯片的 macOS 实验版（PR #33）——未签名的 zip，附带安装脚本——以及为不需要代理的账号提供的可选直连（PR #34）。除非你在“设置 › 代理”中自行添加该条目并为该账号选择它，否则任何账号都不会在没有代理的情况下联网。",
+      "ja": "samniuに感謝します。Appleシリコン向けのmacOS試験版（PR #33。未署名のzipとインストールスクリプト）と、プロキシを使わないアカウント向けのオプトインの直接接続（PR #34）が加わりました。「設定 › プロキシ」でその項目を自分で追加し、そのアカウントに選ばない限り、プロキシなしで通信するアカウントはありません。"
+    },
+    {
+      "en": "Thanks to cmaguire001 (PR #35): the muse4ai wait and muse4ai task commands show the options Muse offers, and muse4ai reply CODE --pick N answers with one of them.",
+      "vi": "Cảm ơn cmaguire001 (PR #35): lệnh muse4ai wait và muse4ai task hiện các lựa chọn Muse đưa ra, và muse4ai reply MÃ --pick N trả lời bằng một trong các lựa chọn đó.",
+      "zh": "感谢 cmaguire001（PR #35）：muse4ai wait 和 muse4ai task 命令会显示 Muse 给出的选项，muse4ai reply CODE --pick N 可用其中一项作答。",
+      "ja": "cmaguire001に感謝します（PR #35）。muse4ai wait と muse4ai task コマンドがMuseの提示した選択肢を表示し、muse4ai reply CODE --pick N でそのうちの1つを選んで返信できます。"
+    },
+    {
+      "en": "Thanks to eltociear for the Japanese README (PR #15), Edson-Edwin for the guide's glossary fix (PR #21) and lunar-me for wording fixes (PR #7, #8, #9). Nine library updates, including Electron 45.7.0 (PR #32).",
+      "vi": "Cảm ơn eltociear với README tiếng Nhật (PR #15), Edson-Edwin với bản sửa bảng thuật ngữ trong Hướng dẫn (PR #21) và lunar-me với các chỗ sửa câu chữ (PR #7, #8, #9). Cập nhật chín thư viện, trong đó có Electron 45.7.0 (PR #32).",
+      "zh": "感谢 eltociear 贡献日文 README（PR #15）、Edson-Edwin 修复指南术语表（PR #21）以及 lunar-me 的措辞修正（PR #7、#8、#9）。更新了九个库，包括 Electron 45.7.0（PR #32）。",
+      "ja": "日本語READMEを提供してくれたeltociear（PR #15）、ガイドの用語集を修正してくれたEdson-Edwin（PR #21）、文言を直してくれたlunar-me（PR #7、#8、#9）に感謝します。Electron 45.7.0を含む9つのライブラリを更新しました（PR #32）。"
+    },
+    {
+      "en": "Unsigned Windows EXE/ZIP; the Linux x64 archive and the macOS zip are experimental. Every release's macOS zip is built, installed, started and quit on a macOS 15 machine; signing in to the real Muse on a Mac has not been tested by us.",
+      "vi": "EXE/ZIP Windows chưa ký số; gói Linux x64 và gói zip macOS là bản thử nghiệm. Gói macOS của mỗi bản phát hành được dựng, cài, mở và thoát trên một máy macOS 15; đăng nhập Muse thật trên Mac thì chúng tôi chưa thử.",
+      "zh": "Windows EXE/ZIP 未签名；Linux x64 压缩包和 macOS zip 为实验版。每个版本的 macOS zip 都会在一台 macOS 15 机器上构建、安装、启动并退出；在 Mac 上登录真正的 Muse，我们尚未测试。",
+      "ja": "Windows EXE/ZIPは未署名で、Linux x64アーカイブとmacOS zipは実験版です。各リリースのmacOS zipは、macOS 15のマシンでビルド、インストール、起動、終了まで確認しています。Macで実際のMuseにサインインする検証は、私たちはまだ行っていません。"
+    }
+  ]
+},
+{
   "version": "2.1.1-beta.3",
   "date": "2026-12-18",
   "bytes": 176265535,

@@ -1,0 +1,20 @@
+[
+  {
+    "platform": "mac",
+    "bytes": 135629539,
+    "sha256": "4144e1c1fdc1dd2b0607d16c9f0b91e3536da65badcd0caa53eb37b267f789db",
+    "PASS": true
+  },
+  {
+    "platform": "linux",
+    "bytes": 139398207,
+    "sha256": "bfc25c5fa923320bf9a137f900bbe01711bc3acde50d917bc889ac0e438ed340",
+    "PASS": true
+  },
+  {
+    "platform": "windows",
+    "bytes": 176172446,
+    "sha256": "72cb1b61f23a186eaa2aec7a29b09d66bdb5cd696d24231c431a829a263f6428",
+    "PASS": true
+  }
+]

@@ -19,16 +19,17 @@ Muse4AI là app máy tính miễn phí, mã nguồn mở, biến mỗi tài kho�
 [日本語](README-ja.md)
 
 ![giấy phép MIT](https://img.shields.io/badge/gi%E1%BA%A5y%20ph%C3%A9p-MIT-2D664D?style=flat-square)
-![phiên bản 2.1.1-beta.3 · beta công khai](https://img.shields.io/badge/phi%C3%AAn%20b%E1%BA%A3n-2.1.1--beta.3%20%C2%B7%20beta%20c%C3%B4ng%20khai-B4762B?style=flat-square)
+![phiên bản 2.1.1-beta.4 · beta công khai](https://img.shields.io/badge/phi%C3%AAn%20b%E1%BA%A3n-2.1.1--beta.4%20%C2%B7%20beta%20c%C3%B4ng%20khai-B4762B?style=flat-square)
 ![Windows 10 / 11](https://img.shields.io/badge/Windows-10%20%2F%2011-1A50D7?style=flat-square)
 ![Linux x64 thử nghiệm](https://img.shields.io/badge/Linux%20x64-th%E1%BB%AD%20nghi%E1%BB%87m-5F5A52?style=flat-square)
-![bài kiểm 1.243](https://img.shields.io/badge/b%C3%A0i%20ki%E1%BB%83m-1.243-2D664D?style=flat-square)
+![macOS arm64 thử nghiệm](https://img.shields.io/badge/macOS%20arm64-th%E1%BB%AD%20nghi%E1%BB%87m-5F5A52?style=flat-square)
+![bài kiểm 1.334](https://img.shields.io/badge/b%C3%A0i%20ki%E1%BB%83m-1.334-2D664D?style=flat-square)
 
 </div>
 
-> Muse4AI 2.0 đang ở bản beta công khai. Bản Windows đã kiểm với Muse thật; bản Linux là bản thử nghiệm. Dự án nghiên cứu độc lập, không liên kết với Meta hay Muse. App dùng tài khoản Muse của chính bạn, và bạn tự chịu trách nhiệm tuân theo điều khoản của Muse. Dự án không nhằm mục đích thương mại.
+> Muse4AI 2.0 đang ở bản beta công khai. Bản Windows đã kiểm với Muse thật; bản Linux và macOS là bản thử nghiệm. Dự án nghiên cứu độc lập, không liên kết với Meta hay Muse. App dùng tài khoản Muse của chính bạn, và bạn tự chịu trách nhiệm tuân theo điều khoản của Muse. Dự án không nhằm mục đích thương mại.
 
-**2.1.1-beta.3:** [EXE Windows, ZIP và tar.gz Linux trên GitHub](https://github.com/andrew-babo/muse4ai/releases/tag/v2.1.1-beta.3). App, bộ cài và hướng dẫn hỗ trợ English, Tiếng Việt, 简体中文 và 日本語. Chọn ngôn ngữ khi cài hoặc trong Cài đặt; hướng dẫn Trung/Nhật tạm dùng ảnh tiếng Anh.
+**2.1.1-beta.4:** [EXE Windows, ZIP, tar.gz Linux và zip macOS trên GitHub](https://github.com/andrew-babo/muse4ai/releases/tag/v2.1.1-beta.4). App, bộ cài và hướng dẫn hỗ trợ English, Tiếng Việt, 简体中文 và 日本語. Chọn ngôn ngữ khi cài hoặc trong Cài đặt; hướng dẫn Trung/Nhật tạm dùng ảnh tiếng Anh.
 
 ### Muse Video 2 & Image 2. Vẫn trợ lý của bạn, vẫn cách làm quen thuộc.
 
@@ -46,7 +47,7 @@ Bạn giao việc cho một nhân viên bằng tên, nói bằng lời thường
 
 ## Bắt đầu nhanh
 
-1. **Cài đặt.** Windows 10 / 11: chạy bộ cài ở [trang Tải về](https://muse4ai.andrewbabo.com/vi/download). Bộ cài chưa được ký số nên hãy chọn **More info → Run anyway** (trang tải có ghi mã SHA-256). Linux x64, thử nghiệm: tệp `.tar.gz` ở cùng trang — [Cài trên Linux](https://muse4ai.andrewbabo.com/vi/docs/install-linux).
+1. **Cài đặt.** Windows 10 / 11: chạy bộ cài ở [trang Tải về](https://muse4ai.andrewbabo.com/vi/download). Bộ cài chưa được ký số nên hãy chọn **More info → Run anyway** (trang tải có ghi mã SHA-256). Linux x64 và macOS (chip Apple), thử nghiệm: gói ở cùng trang — [Cài trên Linux](https://muse4ai.andrewbabo.com/vi/docs/install-linux) · [Cài trên macOS](https://muse4ai.andrewbabo.com/vi/docs/install-macos).
 2. **Thêm một tài khoản Muse.** Mở **Tài khoản → Thêm tài khoản** rồi đăng nhập Muse trong cửa sổ app mở ra. [Từng bước](https://muse4ai.andrewbabo.com/vi/docs/add-muse-account).
 3. **Tạo một nhân viên.** Mở **Nhân viên → Tạo nhân viên**, chọn tài khoản vừa thêm và đặt một tên gọi như `@scriptwriter`. [Nhân viên Muse](https://muse4ai.andrewbabo.com/vi/docs/employees).
 4. **Nối agent của bạn.** Mở **Cài đặt → API & agent**. Trỏ agent dùng MCP tới địa chỉ trên máy bạn ở dưới rồi duyệt bằng mã 6 chữ số app hiện ra, hoặc tạo một khoá API (`msk_…`). [Cách nối cho từng agent](https://muse4ai.andrewbabo.com/vi/agents).
@@ -128,7 +129,7 @@ Một nhân viên AI không nên biến mất chỉ vì một tài khoản gặp
                Muse  (lo phần suy nghĩ, trong hạn mức riêng của từng tài khoản)
 ```
 
-Không có gì đi vòng qua máy chủ của chúng tôi, cũng không có tài khoản Muse4AI hay việc thu thập dữ liệu — lần duy nhất app gọi về website là để kiểm tra bản mới. App nói chuyện với Muse từ chính máy bạn, bằng phiên đăng nhập của bạn, và lưu dữ liệu ở `%APPDATA%\MuseStudio` (Windows) hoặc `~/.config/MuseStudio` (Linux). Muse, và hãng đứng sau agent của bạn, vẫn xử lý những gì bạn gửi cho họ.
+Không có gì đi vòng qua máy chủ của chúng tôi, cũng không có tài khoản Muse4AI hay việc thu thập dữ liệu — lần duy nhất app gọi về website là để kiểm tra bản mới. App nói chuyện với Muse từ chính máy bạn, bằng phiên đăng nhập của bạn, và lưu dữ liệu ở `%APPDATA%\MuseStudio` (Windows), `~/.config/MuseStudio` (Linux) hoặc `~/Library/Application Support/MuseStudio` (macOS). Muse, và hãng đứng sau agent của bạn, vẫn xử lý những gì bạn gửi cho họ.
 
 ## Agent của bạn làm được gì
 
@@ -227,19 +228,19 @@ Bản 2.0 thêm một đội ngũ lên trên bản 1.0 và không thay thế th�
 
 Đây là dự định, không phải lời hứa; chưa việc nào có ngày.
 
-- Thử đăng nhập Muse thật trên Linux, để bản Linux thôi mang nhãn “thử nghiệm”.
-- Bộ cài Windows có ký số.
-- Bản cho macOS, khi kiểm được trên một máy Mac thật.
+- Thử đăng nhập Muse thật trên Linux và macOS, để hai bản này thôi mang nhãn “thử nghiệm”.
+- Bộ cài Windows có ký số và app macOS được Apple công chứng.
 
 ## Tự build từ mã nguồn
 
 ```bash
 cd desktop            # Node.js 22+, không có module native
 npm install
-npm test              # 1.243 bài kiểm
+npm test              # 1.334 bài kiểm
 npm run build && npm start
 npm run package:win   # ZIP Windows + đầu vào cho bộ cài
 npm run package:linux # tar.gz Linux x64 (thử nghiệm)
+npm run package:mac   # zip macOS arm64 (thử nghiệm, chạy trên máy Mac)
 ```
 
 Mỗi lần đẩy mã và mỗi thứ Hai, GitHub Actions chạy lại bộ kiểm, kiểm kiểu, quét thư viện và bí mật, rồi so bộ cài đang công bố với mã SHA-256 đã đăng.

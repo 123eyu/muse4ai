@@ -1,0 +1,37 @@
+[
+ {
+  "lang": "en",
+  "mac_section": true,
+  "guide_href": "/docs/install-macos",
+  "guide_h1": "Run Muse4AI on macOS (experimental)",
+  "overflow_px": 0,
+  "errors": []
+ },
+ {
+  "lang": "vi",
+  "mac_section": true,
+  "guide_href": "/vi/docs/install-macos",
+  "guide_h1": "Chạy Muse4AI trên macOS (thử nghiệm)",
+  "overflow_px": 0,
+  "errors": []
+ },
+ {
+  "lang": "zh",
+  "mac_section": true,
+  "guide_href": "/zh/docs/install-macos",
+  "guide_h1": "在 macOS 上运行 Muse4AI（实验版）",
+  "overflow_px": 0,
+  "errors": []
+ },
+ {
+  "lang": "ja",
+  "mac_section": true,
+  "guide_href": "/ja/docs/install-macos",
+  "guide_h1": "macOSでMuse4AIを実行する（実験的）",
+  "overflow_px": 0,
+  "errors": []
+ },
+ {
+  "phone_overflow_px": 0
+ }
+]

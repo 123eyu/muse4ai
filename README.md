@@ -19,16 +19,17 @@ Muse4AI is a free, open-source desktop app that turns each of your Muse accounts
 [日本語](docs/README-ja.md)
 
 ![license MIT](https://img.shields.io/badge/license-MIT-2D664D?style=flat-square)
-![version 2.1.1-beta.3 · public beta](https://img.shields.io/badge/version-2.1.1--beta.3%20%C2%B7%20public%20beta-B4762B?style=flat-square)
+![version 2.1.1-beta.4 · public beta](https://img.shields.io/badge/version-2.1.1--beta.4%20%C2%B7%20public%20beta-B4762B?style=flat-square)
 ![Windows 10 / 11](https://img.shields.io/badge/Windows-10%20%2F%2011-1A50D7?style=flat-square)
 ![Linux x64 experimental](https://img.shields.io/badge/Linux%20x64-experimental-5F5A52?style=flat-square)
-![tests 1,243](https://img.shields.io/badge/tests-1%2C243-2D664D?style=flat-square)
+![macOS arm64 experimental](https://img.shields.io/badge/macOS%20arm64-experimental-5F5A52?style=flat-square)
+![tests 1,334](https://img.shields.io/badge/tests-1%2C334-2D664D?style=flat-square)
 
 </div>
 
-> Muse4AI 2.0 is in public beta. Windows is tested with real Muse; the Linux build is experimental. Independent research project, not affiliated with Meta or Muse. It works with your own Muse account, and following Muse's terms is your responsibility. Not for commercial use.
+> Muse4AI 2.0 is in public beta. Windows is tested with real Muse; the Linux and macOS builds are experimental. Independent research project, not affiliated with Meta or Muse. It works with your own Muse account, and following Muse's terms is your responsibility. Not for commercial use.
 
-**2.1.1-beta.3:** [GitHub EXE · ZIP · Linux](https://github.com/andrew-babo/muse4ai/releases/tag/v2.1.1-beta.3).
+**2.1.1-beta.4:** [GitHub EXE · ZIP · Linux · macOS](https://github.com/andrew-babo/muse4ai/releases/tag/v2.1.1-beta.4).
 
 ### Muse Video 2 & Image 2. Your agent, same workflow.
 
@@ -46,7 +47,7 @@ You brief an employee by name, in plain words. The work becomes a task with a co
 
 ## Quick start
 
-1. **Install.** Windows 10 / 11: run the installer from the [download page](https://muse4ai.andrewbabo.com/download). Unsigned: **More info → Run anyway** (SHA-256 on download page). Linux x64, experimental: the `.tar.gz` on the same page — [Install on Linux](https://muse4ai.andrewbabo.com/docs/install-linux).
+1. **Install.** Windows 10 / 11: run the installer from the [download page](https://muse4ai.andrewbabo.com/download). Unsigned: **More info → Run anyway** (SHA-256 on download page). Linux x64 and macOS (Apple silicon), experimental: archives on the same page — [Linux](https://muse4ai.andrewbabo.com/docs/install-linux) · [macOS](https://muse4ai.andrewbabo.com/docs/install-macos).
 2. **Add a Muse account.** Open **Accounts → Add account** and sign in to Muse in the window that opens. [Step by step](https://muse4ai.andrewbabo.com/docs/add-muse-account).
 3. **Create an employee.** Open **Employees → Create employee**, pick that account and a handle such as `@scriptwriter`. [Muse employees](https://muse4ai.andrewbabo.com/docs/employees).
 4. **Connect your agent.** Open **Settings → API & agent**. Point an MCP agent at the address below and approve it with the 6-digit code it shows, or create an API key (`msk_…`). [Setup for each agent](https://muse4ai.andrewbabo.com/agents).
@@ -128,7 +129,7 @@ An AI employee should not disappear because one account did.
                Muse  (does the thinking, under each account's own limit)
 ```
 
-Nothing is relayed through a server we run, and there is no Muse4AI account and no telemetry — the only call to our site checks for a new version. The app talks to Muse from your machine with your own signed-in session and keeps its data in `%APPDATA%\MuseStudio` (Windows) or `~/.config/MuseStudio` (Linux). Muse, and the company behind your agent, still process what you send them.
+Nothing is relayed through a server we run, and there is no Muse4AI account and no telemetry — the only call to our site checks for a new version. The app talks to Muse from your machine with your own signed-in session and keeps its data in `%APPDATA%\MuseStudio` (Windows), `~/.config/MuseStudio` (Linux) or `~/Library/Application Support/MuseStudio` (macOS). Muse, and the company behind your agent, still process what you send them.
 
 ## What your agent can do
 
@@ -227,19 +228,19 @@ A department here is simply how you name and group your employees — Muse4AI ha
 
 Intentions, not promises; no dates.
 
-- Sign-in to the real Muse tested on Linux, so that build can leave “experimental”.
-- A code-signed Windows installer.
-- A macOS build, once it can be tested on a real Mac.
+- Sign-in to the real Muse tested on Linux and macOS, so those builds can leave “experimental”.
+- A code-signed Windows installer and a notarized macOS app.
 
 ## Build it yourself
 
 ```bash
 cd desktop            # Node.js 22+, no native modules
 npm install
-npm test              # 1,243 tests
+npm test              # 1,334 tests
 npm run build && npm start
 npm run package:win   # Windows ZIP + installer inputs
 npm run package:linux # Linux x64 tar.gz (experimental)
+npm run package:mac   # macOS arm64 zip (experimental, on a Mac)
 ```
 
 On every push and every Monday, GitHub Actions re-runs the tests, a type check and dependency and secret scans, and checks the announced installer against its published SHA-256.

@@ -5,6 +5,19 @@ All notable changes to Muse4AI, newest first. Downloads and the Vietnamese notes
 
 <!-- Generated from content/site.ts (RELEASES) by `bun scripts/changelog.ts`. Edit the release notes there, not here. -->
 
+## 2.1.1-beta.4 — 2026-12-19
+
+- Thanks to samniu: an experimental macOS build for Apple silicon (PR #33) — an unsigned zip with an install script — and an opt-in direct connection for an account that should not use a proxy (PR #34). No account goes out without a proxy unless you add that entry in Settings › Proxy and choose it for that account.
+- Thanks to cmaguire001 (PR #35): the muse4ai wait and muse4ai task commands show the options Muse offers, and muse4ai reply CODE --pick N answers with one of them.
+- Thanks to eltociear for the Japanese README (PR #15), Edson-Edwin for the guide's glossary fix (PR #21) and lunar-me for wording fixes (PR #7, #8, #9). Nine library updates, including Electron 45.7.0 (PR #32).
+- Unsigned Windows EXE/ZIP; the Linux x64 archive and the macOS zip are experimental. Every release's macOS zip is built, installed, started and quit on a macOS 15 machine; signing in to the real Muse on a Mac has not been tested by us.
+
+Installer `muse4ai-setup-win-x64.exe` · 176.2 MB · SHA-256 `72CB1B61F23A186EAA2AEC7A29B09D66BDB5CD696D24231C431A829A263F6428`
+
+Linux x64 archive (experimental) `muse4ai-linux-x64.tar.gz` · 139.4 MB · SHA-256 `bfc25c5fa923320bf9a137f900bbe01711bc3acde50d917bc889ac0e438ed340`
+
+macOS Apple-silicon zip (experimental, unsigned) `muse4ai-mac-arm64.zip` · 135.6 MB · SHA-256 `4144e1c1fdc1dd2b0607d16c9f0b91e3536da65badcd0caa53eb37b267f789db`
+
 ## 2.1.1-beta.3 — 2026-12-18
 
 - Thanks to samniu for PR #30: Settings → API & agent refreshes when an agent requests connection, showing the confirmation code without reopening the page.

@@ -32,11 +32,12 @@ Node.js 24 is used in CI. The app has no native modules, so it builds and tests 
 ```sh
 cd desktop
 npm ci
-npm test            # vitest, 1,243 tests, plain Node (no Electron needed)
+npm test            # vitest, 1,334 tests, plain Node (no Electron needed)
 npm run typecheck   # tsc --noEmit
 npm start           # build first: npm run build
 npm run package:win   # Windows ZIP (works from Linux); package:setup adds the EXE (needs Inno Setup)
 npm run package:linux # Linux x64 tar.gz (experimental)
+npm run package:mac   # macOS arm64 zip (experimental; run it on a Mac so the app is signed)
 ```
 
 ## Rules the tests enforce

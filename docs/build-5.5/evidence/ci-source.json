@@ -1,0 +1,18 @@
+[
+  {
+    "id": 50458915586,
+    "name": "Windows EXE",
+    "status": "completed",
+    "conclusion": "success",
+    "head_sha": "b6217af2493f51c41719c6bfda3830079a76b91d",
+    "html_url": "https://github.com/andrew-babo/muse4ai/actions/runs/50458915586"
+  },
+  {
+    "id": 50458915627,
+    "name": "Audit",
+    "status": "completed",
+    "conclusion": "success",
+    "head_sha": "b6217af2493f51c41719c6bfda3830079a76b91d",
+    "html_url": "https://github.com/andrew-babo/muse4ai/actions/runs/50458915627"
+  }
+]
