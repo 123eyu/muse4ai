@@ -12,7 +12,7 @@ import { Band } from "../components/EmployeeBits";
 import { Confirm, Menu } from "../components/Overlay";
 import { Button, Empty, IconButton, Pill, SectionTitle, Segmented, Spinner, Switch } from "../components/ui";
 import { act, call } from "../lib/api";
-import { IS_LINUX } from "../lib/platform";
+import { IS_LINUX, IS_MAC, IS_WINDOWS } from "../lib/platform";
 import { navigate, useRoute } from "../lib/router";
 import { pushToast, useUi } from "../lib/store";
 import { cx } from "../lib/ui";
@@ -133,17 +133,17 @@ function General() {
           ]}
         />
         <p className="text-sm text-ink-2">
-          {IS_LINUX
+          {!IS_WINDOWS
             ? t("{value} Máy bật “Giảm chuyển động” thì avatar đứng yên.", { value: s.displayMode === "auto" ? autoNote : t("Lựa chọn này được giữ cho các lần mở sau.") })
             : t("{value} Windows bật “Giảm chuyển động” thì avatar đứng yên.", { value: s.displayMode === "auto" ? autoNote : t("Windows tắt “Hiệu ứng trong suốt” thì luôn dùng Nền đặc; bật lại sẽ về lựa chọn này.") })}
         </p>
       </Card>
       <Card title={t("Khởi động")}>
         <Row
-          label={IS_LINUX ? t("Mở Muse4AI khi đăng nhập máy") : t("Mở Muse4AI khi đăng nhập Windows")}
-          hint={IS_LINUX ? t("Mở ẩn cửa sổ và tiếp tục hàng chờ. Màn hình không có khay hệ thống thì chạy lại muse4ai để hiện cửa sổ.") : t("Mở thu nhỏ dưới khay, tiếp tục hàng chờ.")}
+          label={IS_WINDOWS ? t("Mở Muse4AI khi đăng nhập Windows") : t("Mở Muse4AI khi đăng nhập máy")}
+          hint={IS_LINUX ? t("Mở ẩn cửa sổ và tiếp tục hàng chờ. Màn hình không có khay hệ thống thì chạy lại muse4ai để hiện cửa sổ.") : IS_MAC ? t("Mở khi anh đăng nhập máy và tiếp tục hàng chờ. Chưa được kiểm trên máy Mac.") : t("Mở thu nhỏ dưới khay, tiếp tục hàng chờ.")}
         >
-          <Switch label={IS_LINUX ? t("Mở khi đăng nhập máy") : t("Mở khi đăng nhập Windows")} checked={s.launchAtLogin} onChange={(v) => void setSetting("launchAtLogin", v)} />
+          <Switch label={IS_WINDOWS ? t("Mở khi đăng nhập Windows") : t("Mở khi đăng nhập máy")} checked={s.launchAtLogin} onChange={(v) => void setSetting("launchAtLogin", v)} />
         </Row>
       </Card>
     </>
@@ -171,19 +171,19 @@ function NotifySettings() {
   const s = useUi((x) => x.snap?.settings);
   if (!s) return null;
   return (
-    <Card title={IS_LINUX ? t("Thông báo của máy") : t("Thông báo Windows")} sub={t("Lô xong, tài khoản cần đăng nhập lại hoặc xác minh, lượt cần anh xem, ổ đĩa sắp đầy.")}>
-      <Row label={IS_LINUX ? t("Hiện thông báo của máy") : t("Hiện thông báo Windows")} hint={t("Khi tắt, thông báo vẫn hiện trong app.")}>
-        <Switch label={IS_LINUX ? t("Thông báo của máy") : t("Thông báo Windows")} checked={s.notifications} onChange={(v) => void setSetting("notifications", v)} />
+    <Card title={IS_WINDOWS ? t("Thông báo Windows") : t("Thông báo của máy")} sub={t("Lô xong, tài khoản cần đăng nhập lại hoặc xác minh, lượt cần anh xem, ổ đĩa sắp đầy.")}>
+      <Row label={IS_WINDOWS ? t("Hiện thông báo Windows") : t("Hiện thông báo của máy")} hint={t("Khi tắt, thông báo vẫn hiện trong app.")}>
+        <Switch label={IS_WINDOWS ? t("Thông báo Windows") : t("Thông báo của máy")} checked={s.notifications} onChange={(v) => void setSetting("notifications", v)} />
       </Row>
     </Card>
   );
 }
 
-const KEY_STORE_NAME: Record<string, string> = { gnome_libsecret: "GNOME Keyring", kwallet: "KWallet", kwallet5: "KWallet", kwallet6: "KWallet" };
+const KEY_STORE_NAME: Record<string, string> = { gnome_libsecret: "GNOME Keyring", kwallet: "KWallet", kwallet5: "KWallet", kwallet6: "KWallet", keychain: "Keychain" };
 
 /** One line for the list: what protects the saved secrets on this machine. */
 function secretLine(store: SecretStore | undefined): string {
-  if (!IS_LINUX) return t("Mật khẩu proxy được mã hoá bằng Windows (DPAPI), chỉ tài khoản Windows này đọc được.");
+  if (IS_WINDOWS) return t("Mật khẩu proxy được mã hoá bằng Windows (DPAPI), chỉ tài khoản Windows này đọc được.");
   if (store?.level === "os") return t("Mật khẩu proxy, token đường hầm và khoá ký được mã hoá bằng kho khoá của máy ({backend}); chỉ tài khoản máy này mở được.", { backend: KEY_STORE_NAME[store.backend] ?? store.backend });
   return t("Mật khẩu proxy, token đường hầm và khoá ký được lưu không mã hoá vì máy không có kho khoá; tệp chỉ tài khoản máy này đọc được.");
 }
@@ -277,6 +277,23 @@ function Diagnostics() {
 }
 
 /** Linux has no installer that swaps the app in place: a new archive is extracted beside the old one and registered. */
+/** The macOS build is installed by its own script: the same three steps bring a new build in, data untouched. */
+function MacManualUpdate() {
+  return (
+    <details className="group border-t border-line pt-4">
+      <summary className="cursor-pointer select-none text-base text-ink marker:text-ink-3">{t("Cập nhật bản macOS (zip)")}</summary>
+      <div className="mt-3 flex flex-col gap-3">
+        <p className="text-sm leading-relaxed text-ink-2">{t("Bản macOS chưa tự cài bản mới: tải gói zip mới rồi chạy lại tệp cài. Dữ liệu, tài khoản và thư viện nằm ngoài app nên được giữ nguyên.")}</p>
+        <ol className="list-decimal space-y-1.5 pl-5 text-sm text-ink-2">
+          <li>{t("Tải tệp Muse4AI-…-mac-arm64.zip mới cùng tệp .sha256, rồi kiểm bằng lệnh shasum -a 256 -c với tệp .sha256 đó.")}</li>
+          <li>{t("Giải nén rồi mở “Install Muse4AI.command”: tệp cài yêu cầu Muse4AI đang chạy thoát, chép bản mới vào chỗ bản cũ rồi mở lại.")}</li>
+          <li>{t("Nếu macOS chặn tệp cài vì chưa ký số: vào Cài đặt hệ thống › Quyền riêng tư & Bảo mật rồi bấm “Vẫn mở”.")}</li>
+        </ol>
+      </div>
+    </details>
+  );
+}
+
 function LinuxManualUpdate() {
   const cmd = "tar -xzf Muse4AI-*-linux-x64.tar.gz && cd Muse4AI-*-linux-x64 && ./install.sh";
   return (
@@ -314,17 +331,19 @@ function About() {
   const cmd = `powershell -ExecutionPolicy Bypass -File .\\install.ps1`;
   return (
     <>
-      <Card title={BRAND.name} sub={IS_LINUX ? t("Phiên bản {version} · bản Linux thử nghiệm", { version: engine?.version ?? "" }) : t("Phiên bản {version} · bản cài thử nghiệm, chưa ký số", { version: engine?.version ?? "" })}>
+      <Card title={BRAND.name} sub={IS_LINUX ? t("Phiên bản {version} · bản Linux thử nghiệm", { version: engine?.version ?? "" }) : IS_MAC ? t("Phiên bản {version} · bản macOS thử nghiệm, chưa ký số", { version: engine?.version ?? "" }) : t("Phiên bản {version} · bản cài thử nghiệm, chưa ký số", { version: engine?.version ?? "" })}>
         <p className="text-sm font-medium text-ink-2">{t("Cầu nối AI agent — dùng được với Muse")}</p>
         <p className="text-sm leading-relaxed text-ink-2">
           {IS_LINUX
             ? t("Tạo ảnh và video qua Muse trên Linux: nhiều tài khoản, mỗi tài khoản đi qua proxy của nó, hàng chờ bền vững và thư viện trên máy.")
-            : t("Tạo ảnh và video qua Muse trên Windows: nhiều tài khoản, mỗi tài khoản đi qua proxy của nó, hàng chờ bền vững và thư viện trên máy.")}
+            : IS_MAC
+              ? t("Tạo ảnh và video qua Muse trên macOS: nhiều tài khoản, mỗi tài khoản đi qua proxy của nó, hàng chờ bền vững và thư viện trên máy.")
+              : t("Tạo ảnh và video qua Muse trên Windows: nhiều tài khoản, mỗi tài khoản đi qua proxy của nó, hàng chờ bền vững và thư viện trên máy.")}
         </p>
       </Card>
       {/* Updates sit right under the version so a waiting update is seen without scrolling. */}
       <UpdateCard>
-        {IS_LINUX ? <LinuxManualUpdate /> : (
+        {IS_LINUX ? <LinuxManualUpdate /> : IS_MAC ? <MacManualUpdate /> : (
         <details className="group border-t border-line pt-4">
           <summary className="cursor-pointer select-none text-base text-ink marker:text-ink-3">{t("Cài thủ công (EXE hoặc ZIP)")}</summary>
           <div className="mt-3 flex flex-col gap-3">
@@ -388,6 +407,7 @@ export function ProxySettings({ compact }: { compact?: boolean }) {
   const [del, setDel] = useState<Proxy | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [bulkDelete, setBulkDelete] = useState(false);
+  const [askDirect, setAskDirect] = useState(false);
   useEffect(() => {
     const ids = new Set(proxies.map((p) => p.id));
     setSelected((current) => {
@@ -450,8 +470,9 @@ export function ProxySettings({ compact }: { compact?: boolean }) {
           <Button size="sm" icon={<Upload className="size-4" />} onClick={() => void doImport(true)}>
             {t("Chọn tệp…")}
           </Button>
-          {!hasDirect && (
-            <Button size="sm" icon={<Plug className="size-4" />} onClick={() => void addDirect()} loading={busy === "direct"} disabled={busy !== null} title={t("Cho phép chọn “không proxy” cho từng tài khoản. Tài khoản đang có proxy vẫn giữ proxy của nó.")}>
+          {/* Never during first-run setup (compact): going without a proxy is not something the app puts forward. */}
+          {!compact && !hasDirect && (
+            <Button size="sm" icon={<Plug className="size-4" />} onClick={() => setAskDirect(true)} loading={busy === "direct"} disabled={busy !== null} title={t("Cho phép chọn “không proxy” cho từng tài khoản. Tài khoản đang có proxy vẫn giữ proxy của nó.")}>
               {t("Thêm kết nối trực tiếp")}
             </Button>
           )}
@@ -627,6 +648,19 @@ export function ProxySettings({ compact }: { compact?: boolean }) {
         )}
         {proxies.some((p) => p.lastTestedAt) && <p className="px-5 py-2 text-xs text-ink-3">{t("Kiểm gần nhất {value}", { value: formatDateTime(Math.max(...proxies.map((p) => p.lastTestedAt ?? 0))) })}</p>}
       </section>
+      {/* The user hears what the entry means, and that it is checked from this computer's own address, before it exists. */}
+      <Confirm
+        open={askDirect}
+        title={t("Thêm kết nối trực tiếp?")}
+        body={t("Tài khoản nào được chọn mục này sẽ ra mạng bằng chính địa chỉ mạng của máy này, không qua proxy. Chưa tài khoản nào bị đổi: anh chọn nó cho từng tài khoản. Ngay sau khi thêm, app kiểm mục này một lần bằng địa chỉ mạng của máy.")}
+        confirmLabel={t("Thêm kết nối trực tiếp")}
+        safeFocus
+        onCancel={() => setAskDirect(false)}
+        onConfirm={() => {
+          setAskDirect(false);
+          void addDirect();
+        }}
+      />
       <Confirm open={!!del} title={t("Xoá proxy {label}?", { label: del?.label ?? "" })} body={t("Mật khẩu của proxy này cũng bị xoá khỏi máy.")} confirmLabel={t("Xoá proxy")} danger onCancel={() => setDel(null)} onConfirm={() => {
         if (del) void act("proxy.remove", { id: del.id });
         setDel(null);

@@ -10,6 +10,7 @@ import { AddAccountDialog } from "./Accounts";
 import { ProxySettings } from "./Settings";
 import { t } from "@shared/i18n";
 import { LanguageSwitch } from "../components/LanguageSwitch";
+import { isDirectProxy } from "@shared/directConnection";
 
 // S01 — first run: risk note → library folder → proxies → first account (AC-ONB-01/02/03).
 
@@ -26,7 +27,8 @@ export function Onboarding() {
     await act("settings.set", { key: "onboardingStep", value: n });
     if (n >= 4) navigate("/studio", { replace: true });
   };
-  const healthy = proxies.filter((p) => p.health === "healthy").length;
+  // Real proxies only: the opt-in direct connection is not a proxy and is never part of first-run setup.
+  const healthy = proxies.filter((p) => p.health === "healthy" && !isDirectProxy(p)).length;
   return (
     <div className="scroll-area flex h-full justify-center px-8 py-10">
       <div className="w-full max-w-[820px]">

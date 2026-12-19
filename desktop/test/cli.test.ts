@@ -287,15 +287,15 @@ describe("AC-API-06 the muse4ai command line: commands, --json, exit codes", () 
     expect(waited.code).toBe(0);
     expect(waited.out).toBe("Which lighting do you prefer?\n");
     expect(waited.err).toContain("Muse offers:\n  1.  Soft  lighting \n  2. Bright lighting\n");
-    expect(waited.err).toContain('Answer with: muse4ai reply V-0012 "<option>"');
+    expect(waited.err).toContain('Answer with: muse4ai reply V-0012 --pick <number>   (or "<your own words>")');
     const shown = await cli(["task", "V-0012"], { url: app.url });
     expect(shown.code).toBe(0);
     expect(shown.out).not.toContain("Soft");
     expect(shown.err).toContain("    Muse offers:\n      1.  Soft  lighting \n      2. Bright lighting\n");
-    expect(shown.err).toContain('    Answer with: muse4ai reply V-0012 "<option>"');
+    expect(shown.err).toContain('    Answer with: muse4ai reply V-0012 --pick <number>   (or "<your own words>")');
     const vi = await cli(["wait", "V-0012"], { url: app.url, lang: "vi" });
     expect(vi.err).toContain("Muse đưa ra các lựa chọn:");
-    expect(vi.err).toContain('Trả lời bằng: muse4ai reply V-0012 "<lựa chọn>"');
+    expect(vi.err).toContain('Trả lời bằng: muse4ai reply V-0012 --pick <số>   (hoặc "<lời của bạn>")');
     // --json is the API's answer untouched, nothing added on stderr.
     const json = await cli(["wait", "V-0012", "--json"], { url: app.url });
     expect(json.code).toBe(0);
@@ -377,7 +377,7 @@ describe("AC-API-06 the muse4ai command line: commands, --json, exit codes", () 
     task = done([null, 42, "loose", {}, { options: "nope" }, { options: [null, 42, true, {}, ["nested"], "Real"] }, { options: [] }]);
     let r = await wait();
     expect(r).toMatchObject({ code: 0, out: "Which one?\n" });
-    expect(r.err).toBe('V-0012 · Done\nMuse offers:\n  1. Real\nAnswer with: muse4ai reply V-0012 "<option>"\n');
+    expect(r.err).toBe('V-0012 · Done\nMuse offers:\n  1. Real\nAnswer with: muse4ai reply V-0012 --pick <number>   (or "<your own words>")\n');
     // Not an array at all, missing, and null: no head, no hint, byte-identical to no choices.
     for (const choices of ["nope", 42, null, undefined, [], [{ options: [] }]]) {
       task = done(choices);
@@ -388,7 +388,7 @@ describe("AC-API-06 the muse4ai command line: commands, --json, exit codes", () 
     // filters them too); a padded real label keeps its exact spacing.
     task = done([{ options: ["", "   ", "\t", " Padded "] }]);
     r = await wait();
-    expect(r.err).toBe('V-0012 · Done\nMuse offers:\n  1.  Padded \nAnswer with: muse4ai reply V-0012 "<option>"\n');
+    expect(r.err).toBe('V-0012 · Done\nMuse offers:\n  1.  Padded \nAnswer with: muse4ai reply V-0012 --pick <number>   (or "<your own words>")\n');
 
     // Verbatim labels: duplicates, unicode/emoji/RTL, quotes, shell metacharacters, a
     // leading dash, tabs, and a 2,000-character label (the app's own bound) all print
@@ -399,7 +399,7 @@ describe("AC-API-06 the muse4ai command line: commands, --json, exit codes", () 
     task = done([{ options: wild }]);
     r = await wait();
     expect(r.out).toBe("Which one?\n");
-    expect(r.err).toBe(`V-0012 · Done\nMuse offers:\n${wild.map((o, i) => `  ${i + 1}. ${o}`).join("\n")}\nAnswer with: muse4ai reply V-0012 "<option>"\n`);
+    expect(r.err).toBe(`V-0012 · Done\nMuse offers:\n${wild.map((o, i) => `  ${i + 1}. ${o}`).join("\n")}\nAnswer with: muse4ai reply V-0012 --pick <number>   (or "<your own words>")\n`);
     // Newline and ANSI escapes inside a label print verbatim too — display-only, exactly
     // as returned, per #31; the app verifies labels before they reach the API. Stdout
     // stays clean either way.
@@ -463,7 +463,7 @@ describe("AC-API-06 the muse4ai command line: commands, --json, exit codes", () 
     (task.result as Record<string, unknown>).truncated = true;
     (task.result as Record<string, unknown>).files = [{ name: "a.md", bytes: 3, download_url: "http://x/a.md" }];
     r = await wait();
-    expect(r.err).toBe('V-0012 · Done\nMuse offers:\n  1. A\nAnswer with: muse4ai reply V-0012 "<option>"\n(the answer was cut; the full text is among the files)\nFiles:\n  a.md (3 B) http://x/a.md\n');
+    expect(r.err).toBe('V-0012 · Done\nMuse offers:\n  1. A\nAnswer with: muse4ai reply V-0012 --pick <number>   (or "<your own words>")\n(the answer was cut; the full text is among the files)\nFiles:\n  a.md (3 B) http://x/a.md\n');
 
     // --json is the payload untouched for both commands, malformed choices included,
     // with nothing on stderr.
@@ -496,11 +496,11 @@ describe("AC-API-06 the muse4ai command line: commands, --json, exit codes", () 
       "V-0012 · Scriptwriter (scriptwriter) · Done\nPick\ngiven 2026-12-17 00:00\n\n[1] ▸ First\n[1] ◂ First?\nFiles:\n  a.md (3 B) http://x/a.md\n\n[2] ▸ A\n[2] ◂ Second?\n\n[3] ▸ C\n[3] ◂ Third?\n\nHistory:\n  2026-12-17 01:00  something happened\n",
     );
     expect(r.err).toBe(
-      '    Muse offers:\n      1. A\n      2. B\n    Muse offers:\n      1. C\n      2. D\n    Muse offers:\n      1. E\n      2. F\n    Answer with: muse4ai reply V-0012 "<option>"\n',
+      '    Muse offers:\n      1. A\n      2. B\n    Muse offers:\n      1. C\n      2. D\n    Muse offers:\n      1. E\n      2. F\n    Answer with: muse4ai reply V-0012 --pick <number>   (or "<your own words>")\n',
     );
     const viTask = await show([], { lang: "vi" });
     expect(viTask.err).toContain("    Muse đưa ra các lựa chọn:\n      1. A\n");
-    expect(viTask.err).toContain('    Trả lời bằng: muse4ai reply V-0012 "<lựa chọn>"');
+    expect(viTask.err).toContain('    Trả lời bằng: muse4ai reply V-0012 --pick <số>   (hoặc "<lời của bạn>")');
     expect(viTask.err.split("Trả lời bằng").length - 1).toBe(1);
 
     // Newest turn without options: earlier options show, no hint anywhere, even though
@@ -537,7 +537,7 @@ describe("AC-API-06 the muse4ai command line: commands, --json, exit codes", () 
     });
     r = await cli(["wait", "V-0012"], { url: polling.url });
     expect(r.code).toBe(0);
-    expect(r.err).toBe('V-0012 · Running\nV-0012 · Done\nMuse offers:\n  1. A\nAnswer with: muse4ai reply V-0012 "<option>"\n');
+    expect(r.err).toBe('V-0012 · Running\nV-0012 · Done\nMuse offers:\n  1. A\nAnswer with: muse4ai reply V-0012 --pick <number>   (or "<your own words>")\n');
 
     // Empty answer text with options, and a note beside them: options and hint still
     // show, stdout stays empty, order is label, options, hint.
@@ -545,7 +545,7 @@ describe("AC-API-06 the muse4ai command line: commands, --json, exit codes", () 
     (task.result as Record<string, unknown>).text = "";
     r = await wait();
     expect(r).toMatchObject({ code: 0, out: "" });
-    expect(r.err).toBe('V-0012 · Done — waiting on you\nMuse offers:\n  1. A\nAnswer with: muse4ai reply V-0012 "<option>"\n');
+    expect(r.err).toBe('V-0012 · Done — waiting on you\nMuse offers:\n  1. A\nAnswer with: muse4ai reply V-0012 --pick <number>   (or "<your own words>")\n');
     // A turn whose answer text is empty still shows its options under the turn.
     task = {
       ...base, status: "done", label: "Done", actions: ["reply"],
@@ -554,7 +554,7 @@ describe("AC-API-06 the muse4ai command line: commands, --json, exit codes", () 
     };
     r = await show();
     expect(r.out).toContain("[1] ◂ (no answer)\n");
-    expect(r.err).toBe('    Muse offers:\n      1. A\n    Answer with: muse4ai reply V-0012 "<option>"\n');
+    expect(r.err).toBe('    Muse offers:\n      1. A\n    Answer with: muse4ai reply V-0012 --pick <number>   (or "<your own words>")\n');
 
     // The caller's key never prints, even inside a label the other side sends back.
     task = done([{ options: ["use msk_testsecret123 please"] }]);
@@ -571,6 +571,94 @@ describe("AC-API-06 the muse4ai command line: commands, --json, exit codes", () 
     }
   }, 90_000);
 
+
+  it("reply --pick (follow-up to #31): sends the n-th shown option exactly as shown; nothing is sent when it cannot be", async () => {
+    const sent: string[] = [];
+    let task: Record<string, unknown> = {};
+    const app = await fake((req, res) => {
+      const answer = () => {
+        res.writeHead(200, { "content-type": "application/json" });
+        res.end(JSON.stringify({ task }));
+      };
+      if (req.method !== "POST") return answer();
+      let body = "";
+      req.setEncoding("utf8");
+      req.on("data", (c: string) => (body += c));
+      req.on("end", () => {
+        sent.push((JSON.parse(body) as { message: string }).message);
+        answer();
+      });
+    });
+    const posts = () => app.hits.filter((h) => h.method === "POST").length;
+    const wild = 'Other "quoted" $(rm -rf ~) `x` ; && | 選択 🙂';
+    const waiting = (choices: unknown, extra: Record<string, unknown> = {}) => ({
+      id: "V-0012", employee: { name: "Scriptwriter", handle: "scriptwriter" }, title: "Pick", note: null, error: null,
+      created_at: "2026-12-17T00:00:00Z", started_at: null, ended_at: null, events: [], turns: [],
+      status: "done", label: "Done", actions: ["reply"],
+      result: { text: "Which one?", truncated: false, choices, files: [] },
+      ...extra,
+    });
+    const reply = (args: string[], o: Record<string, unknown> = {}) => cli(["reply", "V-0012", ...args], { url: app.url, ...o });
+
+    // The numbering is the one `wait` shows: across groups, blanks skipped, spacing kept.
+    task = waiting([{ options: [" Soft  lighting ", "", "Bright lighting"] }, { options: [wild] }]);
+    const shown = await cli(["wait", "V-0012"], { url: app.url });
+    expect(shown.err).toContain(`Muse offers:\n  1.  Soft  lighting \n  2. Bright lighting\n  3. ${wild}\n`);
+    let r = await reply(["--pick", "1"]);
+    expect(r.code).toBe(0);
+    expect(sent).toEqual([" Soft  lighting "]);
+    expect(r.err).toContain("Answering V-0012 with:  Soft  lighting \n");
+    r = await reply(["--pick=3"]);
+    expect(r.code).toBe(0);
+    expect(sent.at(-1)).toBe(wild);
+    r = await reply(["--pick", "2"], { lang: "vi" });
+    expect(r.err).toContain("Trả lời V-0012 bằng: Bright lighting\n");
+    expect(sent.at(-1)).toBe("Bright lighting");
+    // --json: stdout is the app's answer alone; the chosen label still went out as it was.
+    r = await reply(["--pick", "2", "--json"]);
+    expect(r.code).toBe(0);
+    expect((r.json as { task: { id: string } }).task.id).toBe("V-0012");
+    expect(sent).toHaveLength(4);
+
+    // Nothing is sent when the number is not on the list, is not a number, or there is nothing to pick from.
+    const before = posts();
+    for (const bad of [["--pick", "4"], ["--pick", "0"], ["--pick", "two"], ["--pick", "-1"], ["--pick", "1.5"]]) {
+      r = await reply(bad);
+      expect(r.code, bad.join(" ")).toBe(1);
+    }
+    expect((await reply(["--pick", "4"])).err).toContain("V-0012: Muse offered 3 option(s); --pick takes a number from 1 to 3.");
+    for (const none of [[], [{ options: [] }], [{ options: ["  "] }], "nope", null, undefined]) {
+      task = waiting(none);
+      r = await reply(["--pick", "1"]);
+      expect(r.code).toBe(1);
+      expect(r.err).toContain('V-0012: Muse offered no options to pick from. Send your own words: muse4ai reply V-0012 "<message>"');
+    }
+    // A task that is not waiting for a reply: running, failed, cancelled — its old options are not answered.
+    for (const [status, label] of [["running", "Running"], ["failed", "Failed"], ["cancelled", "Cancelled"]]) {
+      task = waiting([{ options: ["A", "B"] }], { status, label, actions: status === "running" ? ["cancel"] : ["rerun"] });
+      r = await reply(["--pick", "1"]);
+      expect(r.code, status).toBe(1);
+      expect(r.err).toContain(`V-0012 is not waiting for a reply (${label}).`);
+    }
+    // A message and --pick together, or neither: said plainly, nothing sent.
+    task = waiting([{ options: ["A", "B"] }]);
+    r = await reply(["B", "--pick", "1"]);
+    expect(r.code).toBe(1);
+    expect(r.err).toContain("Give either a message or --pick, not both.");
+    r = await reply([]);
+    expect(r.code).toBe(1);
+    expect(r.err).toContain("reply needs a message or --pick <number>.");
+    r = await cli(["wait", "V-0012", "--pick", "1"], { url: app.url });
+    expect(r.code).toBe(1);
+    expect(posts()).toBe(before);
+    expect(sent).toHaveLength(4);
+
+    // A plain reply is what it always was.
+    r = await reply(["My own words"]);
+    expect(r.code).toBe(0);
+    expect(sent.at(-1)).toBe("My own words");
+    expect(r.err).not.toContain("Answering");
+  }, 120_000);
   it("a task still going: --timeout ends the waiting with exit 4 and the task goes on; cancel ends it and waiting then exits 3; rerun sends it again", async () => {
     await bienKich();
     h.gwCfg(A).completeMs = 60_000;

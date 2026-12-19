@@ -304,6 +304,8 @@ export interface Release {
   notes: L[];
   /** The experimental Linux x64 archive of this version, when one was built, checked and hosted (Build 4.0). */
   linux?: ReleaseArchive;
+  /** The experimental macOS zip (Apple silicon, unsigned) of this version, when a macOS runner built, installed and started it (Build 5.5). */
+  mac?: ReleaseArchive;
 }
 
 export interface Author {

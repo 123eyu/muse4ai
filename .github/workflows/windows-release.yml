@@ -208,9 +208,46 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+  # Issue #29 / PR #33: the unsigned, experimental macOS build, built and started on a macOS runner like the other two.
+  macos:
+    name: macOS zip (Apple silicon, experimental)
+    runs-on: macos-15
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - name: Check release version
+        run: |
+          node --input-type=module -e "import { assertReleaseTag } from './scripts/release-policy.mjs'; import fs from 'node:fs'; assertReleaseTag(process.env.GITHUB_REF, JSON.parse(fs.readFileSync('package.json')).version);"
+      - name: Install desktop dependencies
+        run: npm ci
+      - name: Build the macOS zip
+        env:
+          MAC_ARCH: arm64
+        run: npm run package:mac
+      - name: Smoke test (signature, command line, start once, quit, install script three ways)
+        run: bash e2e/macos-smoke.sh release/*-mac-arm64.zip "$(node -p "require('./package.json').version")"
+      - name: Upload the macOS zip
+        uses: actions/upload-artifact@v7
+        with:
+          name: Muse4AI-macOS-${{ github.run_number }}
+          path: |
+            desktop/release/*-mac-arm64.zip
+            desktop/release/*-mac-arm64.zip.sha256
+          if-no-files-found: error
+          retention-days: 30
+
   release:
     if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
-    needs: [package, linux]
+    # A draft needs all three: no platform's files are handed out unless that platform was built and started here.
+    needs: [package, linux, macos]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -223,10 +260,14 @@ jobs:
         with:
           name: Muse4AI-Linux-${{ github.run_number }}
           path: release
+      - uses: actions/download-artifact@v8
+        with:
+          name: Muse4AI-macOS-${{ github.run_number }}
+          path: release
       - name: Create draft GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
-          gh release create "$RELEASE_TAG" release/* --verify-tag --draft --title "Muse4AI $RELEASE_TAG" --notes "Windows x64: EXE installer, fallback ZIP and SHA-256 checksums. Unsigned beta; preserves local data. Linux x64 (experimental): tar.gz with its .sha256."
+          gh release create "$RELEASE_TAG" release/* --verify-tag --draft --title "Muse4AI $RELEASE_TAG" --notes "Windows x64: EXE installer, fallback ZIP and SHA-256 checksums. Unsigned beta; preserves local data. Linux x64 (experimental): tar.gz with its .sha256. macOS Apple silicon (experimental, not signed by a developer ID): zip with its .sha256."

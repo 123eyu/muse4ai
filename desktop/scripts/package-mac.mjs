@@ -6,7 +6,8 @@
 //   Install Muse4AI.command      copies the app to /Applications, clears the quarantine, signs it ad hoc, opens it
 //   README.txt
 // Not signed with a developer ID and not notarized. Built on macOS the app is also signed ad hoc here, so the archive
-// starts as it is; built elsewhere, the install script signs it on the user's Mac.
+// starts as it is; built elsewhere, the install script signs it on the user's Mac. An archive that is published is
+// always built on macOS: on a CI runner this script refuses to build anywhere else.
 import { packager } from "@electron/packager";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
@@ -16,6 +17,9 @@ import { fileURLToPath } from "node:url";
 import { icnsFromPng } from "./mac-icns.mjs";
 
 if (process.platform === "win32") throw new Error("package:mac needs macOS or Linux: the archive carries file modes and symbolic links");
+// A zip made on Linux is not signed and does not start on Apple silicon until the install script signs it: fine for
+// looking inside it on a developer's machine, never for an archive a release job would hand out.
+if (process.platform !== "darwin" && process.env.CI) throw new Error("package:mac on a CI runner needs macOS: an archive built elsewhere is not signed");
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
@@ -60,6 +64,13 @@ const [outDir] = await packager({
   prune: false,
   icon: icns,
   appVersion: version,
+  // CFBundleVersion takes numbers only ("2.1.1"); the full version, with its beta number, is the one people see.
+  buildVersion: version.replace(/-.*$/, ""),
+  // Said in the app's own words instead of Electron's "This app needs access to …": the app never asks by itself.
+  usageDescription: {
+    Camera: "Muse4AI does not use the camera itself. A Muse page you open in it may ask for it.",
+    Microphone: "Muse4AI does not use the microphone itself. A Muse page you open in it may ask for it, for example for voice input.",
+  },
   // The same identity as the Windows AppUserModelID (AUMID in src/main/main.ts).
   appBundleId: "vn.musestudio.app",
   appCategoryType: "public.app-category.productivity",
@@ -95,6 +106,7 @@ if (process.platform === "darwin") {
   // ditto keeps the framework symlinks, file modes and extended attributes the way Finder's own Compress does.
   execFileSync("ditto", ["-c", "-k", "--sequesterRsrc", "--keepParent", top, archive], { stdio: "inherit" });
 } else {
+  console.warn("package:mac: built off macOS, so this archive is NOT signed; the install script signs it on the Mac. Do not publish it.");
   // -y stores the frameworks' symbolic links as links (Electron's frameworks do not start without them).
   execFileSync("zip", ["-q", "-r", "-y", "-X", archive, name], { cwd: work, stdio: "inherit" });
 }

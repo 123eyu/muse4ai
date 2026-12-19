@@ -464,6 +464,15 @@ export const DOCS_EMPLOYEES: DocArticle[] = [
         code: { lang: "bash", text: `muse4ai reply ${S.taskCodeExample} "Make the second line shorter" --wait\nmuse4ai cancel ${S.taskCodeExample}` },
       },
       {
+        title: { en: "When Muse offers options", vi: "Khi Muse đưa ra lựa chọn", zh: "当 Muse 给出选项时" },
+        body: {
+          en: "When Muse answers with a question and a few options, `wait` and `task` list them, numbered, under the answer. They are printed on the error stream, so a script that reads the answer from standard output gets the answer alone; with `--json` they are in `task.result.choices`.\n\n`reply <code> --pick <n>` answers with option n exactly as it was shown, so you do not have to retype or quote it. You can still answer in your own words with `reply <code> \"<message>\"`. Nothing is sent if the number is not on the list or the task is no longer waiting for a reply.",
+          vi: "Khi Muse trả lời bằng một câu hỏi kèm vài lựa chọn, `wait` và `task` liệt kê chúng, có đánh số, ngay dưới câu trả lời. Chúng được in ra luồng lỗi, nên script đọc câu trả lời từ đầu ra chuẩn chỉ nhận đúng câu trả lời; với `--json` chúng nằm trong `task.result.choices`.\n\n`reply <mã> --pick <n>` trả lời bằng lựa chọn thứ n đúng như đã hiện, bạn không phải gõ lại hay đặt trong ngoặc kép. Bạn vẫn có thể trả lời bằng lời của mình với `reply <mã> \"<lời>\"`. Không có gì được gửi nếu số đó không có trong danh sách hoặc việc không còn chờ trả lời.",
+          zh: "当 Muse 用一个问题和几个选项来回答时，`wait` 和 `task` 会在回答下方按编号列出这些选项。它们打印在错误流上，因此从标准输出读取回答的脚本只会得到回答本身；使用 `--json` 时，它们位于 `task.result.choices` 中。\n\n`reply <代码> --pick <n>` 会用第 n 个选项原样作答，无需重新输入或加引号。你仍然可以用 `reply <代码> \"<消息>\"` 用自己的话回答。如果该编号不在列表中，或任务已不再等待回复，则不会发送任何内容。",
+        },
+        code: { lang: "bash", text: `muse4ai wait ${S.taskCodeExample}\nmuse4ai reply ${S.taskCodeExample} --pick 2 --wait` },
+      },
+      {
         title: { en: "Work with the profile", vi: "Làm việc với hồ sơ", zh: "使用档案" },
         body: {
           en: "These need a “Manage employees” key:\n- `sync <name>` backs up the employee’s files from its account now.\n- `files <name>` lists the profile files; `cat <name> <path>` prints one.\n- `export <name> -o <file>` saves the profile as a ZIP; `import <file>` creates an employee from one.\n- `accounts` lists the Muse accounts and who they work for.\n- `swap <name> --to <account>` moves the employee to another account. It loads on top unless you add `--clean`; see [Switch an employee’s account](/docs/switch-account). It exits with code 3 if the change did not finish.",

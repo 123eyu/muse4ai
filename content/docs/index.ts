@@ -9,6 +9,7 @@ import { DOCS_EMPLOYEES } from "./employees";
 import { DOCS_HELP } from "./help";
 import { DOCS_LIBRARY } from "./library";
 import { DOCS_LINUX } from "./linux";
+import { DOCS_MAC } from "./mac";
 import { DOCS_QUEUE } from "./queue";
 import { DOCS_SETTINGS } from "./settings";
 import { DOCS_START } from "./start";
@@ -21,6 +22,7 @@ import { DOCS_STUDIO } from "./studio";
 export const DOCS: DocArticle[] = [
   ...DOCS_START,
   ...DOCS_LINUX,
+  ...DOCS_MAC,
   ...DOCS_ACCOUNT,
   ...DOCS_STUDIO,
   ...DOCS_QUEUE,

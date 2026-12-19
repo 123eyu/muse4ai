@@ -25,8 +25,8 @@ export const MESSAGE = {
     "Muse4AI là app máy tính miễn phí, mã nguồn mở, biến mỗi tài khoản Muse của bạn thành một nhân viên AI có tên, có danh tính, trí nhớ và kỹ năng riêng — và để Claude, ChatGPT, Cursor hay bất kỳ agent MCP, REST nào giao việc và quản lý họ.",
   ),
   status: l(
-    "Muse4AI 2.0 is in public beta. Windows is tested with real Muse; the Linux build is experimental.",
-    "Muse4AI 2.0 đang ở bản beta công khai. Bản Windows đã kiểm với Muse thật; bản Linux là bản thử nghiệm.",
+    "Muse4AI 2.0 is in public beta. Windows is tested with real Muse; the Linux and macOS builds are experimental.",
+    "Muse4AI 2.0 đang ở bản beta công khai. Bản Windows đã kiểm với Muse thật; bản Linux và macOS là bản thử nghiệm.",
   ),
   independent: l(
     "Independent research project, not affiliated with Meta or Muse. It works with your own Muse account, and following Muse's terms is your responsibility.",
@@ -403,12 +403,12 @@ export const WORKFORCE = {
       ),
     },
     {
-      value: "1,243",
-      valueVi: "1.243",
+      value: "1,334",
+      valueVi: "1.334",
       label: l("automated checks", "bài kiểm tự động"),
       note: l(
-        "The app's own test suite at version 2.1.0-beta.2. Tests find mistakes; they are not a warranty.",
-        "Bộ kiểm thử của chính app ở phiên bản 2.1.0-beta.2. Bài kiểm giúp tìm lỗi, không phải lời bảo hành.",
+        "The app's own test suite at version 2.1.1-beta.4. Tests find mistakes; they are not a warranty.",
+        "Bộ kiểm thử của chính app ở phiên bản 2.1.1-beta.4. Bài kiểm giúp tìm lỗi, không phải lời bảo hành.",
       ),
     },
   ],

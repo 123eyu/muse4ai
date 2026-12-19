@@ -37,6 +37,8 @@ export interface Harness {
   proxyTest: Map<string, ProxyTestResult>;
   /** Accounts whose browser profile the coordinator asked the UI layer to destroy. */
   destroyed: string[];
+  /** Accounts whose session route the coordinator asked the UI layer to apply again (proxy changed or taken away), in order. */
+  routes: string[];
   media: MediaStore;
   /** Extra listeners for coordinator events (the agent API's long-poll subscribes here). */
   listeners: Set<(type: string, payload: unknown) => void>;
@@ -116,6 +118,7 @@ export function makeHarness(
   const vault = new Map<string, string>();
   const proxyTest = new Map<string, ProxyTestResult>();
   const destroyed: string[] = [];
+  const routes: string[] = [];
   const listeners = new Set<(type: string, payload: unknown) => void>();
   const vibes = new Map<string, FakeVibesAdapter>();
   const vcfgs = new Map<string, FakeVibesConfig>();
@@ -161,7 +164,7 @@ export function makeHarness(
       setVibesEnabled: (id, on) => void vibesSwitches.push({ accountId: id, on }),
       showTakeover: () => undefined,
       hideTakeover: () => undefined,
-      applyProxy: () => undefined,
+      applyProxy: (id) => void routes.push(id),
       destroy: async (id) => void destroyed.push(id),
     },
     vault: { set: (k, v) => void vault.set(k, v), get: (k) => vault.get(k) ?? null, delete: (k) => void vault.delete(k) },
@@ -211,6 +214,7 @@ export function makeHarness(
     vault,
     proxyTest,
     destroyed,
+    routes,
     media,
     listeners,
     channels,

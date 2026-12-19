@@ -11,7 +11,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 /** Kept equal to the desktop package version by a test, so `muse4ai --version` names the build it came with. */
-export const VERSION = "2.1.1-beta.3";
+export const VERSION = "2.1.1-beta.4";
 /** 0 done · 1 wrong use or refused request · 2 the app could not be reached or failed · 3 the task (or change of
  *  account) ended unsuccessfully · 4 `--timeout` ran out while the task was still going. */
 export const EXIT = { ok: 0, usage: 1, server: 2, failed: 3, pending: 4 };
@@ -79,7 +79,13 @@ const TEXT = {
   file_line: ["  {name} ({size}) {url}", "  {name} ({size}) {url}"],
   files_head: ["Files:", "Tệp:"],
   choices_head: ["Muse offers:", "Muse đưa ra các lựa chọn:"],
-  choices_reply: ["Answer with: muse4ai reply {code} \"<option>\"", "Trả lời bằng: muse4ai reply {code} \"<lựa chọn>\""],
+  choices_reply: ["Answer with: muse4ai reply {code} --pick <number>   (or \"<your own words>\")", "Trả lời bằng: muse4ai reply {code} --pick <số>   (hoặc \"<lời của bạn>\")"],
+  reply_what: ["reply needs a message or --pick <number>.", "reply cần một lời nhắn hoặc --pick <số>."],
+  pick_or_message: ["Give either a message or --pick, not both.", "Chỉ dùng một trong hai: lời nhắn hoặc --pick."],
+  no_choices: ["{code}: Muse offered no options to pick from. Send your own words: muse4ai reply {code} \"<message>\"", "{code}: Muse không đưa ra lựa chọn nào để chọn. Hãy gửi lời của bạn: muse4ai reply {code} \"<lời>\""],
+  bad_pick: ["{code}: Muse offered {n} option(s); --pick takes a number from 1 to {n}.", "{code}: Muse đưa ra {n} lựa chọn; --pick nhận số từ 1 đến {n}."],
+  not_waiting: ["{code} is not waiting for a reply ({label}).", "{code} không chờ trả lời ({label})."],
+  picked: ["Answering {code} with: {option}", "Trả lời {code} bằng: {option}"],
   cut: ["(the answer was cut; the full text is among the files)", "(câu trả lời bị cắt; bản đầy đủ nằm trong các tệp)"],
   no_answer: ["(no answer)", "(chưa có câu trả lời)"],
   more: ["More: add --before {code}", "Còn nữa: thêm --before {code}"],
@@ -169,6 +175,7 @@ Look
 Give work
   assign <name> "<task>" [--title <text>] [--wait] [--timeout <seconds>] [--request-id <id>]
   reply <code> "<message>" [--wait] [--timeout <seconds>]
+  reply <code> --pick <n> [--wait]     answer with the n-th option Muse offered, exactly as it was shown
   wait <code> [--timeout <seconds>]    wait until the task ends and print its answer
   cancel <code>
   rerun <code> [--wait]                send a failed or cancelled task's last message again
@@ -211,6 +218,7 @@ Xem
 Giao việc
   assign <tên> "<việc>" [--title <chữ>] [--wait] [--timeout <giây>] [--request-id <id>]
   reply <mã> "<lời>" [--wait] [--timeout <giây>]
+  reply <mã> --pick <n> [--wait]       trả lời bằng lựa chọn thứ n Muse đưa ra, đúng như đã hiện
   wait <mã> [--timeout <giây>]         chờ tới khi việc kết thúc rồi in câu trả lời
   cancel <mã>
   rerun <mã> [--wait]                  gửi lại lời nhắn cuối của việc đã lỗi hoặc đã huỷ
@@ -294,6 +302,7 @@ const FLAG_KIND = {
   json: "bool", help: "bool", version: "bool", wait: "bool", clean: "bool", merge: "bool", force: "bool", "no-check": "bool",
   url: "value", lang: "value", key: "value", title: "value", timeout: "value", "request-id": "value", employee: "value",
   status: "value", limit: "value", before: "value", out: "value", snapshot: "value", name: "value", to: "value",
+  pick: "value",
 };
 const SHORT = { h: "help", V: "version", o: "out" };
 const GLOBAL = new Set(["json", "url", "lang", "help", "version"]);
@@ -588,13 +597,19 @@ function fileLines(files) {
  * so it never becomes a phantom numbered line; a padded real label keeps its spacing.
  */
 function choiceLines(choices) {
+  const options = choiceOptions(choices);
+  return options.length ? [t("choices_head"), ...options.map((o, i) => `  ${i + 1}. ${o}`)] : [];
+}
+
+/** The offered labels in the order they are numbered: the one list both the display and `reply --pick` count from. */
+function choiceOptions(choices) {
   if (!Array.isArray(choices)) return [];
   const options = [];
   for (const c of choices) {
     if (!Array.isArray(c?.options)) continue;
     for (const o of c.options) if (typeof o === "string" && o.trim()) options.push(o);
   }
-  return options.length ? [t("choices_head"), ...options.map((o, i) => `  ${i + 1}. ${o}`)] : [];
+  return options;
 }
 
 /** Whether the task is actually waiting for a reply: the API's own action list says so. */
@@ -676,8 +691,25 @@ async function cmdAssign(ctx, [name, prompt], flags) {
   return afterChange(ctx, flags, r.data.task, r.data);
 }
 async function cmdReply(ctx, [code, message], flags) {
-  const r = await request(ctx, "POST", `/v1/tasks/${enc(code)}/messages`, { json: { message: await textArg(message) } });
+  if (flags.pick !== undefined && message !== undefined) throw usage(t("pick_or_message"));
+  if (flags.pick === undefined && message === undefined) throw usage(t("reply_what"));
+  const text = flags.pick === undefined ? await textArg(message) : await pickedOption(ctx, code, whole(flags, "pick", 1, 400));
+  const r = await request(ctx, "POST", `/v1/tasks/${enc(code)}/messages`, { json: { message: text } });
   return afterChange(ctx, flags, r.data.task, r.data);
+}
+/**
+ * `reply --pick n`: the n-th option of the task's newest answer, read from the app at this moment and sent exactly
+ * as returned — the same list, in the same order, that `wait` and `task` number. Nothing is sent when the task is
+ * not waiting for a reply or the number is not on the list, and the chosen label is said on stderr before it goes.
+ */
+async function pickedOption(ctx, code, n) {
+  const { task } = (await request(ctx, "GET", `/v1/tasks/${enc(code)}`)).data;
+  if (!waitingForReply(task)) throw usage(t("not_waiting", { code: task.id, label: task.label }));
+  const options = choiceOptions(task.result?.choices);
+  if (!options.length) throw usage(t("no_choices", { code: task.id }));
+  if (n > options.length) throw usage(t("bad_pick", { code: task.id, n: options.length }));
+  note(t("picked", { code: task.id, option: options[n - 1] }));
+  return options[n - 1];
 }
 async function cmdRerun(ctx, [code], flags) {
   const r = await request(ctx, "POST", `/v1/tasks/${enc(code)}/rerun`);
@@ -928,7 +960,7 @@ const COMMANDS = {
   assign: { args: ["<name>", '"<task>"'], flags: ["wait", "title", "timeout", "request-id"], run: cmdAssign },
   task: { args: ["<code>"], run: cmdTask },
   wait: { args: ["<code>"], flags: ["timeout"], run: cmdWait },
-  reply: { args: ["<code>", '"<message>"'], flags: ["wait", "timeout"], run: cmdReply },
+  reply: { args: ["<code>", '"<message>"'], optional: 1, flags: ["wait", "timeout", "pick"], run: cmdReply },
   cancel: { args: ["<code>"], run: cmdCancel },
   rerun: { args: ["<code>"], flags: ["wait", "timeout"], run: cmdRerun },
   tasks: { flags: ["employee", "status", "limit", "before"], run: cmdTasks },
@@ -969,7 +1001,9 @@ export async function run(argv, env = process.env) {
     if (!cmd) throw usage(t("bad_command", { cmd: name }));
     for (const f of Object.keys(flags)) if (!GLOBAL.has(f) && !(cmd.flags ?? []).includes(f)) throw usage(t("flag_not_here", { flag: f, cmd: name }));
     const want = cmd.args ?? [];
-    if (args.length < want.length) throw usage(t("missing_arg", { cmd: name, what: want.slice(args.length).join(" ") }));
+    // `optional` trailing arguments may be left out (reply's message, when --pick answers instead).
+    const need = want.length - (cmd.optional ?? 0);
+    if (args.length < need) throw usage(t("missing_arg", { cmd: name, what: want.slice(args.length, need).join(" ") }));
     if (args.length > want.length) throw usage(t("extra_arg", { cmd: name, n: want.length, extra: args[want.length] }));
     return await cmd.run(cmd.offline ? null : connect(flags), args, flags);
   } catch (e) {

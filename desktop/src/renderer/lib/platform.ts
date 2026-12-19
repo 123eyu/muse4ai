@@ -2,3 +2,6 @@
 // the right words — "Windows" where the thing is Windows', the machine's own name for it elsewhere (AC-LNX-03).
 export const PLATFORM: string = typeof window !== "undefined" && window.muse ? window.muse.platform : "win32";
 export const IS_LINUX = PLATFORM === "linux";
+export const IS_MAC = PLATFORM === "darwin";
+/** Windows' own things (DPAPI, PowerShell, the Recycle Bin, the tray) are named only here; elsewhere the machine's. */
+export const IS_WINDOWS = PLATFORM === "win32";

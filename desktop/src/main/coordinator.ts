@@ -39,7 +39,7 @@ import { redact, registerSecret } from "../shared/redact";
 import { downloadRetryDelay, preSubmitRetryDelay } from "../shared/retry";
 import { capKey, schedule, type SchedAccount } from "../shared/scheduler";
 import { suggestProxy } from "../shared/proxyShare";
-import { DIRECT_ENTRY, isDirectProxy } from "../shared/directConnection";
+import { blocksDirectEntry, DIRECT_ENTRY, isDirectProxy } from "../shared/directConnection";
 import { clampInt, EXEC_DEFAULTS, GLOBAL_CONCURRENCY_RANGE, inRange, MAX_CONCURRENT_RANGE, SELF_CHECK_FIRST_MS, UI_MAX_RANGE, UI_PAGES_RANGE, UI_PAGE_MIN_FREE_BYTES, type ExecMode, type ExecPath, type HttpReason, type BridgeStatus, EXEC_REASON_LABEL } from "../shared/execution";
 import { anyPathSupports, jobNeeds, type AttachmentNeed } from "../shared/pathCapability";
 import { isShrinkableImage, type FittedImage } from "../shared/imageFit";
@@ -2995,6 +2995,8 @@ export class Coordinator {
   async addDirectProxy(): Promise<Proxy> {
     let p = this.repo.listProxies().find((x) => isDirectProxy(x));
     if (!p) {
+      // The entry is stored at 127.0.0.1:9 and the table holds one row per address: say so instead of a database error.
+      if (this.repo.listProxies().some((x) => blocksDirectEntry(x))) throw new CommandError("Đang có một proxy ở 127.0.0.1:9. Xoá proxy đó rồi thêm kết nối trực tiếp.", "conflict");
       p = this.repo.insertProxy({ ...DIRECT_ENTRY, secretRef: null, now: this.now() });
       this.d.emit("proxy", p);
       this.d.log("info", "proxy", "direct.added", { id: p.id });
@@ -3074,7 +3076,10 @@ export class Coordinator {
         this.repo.deleteProxy(p.id);
       }
     });
-    for (const a of new Map(selected.flatMap((p) => p.users).map((a) => [a.id, a])).values()) this.emitAccount(a.id);
+    for (const a of new Map(selected.flatMap((p) => p.users).map((a) => [a.id, a])).values()) {
+      this.routeClosed(a.id);
+      this.emitAccount(a.id);
+    }
     for (const p of selected) {
       if (p.ref) this.d.vault.delete(p.ref);
       this.d.emit("proxy.deleted", { id: p.id });
@@ -3093,7 +3098,20 @@ export class Coordinator {
     if (!users.length) return;
     if (users.some((a) => this.leases.has(a.id) || this.runsOn(a.id).length)) throw new CommandError("Tài khoản đang làm việc", "busy");
     this.repo.tx(() => users.forEach((a) => this.repo.updateAccount(a.id, { proxyId: null })));
-    for (const a of users) this.emitAccount(a.id);
+    for (const a of users) {
+      this.routeClosed(a.id);
+      this.emitAccount(a.id);
+    }
+  }
+
+  /**
+   * An account that just lost its proxy: its live session is put on the dead end now and its channel socket is
+   * dropped, instead of keeping the old route until the app restarts. That matters most for the opt-in direct
+   * entry — once it is removed or taken off an account, nothing of that account may still go out without a proxy.
+   */
+  private routeClosed(accountId: string): void {
+    this.d.ui.applyProxy(accountId);
+    this.exec.forget(accountId);
   }
 
   // ======================================================== settings & misc

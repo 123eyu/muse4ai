@@ -19,7 +19,7 @@ import { ExtraPages } from "./extraPages";
 import { redact } from "../shared/redact";
 import { accountLoadErrorPage } from "./accountLoadError";
 import { acceptLanguageFor, getLocale, onLocaleChange } from "../shared/i18n";
-import { DIRECT_RULES, isDirectProxy } from "../shared/directConnection";
+import { proxyRulesFor } from "../shared/directConnection";
 
 // One persistent session partition per account, with that account's proxy and no DIRECT fallback (R1, R2). The one
 // exception is an account the user switched to the opt-in direct entry (shared/directConnection.ts).
@@ -48,13 +48,6 @@ const PAGE_HANG_MS = 8_000;
 /** Requests to these hosts are refused for a profile whose Vibes switch is off (R39). */
 const VIBES_BLOCK_URLS = ["*://vibes.ai/*", "*://*.vibes.ai/*"];
 
-function proxyRules(p: Proxy): string {
-  // Only an account whose own proxy is the direct entry goes out directly; no proxy at all stays a dead end (R1).
-  if (isDirectProxy(p)) return DIRECT_RULES;
-  if (p.scheme === "socks5") return `socks5://${p.host}:${p.port}`;
-  if (p.scheme === "https") return `https://${p.host}:${p.port}`;
-  return `${p.host}:${p.port}`;
-}
 
 const slotKey = (accountId: string, site: Site) => (site === "muse" ? accountId : `${accountId}#vibes`);
 const slotOf = (key: string): { accountId: string; site: Site } => (key.endsWith("#vibes") ? { accountId: key.slice(0, -6), site: "vibes" } : { accountId: key, site: "muse" });
@@ -202,9 +195,9 @@ export class AccountManager implements AccountUi {
 
   private async applyProxyToSession(accountId: string, s: Session): Promise<void> {
     const p = this.host.proxyFor(accountId);
-    // No proxy → route everything to an unroutable proxy so nothing ever leaves directly (R1).
-    const rules = p ? proxyRules(p) : "127.0.0.1:9";
-    await s.setProxy({ mode: "fixed_servers", proxyRules: rules, proxyBypassRules: "<-loopback>" });
+    // No proxy → route everything to an unroutable proxy so nothing ever leaves directly (R1); only an account whose
+    // own proxy is the opt-in direct entry goes out without one (shared/directConnection.ts).
+    await s.setProxy({ mode: "fixed_servers", proxyRules: proxyRulesFor(p), proxyBypassRules: "<-loopback>" });
     await s.closeAllConnections().catch(() => undefined);
   }
 
@@ -766,7 +759,7 @@ export class AccountManager implements AccountUi {
   async testProxy(p: Proxy): Promise<ProxyTestResult> {
     const s = session.fromPartition(`proxytest-${p.id}-${Date.now()}`);
     this.sessionOwner.set(s, { kind: "test", id: p.id });
-    await s.setProxy({ mode: "fixed_servers", proxyRules: proxyRules(p), proxyBypassRules: "<-loopback>" });
+    await s.setProxy({ mode: "fixed_servers", proxyRules: proxyRulesFor(p), proxyBypassRules: "<-loopback>" });
     const creds = this.host.creds(p.id);
     const t0 = Date.now();
     try {

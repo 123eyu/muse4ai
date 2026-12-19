@@ -75,6 +75,8 @@ export const OG_IMAGES: readonly string[] = [
   "doc-glossary.vi",
   "doc-install-linux.en",
   "doc-install-linux.vi",
+  "doc-install-macos.en",
+  "doc-install-macos.vi",
   "doc-install.en",
   "doc-install.vi",
   "doc-library.en",

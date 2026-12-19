@@ -648,7 +648,7 @@ export function AddAccountDialog({ open, onClose, inline }: { open: boolean; onC
       </Field>
       <Field
         label={t("Proxy")}
-        error={touched && !chosen && healthy.length > 0 ? t("Chọn một proxy hoặc kết nối trực tiếp") : null}
+        error={touched && !chosen && healthy.length > 0 ? (healthy.some((p) => isDirectProxy(p)) ? t("Chọn một proxy hoặc kết nối trực tiếp") : t("Chọn một proxy")) : null}
         hint={
           healthyReal.length === 0
             ? undefined

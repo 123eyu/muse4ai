@@ -23,6 +23,7 @@ body:
       options:
         - Windows 10 / 11
         - Linux x64 (experimental build / bản thử nghiệm)
+        - macOS Apple silicon (experimental build / bản thử nghiệm)
     validations:
       required: true
   - type: input

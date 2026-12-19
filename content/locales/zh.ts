@@ -951,5 +951,15 @@ const dict: Record<string, string> = {
   "Short drama episodes": "短剧剧集",
   "Lessons where words appear as you speak": "边讲边出字幕的课程视频",
   "Customer stories (AI characters)": "客户故事（AI 角色）",
+  "Free, open-source app for Windows 10 and 11 (64-bit), with experimental builds for Linux and macOS. Your data stays on your computer and is kept when you update.": "适用于 Windows 10 和 11（64 位）的免费开源应用，另有 Linux 和 macOS 实验版。数据保存在你的电脑上，更新时会保留。",
+  "macOS (Apple silicon)": "macOS（Apple 芯片）",
+  "The same app as a zip for Macs with Apple silicon, contributed by the community. It is not signed with an Apple developer ID and not notarized, so macOS warns before the first start. Each release is built, installed, started and quit on a macOS 15 machine; signing in to the real Muse on a Mac has not been tested by us yet. On a Mac the app does not install updates by itself.": "同一款应用，打包成适用于 Apple 芯片 Mac 的 zip，由社区贡献。它未使用 Apple 开发者 ID 签名，也未经公证，因此首次启动前 macOS 会发出警告。每个版本都会在一台 macOS 15 机器上构建、安装、启动并退出；在 Mac 上登录真正的 Muse，我们尚未测试。在 Mac 上应用不会自行安装更新。",
+  "Download for macOS (.zip)": "下载 macOS 版（.zip）",
+  "Verify the zip": "验证 zip",
+  "SHA-256 of the zip": "zip 的 SHA-256",
+  "In Terminal, run the command below in the download folder and compare its result with this value.": "在“终端”中，于下载文件夹里运行下面的命令，并将结果与此值比较。",
+  "How to install it on a Mac": "如何在 Mac 上安装",
+  "Muse4AI 2.0 is in public beta. Windows is tested with real Muse; the Linux and macOS builds are experimental.": "Muse4AI 2.0 目前处于公开测试阶段。Windows 版本已连接真实 Muse 测试；Linux 和 macOS 版本为实验性版本。",
+  "The app's own test suite at version 2.1.1-beta.4. Tests find mistakes; they are not a warranty.": "应用在 2.1.1-beta.4 版本中的自有测试套件。测试有助于发现错误，但不构成保证。",
 };
 export default dict;

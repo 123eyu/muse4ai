@@ -102,7 +102,7 @@ export const REQUIRED_STATEMENTS: { name: string; en: RegExp; vi: RegExp }[] = [
   { name: "independent of Meta", en: /not affiliated with Meta/i, vi: /không liên kết với Meta/i },
   { name: "needs your own Muse account", en: /your own Muse account/i, vi: /tài khoản Muse của (chính )?bạn/i },
   { name: "beta label", en: /public beta/i, vi: /beta công khai/i },
-  { name: "Linux is experimental", en: /Linux build is experimental/i, vi: /Linux là bản thử nghiệm/i },
+  { name: "Linux is experimental", en: /Linux (build is|and macOS builds are) experimental/i, vi: /Linux (và macOS )?là bản thử nghiệm/i },
 ];
 
 /** Names of the required statements a text in one language does not carry. */

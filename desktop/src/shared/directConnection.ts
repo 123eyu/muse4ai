@@ -16,6 +16,27 @@ export const DIRECT_ENTRY = { label: "DIRECT", scheme: DIRECT_SCHEME, host: "127
 /** Chromium proxy rules for the direct entry. */
 export const DIRECT_RULES = "direct://";
 
+/** Where an account with no proxy is sent: a port nothing answers on, so nothing ever leaves the computer (R1). */
+export const DEAD_END_RULES = "127.0.0.1:9";
+
+/**
+ * The Chromium proxy rules for an account's session, in one place so the rule can be tested without Electron:
+ * no proxy → the dead end; the direct entry → `direct://`; a real proxy → that proxy. Nothing else returns
+ * `direct://`, so an account goes out without a proxy only while its own proxy is the direct entry.
+ */
+export function proxyRulesFor(p: { scheme?: string; host: string; port: number } | null | undefined): string {
+  if (!p) return DEAD_END_RULES;
+  if (isDirectProxy(p)) return DIRECT_RULES;
+  if (p.scheme === "socks5") return `socks5://${p.host}:${p.port}`;
+  if (p.scheme === "https") return `https://${p.host}:${p.port}`;
+  return `${p.host}:${p.port}`;
+}
+
+/** True when an ordinary proxy already sits on the address the direct entry is stored at (the table allows one row per address). */
+export function blocksDirectEntry(p: { scheme?: string; host: string; port: number }): boolean {
+  return !isDirectProxy(p) && p.host === DIRECT_ENTRY.host && p.port === DIRECT_ENTRY.port;
+}
+
 export function isDirectProxy(p: { scheme?: string } | null | undefined): boolean {
   return p?.scheme === DIRECT_SCHEME;
 }

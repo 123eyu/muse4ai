@@ -284,7 +284,7 @@ export const HOME = {
   honest: [
     l("Muse4AI is free. Images, videos and every answer an employee gives use your own Muse account's usage limit.", "Muse4AI miễn phí. Ảnh, video và mỗi câu trả lời của nhân viên đều dùng hạn mức tài khoản Muse của bạn."),
     l("One employee works on one Muse account at a time, and the app runs while your computer is on. Your team is as large as the Muse accounts you own.", "Một nhân viên làm việc trên một tài khoản Muse tại một thời điểm, và app chạy khi máy bạn đang bật. Đội của bạn lớn tới đâu tuỳ số tài khoản Muse bạn có."),
-    l("Muse4AI 2.0 is in public beta. Windows is tested with real Muse; the Linux build is experimental.", "Muse4AI 2.0 đang ở bản beta công khai. Bản Windows đã kiểm với Muse thật; bản Linux là bản thử nghiệm."),
+    l("Muse4AI 2.0 is in public beta. Windows is tested with real Muse; the Linux and macOS builds are experimental.", "Muse4AI 2.0 đang ở bản beta công khai. Bản Windows đã kiểm với Muse thật; bản Linux và macOS là bản thử nghiệm."),
     l("Muse decides limits, verification and regions. The app pauses and tells you; it does not work around them.", "Muse quyết định hạn mức, xác minh và vùng hỗ trợ. App dừng lại và báo cho bạn, không tìm cách né."),
     l("Everything stays on your PC. The app has no Muse4AI account and sends nothing to its maker.", "Mọi thứ nằm trên máy bạn. App không có tài khoản Muse4AI và không gửi gì cho người làm ra nó."),
     l("Independent project, not affiliated with Meta or Muse. You are responsible for following Muse's terms.", "Dự án độc lập, không liên kết với Meta hay Muse. Bạn tự chịu trách nhiệm tuân theo điều khoản của Muse."),
@@ -544,6 +544,11 @@ export const DOWNLOAD = {
     "Free, open-source app for Windows 10 and 11 (64-bit), with an experimental Linux build. Your data stays on your computer and is kept when you update.",
     "App miễn phí, mã nguồn mở cho Windows 10 và 11 (64-bit), kèm bản Linux thử nghiệm. Dữ liệu nằm trên máy bạn và được giữ khi cập nhật.",
   ),
+  /** Shown instead of `lead` while the newest release also hosts the macOS zip. */
+  leadMac: l(
+    "Free, open-source app for Windows 10 and 11 (64-bit), with experimental builds for Linux and macOS. Your data stays on your computer and is kept when you update.",
+    "App miễn phí, mã nguồn mở cho Windows 10 và 11 (64-bit), kèm bản thử nghiệm cho Linux và macOS. Dữ liệu nằm trên máy bạn và được giữ khi cập nhật.",
+  ),
   windowsTitle: l("Windows 10 and 11 (64-bit)", "Windows 10 và 11 (64-bit)"),
   betaBadge: l("Public beta", "Bản beta công khai"),
   betaNote: l(
@@ -594,6 +599,21 @@ export const DOWNLOAD = {
     "Trong thư mục tải về, chạy lệnh bên dưới rồi so kết quả với mã này.",
   ),
   linuxGuide: l("How to run it on Linux", "Cách chạy trên Linux"),
+  macTitle: l("macOS (Apple silicon)", "macOS (chip Apple)"),
+  macBadge: l("Experimental", "Thử nghiệm"),
+  macBody: l(
+    "The same app as a zip for Macs with Apple silicon, contributed by the community. It is not signed with an Apple developer ID and not notarized, so macOS warns before the first start. Each release is built, installed, started and quit on a macOS 15 machine; signing in to the real Muse on a Mac has not been tested by us yet. On a Mac the app does not install updates by itself.",
+    "Cùng app đó, đóng thành gói zip cho máy Mac dùng chip Apple, do cộng đồng đóng góp. Gói chưa được ký bằng Apple developer ID và chưa được Apple công chứng, nên macOS sẽ cảnh báo trước lần mở đầu tiên. Mỗi bản phát hành đều được dựng, cài, mở và thoát trên một máy macOS 15; đăng nhập Muse thật trên Mac thì chúng tôi chưa thử. Trên Mac app không tự cài bản mới.",
+  ),
+  macButton: l("Download for macOS (.zip)", "Tải cho macOS (.zip)"),
+  macSize: l("Archive size", "Dung lượng gói"),
+  macVerify: l("Verify the zip", "Kiểm tra gói zip"),
+  macChecksum: l("SHA-256 of the zip", "SHA-256 của gói zip"),
+  macChecksumNote: l(
+    "In Terminal, run the command below in the download folder and compare its result with this value.",
+    "Trong Terminal, chạy lệnh bên dưới ở thư mục tải về rồi so kết quả với mã này.",
+  ),
+  macGuide: l("How to install it on a Mac", "Cách cài trên máy Mac"),
 };
 
 export const ABOUT = {

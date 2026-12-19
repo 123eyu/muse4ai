@@ -5,7 +5,7 @@ import type { AgentUrl, ApiDomainProxy, ApiStatus, DomainState, DomainStep, Doma
 import { Confirm } from "../components/Overlay";
 import { Button, Field, IconButton, Pill, Segmented, Spinner, TextInput } from "../components/ui";
 import { act, call } from "../lib/api";
-import { IS_LINUX } from "../lib/platform";
+import { IS_LINUX, IS_MAC, IS_WINDOWS } from "../lib/platform";
 import { pushToast } from "../lib/store";
 import { cx } from "../lib/ui";
 import { t } from "@shared/i18n";
@@ -156,16 +156,19 @@ function Guide({ api }: { api: ApiStatus }) {
           <span className="text-sm text-ink-2">{t("2. Mở cổng TCP 80 và 443 ở tường lửa của nhà cung cấp VPS (hoặc chuyển cổng trên router).")}</span>
           <button type="button" onClick={() => setFwOpen((o) => !o)} aria-expanded={fwOpen} className="inline-flex w-fit items-center gap-1 rounded-md text-sm font-medium text-ink-2 hover:text-ink">
             <ChevronDown className={cx("size-4 transition-transform", fwOpen && "rotate-180")} aria-hidden />
-            {IS_LINUX ? t("Tường lửa của máy (cần quyền quản trị)") : t("Tường lửa Windows (quản trị viên chạy)")}
+            {IS_WINDOWS ? t("Tường lửa Windows (quản trị viên chạy)") : t("Tường lửa của máy (cần quyền quản trị)")}
           </button>
           {fwOpen && (
             <>
               <p className="text-xs text-ink-3">
                 {IS_LINUX
                   ? t("Chỉ cần khi tường lửa của máy (ví dụ ufw) đang chặn — app không tự sửa tường lửa.")
-                  : t("Chỉ cần khi tường lửa Windows đang chặn. Mở PowerShell bằng quyền quản trị viên rồi chạy — app không tự sửa tường lửa.")}
+                  : IS_MAC
+                    ? t("Chỉ cần khi tường lửa của máy đang chặn: cho phép Muse4AI nhận kết nối đến trong Cài đặt hệ thống › Mạng › Tường lửa — app không tự sửa tường lửa.")
+                    : t("Chỉ cần khi tường lửa Windows đang chặn. Mở PowerShell bằng quyền quản trị viên rồi chạy — app không tự sửa tường lửa.")}
               </p>
-              <Copyable text={fw} label={t("Chép lệnh mở tường lửa")} />
+              {/* macOS has no one-line command for this: the choice is made in System Settings. */}
+              {!IS_MAC && <Copyable text={fw} label={t("Chép lệnh mở tường lửa")} />}
             </>
           )}
           {IS_LINUX && (

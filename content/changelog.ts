@@ -26,6 +26,10 @@ export function changelogMarkdown(releases: readonly Release[], siteUrl: string)
       const file = r.linux.url.split("/").pop() ?? "archive";
       out.push("", `Linux x64 archive (experimental) \`${file}\` · ${mb(r.linux.bytes)} · SHA-256 \`${r.linux.sha256}\``);
     }
+    if (r.mac) {
+      const file = r.mac.url.split("/").pop() ?? "archive";
+      out.push("", `macOS Apple-silicon zip (experimental, unsigned) \`${file}\` · ${mb(r.mac.bytes)} · SHA-256 \`${r.mac.sha256}\``);
+    }
   }
   out.push("");
   return out.join("\n");

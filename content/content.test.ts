@@ -434,4 +434,17 @@ describe("the newest release is really downloadable (R3-DL.1)", () => {
       expect(r.linux?.url, r.version).not.toBe(r.url);
     }
   });
+
+  // Build 5.5 — the experimental macOS zip (public PR #33) is a third file of a release that already has the other two.
+  it("a release that lists a macOS zip hosts a .zip with the checksum shasum prints, beside the Windows and Linux files", () => {
+    for (const r of RELEASES.filter((x) => x.mac)) {
+      expect(r.url, `${r.version}: a macOS zip without the Windows installer`).not.toBeNull();
+      expect(r.linux, `${r.version}: a macOS zip without the Linux archive`).toBeDefined();
+      expect(r.mac?.url, r.version).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]{36}\/[\w.-]+\.zip$/);
+      expect(r.mac?.sha256, r.version).toMatch(/^[0-9a-f]{64}$/);
+      expect(r.mac?.bytes, r.version).toBeGreaterThan(1_000_000);
+      expect([r.url, r.linux?.url], r.version).not.toContain(r.mac?.url);
+      expect(r.notes.some((n) => /macOS/.test(n.en) && /experimental/i.test(n.en)), `${r.version}: the notes call the macOS zip experimental`).toBe(true);
+    }
+  });
 });

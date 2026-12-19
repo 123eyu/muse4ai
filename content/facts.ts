@@ -136,6 +136,14 @@ export const FACTS = {
     cliDir: "~/.local/bin",
     requires: { en: "64-bit Linux with glibc (Ubuntu 22.04+, Debian 12+, Fedora 39+ and the like)", vi: "Linux 64-bit dùng glibc (Ubuntu 22.04+, Debian 12+, Fedora 39+ và tương tự)" } satisfies L,
   },
+  /** Build 5.5 — the experimental macOS build (desktop/scripts/package-mac.mjs, desktop/macos/README.txt; public PR #33). */
+  mac: {
+    archive: "Muse4AI-<version>-mac-arm64.zip",
+    installer: "Install Muse4AI.command",
+    dataDir: "~/Library/Application Support/MuseStudio",
+    cli: "/Applications/Muse4AI.app/Contents/Resources/cli/muse4ai",
+    requires: { en: "a Mac with Apple silicon (M1 or later)", vi: "một máy Mac dùng chip Apple (M1 trở lên)", zh: "一台 Apple 芯片（M1 或更新）的 Mac" } satisfies L,
+  },
 } as const;
 
 export type McpToolName = (typeof FACTS.mcpTools)[number];

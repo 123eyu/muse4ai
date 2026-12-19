@@ -722,7 +722,8 @@ async function boot(): Promise<void> {
       if (coord.inFlightCount() > 0 || repo.countUnfinished() > 0) {
         w.hide();
         if (!coord.settings().closeToTrayExplained) {
-          showOsNotification(t("Muse4AI vẫn đang chạy"), t("Các lượt tạo tiếp tục dưới khay hệ thống. Nhấn biểu tượng ở khay để mở lại."), "/queue");
+          // macOS has a menu bar and a Dock, not a tray.
+          showOsNotification(t("Muse4AI vẫn đang chạy"), process.platform === "darwin" ? t("Các lượt tạo tiếp tục chạy. Nhấn biểu tượng Muse4AI trên thanh menu hoặc Dock để mở lại.") : t("Các lượt tạo tiếp tục dưới khay hệ thống. Nhấn biểu tượng ở khay để mở lại."), "/queue");
           coord.setSetting("closeToTrayExplained", true);
         }
       } else doQuit();

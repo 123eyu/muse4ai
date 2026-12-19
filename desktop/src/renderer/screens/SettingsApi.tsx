@@ -8,7 +8,7 @@ import { Confirm, Dialog } from "../components/Overlay";
 import { Button, Field, IconButton, Pill, Segmented, Spinner, Switch, TextInput } from "../components/ui";
 import { agentTemplates, pickAgentUrl } from "../lib/agentTemplates";
 import { act, call } from "../lib/api";
-import { IS_LINUX } from "../lib/platform";
+import { IS_LINUX, IS_MAC, IS_WINDOWS } from "../lib/platform";
 import { pushToast, useUi } from "../lib/store";
 import { cx } from "../lib/ui";
 import { AddressPicker, DOMAIN_MSG, DomainCard, UNREACHABLE_NOTE } from "./SettingsDomain";
@@ -262,9 +262,11 @@ function AccessDetail({ api }: { api: ApiStatus }) {
         <p className="text-sm text-ink-2">
           {IS_LINUX
             ? t("Nếu máy khác không gọi tới được, mở cổng ở tường lửa của máy (app không tự sửa tường lửa). Với ufw, chạy lệnh dưới:")
-            : t("Nếu máy khác không gọi tới được, quản trị viên mở tường lửa Windows bằng lệnh PowerShell dưới (app không tự sửa tường lửa):")}
+            : IS_MAC
+              ? t("Nếu máy khác không gọi tới được, cho phép Muse4AI nhận kết nối đến trong Cài đặt hệ thống › Mạng › Tường lửa (app không tự sửa tường lửa).")
+              : t("Nếu máy khác không gọi tới được, quản trị viên mở tường lửa Windows bằng lệnh PowerShell dưới (app không tự sửa tường lửa):")}
         </p>
-        <CodeLine text={fw} label={t("Chép lệnh mở tường lửa")} />
+        {!IS_MAC && <CodeLine text={fw} label={t("Chép lệnh mở tường lửa")} />}
       </div>
     );
   }
@@ -309,7 +311,7 @@ function NamedTunnelForm({ api }: { api: ApiStatus }) {
           <TextInput id="named-host" value={host} onChange={(e) => setHost(e.target.value)} placeholder={t("muse.tenmiencuaanh.com")} autoComplete="off" spellCheck={false} />
         </Field>
         {needToken ? (
-          <Field label={t("Token đường hầm")} htmlFor="named-token" hint={plainStore ? t("Máy không có kho khoá: lưu không mã hoá, không hiện lại") : IS_LINUX ? t("Lưu mã hoá bằng kho khoá của máy, không hiện lại") : t("Lưu mã hoá bằng Windows, không hiện lại")}>
+          <Field label={t("Token đường hầm")} htmlFor="named-token" hint={plainStore ? t("Máy không có kho khoá: lưu không mã hoá, không hiện lại") : IS_WINDOWS ? t("Lưu mã hoá bằng Windows, không hiện lại") : t("Lưu mã hoá bằng kho khoá của máy, không hiện lại")}>
             <TextInput id="named-token" type="password" value={token} onChange={(e) => setToken(e.target.value)} autoComplete="off" spellCheck={false} />
           </Field>
         ) : (
