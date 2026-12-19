@@ -70,27 +70,35 @@ export function withTerms(tokens: Inline[], locale: Locale, seen: Set<string>): 
       continue;
     }
     let rest = tok.v;
+    let plainStart = 0;
     for (;;) {
       let best: { at: number; len: number; id: string } | undefined;
       for (const g of GLOSSARY) {
-        if (seen.has(g.id)) continue;
         for (const word of g.match[locale] ?? g.match.en) {
           // Not inside paths, file names, keys or URLs: "~/.cursor/mcp.json" has no term.
           const re = new RegExp(`(^|[^\\p{L}\\p{N}_/\\\\.~\\-])(${escapeRe(word)})(?=$|[^\\p{L}\\p{N}_/\\\\\\-]|\\.(?![\\p{L}\\p{N}]))`, "iu");
           const m = re.exec(rest);
           if (m) {
             const at = m.index + (m[1]?.length ?? 0);
-            if (!best || at < best.at) best = { at, len: m[2]?.length ?? word.length, id: g.id };
+            const len = m[2]?.length ?? word.length;
+            // Earliest wins; at the same place the longest phrase wins, so "API key" is one term, not "API" + " key".
+            if (!best || at < best.at || (at === best.at && len > best.len)) best = { at, len, id: g.id };
           }
         }
       }
       if (!best) break;
-      if (best.at > 0) out.push({ t: "text", v: rest.slice(0, best.at) });
-      out.push({ t: "term", v: rest.slice(best.at, best.at + best.len), id: best.id });
-      seen.add(best.id);
+      const start = tok.v.length - rest.length + best.at;
+      // A phrase already linked on this page stays plain, but it still takes its place in the text, so a shorter
+      // term inside a repeated phrase is not linked there by mistake.
+      if (!seen.has(best.id)) {
+        if (plainStart < start) out.push({ t: "text", v: tok.v.slice(plainStart, start) });
+        out.push({ t: "term", v: tok.v.slice(start, start + best.len), id: best.id });
+        seen.add(best.id);
+        plainStart = start + best.len;
+      }
       rest = rest.slice(best.at + best.len);
     }
-    if (rest) out.push({ t: "text", v: rest });
+    if (plainStart < tok.v.length) out.push({ t: "text", v: tok.v.slice(plainStart) });
   }
   return out;
 }
