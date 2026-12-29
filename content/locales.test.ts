@@ -3,7 +3,7 @@ import { collect } from "../scripts/i18n/extract";
 import { routeByPath } from "./routes";
 import { HOME } from "./copy";
 import { localizedPath, pick, registerLocale, splitLocale } from "./i18n";
-import { LOCALES, WEB_LOCALES } from "./types";
+import { LOCALES, WEB_LOCALES, localeDir } from "./types";
 import ar from "./locales/ar";
 import ja from "./locales/ja";
 import zh from "./locales/zh";
@@ -38,17 +38,16 @@ describe("Chinese, Japanese and Arabic dictionaries", () => {
   });
 });
 
-// Arabic (public PR #42) is in the app and its built-in guide. The website has no right-to-left layout yet, so it
-// serves no /ar pages and a link from the Arabic app opens the English page instead of a missing one.
+// Arabic (public PR #42) is in the app and, since 29/12/2026, on the website, read right to left.
 describe("languages of the website", () => {
-  it("the app speaks Arabic; the website stays English, Vietnamese, Chinese and Japanese", () => {
-    expect(LOCALES).toContain("ar");
-    expect([...WEB_LOCALES]).toEqual(["en", "vi", "zh", "ja"]);
+  it("the website serves every language of the app, Arabic right to left", () => {
+    expect([...WEB_LOCALES]).toEqual([...LOCALES]);
+    expect(LOCALES.filter((l) => localeDir(l) === "rtl")).toEqual(["ar"]);
   });
-  it("a website link for Arabic is the English address, and /ar is not read as a language", () => {
-    expect(localizedPath("/docs/install", "ar")).toBe("/docs/install");
-    expect(localizedPath("/", "ar")).toBe("/");
-    expect(localizedPath("/docs/install", "ja")).toBe("/ja/docs/install");
-    expect(splitLocale("/ar/docs/install")).toEqual({ locale: "en", path: "/ar/docs/install" });
+  it("Arabic pages live under /ar", () => {
+    expect(localizedPath("/docs/install", "ar")).toBe("/ar/docs/install");
+    expect(localizedPath("/", "ar")).toBe("/ar");
+    expect(splitLocale("/ar/docs/install")).toEqual({ locale: "ar", path: "/docs/install" });
+    expect(splitLocale("/arabic")).toEqual({ locale: "en", path: "/arabic" });
   });
 });

@@ -1,0 +1,556 @@
+{
+ "desktop ar /": {
+  "dir": "rtl",
+  "lang": "ar",
+  "overflow": 0,
+  "h1": "مؤسس واحد. فريق عمل ذكاء اصطناعي كامل.",
+  "arabic": true,
+  "hreflang": "en,vi,zh-Hans,ja,ar,x-default",
+  "latin": [],
+  "status": 200
+ },
+ "desktop ar /docs/install": {
+  "dir": "rtl",
+  "lang": "ar",
+  "overflow": 0,
+  "h1": "ثبّت Muse4AI",
+  "arabic": true,
+  "hreflang": "en,vi,zh-Hans,ja,ar,x-default",
+  "latin": [],
+  "status": 200
+ },
+ "desktop ar /docs/employee-api": {
+  "dir": "rtl",
+  "lang": "ar",
+  "overflow": 0,
+  "h1": "الموظفون والمهام: مرجع REST وMCP",
+  "arabic": true,
+  "hreflang": "en,vi,zh-Hans,ja,ar,x-default",
+  "latin": [],
+  "status": 200
+ },
+ "desktop ar /download": {
+  "dir": "rtl",
+  "lang": "ar",
+  "overflow": 0,
+  "h1": "تنزيل Muse4AI لنظام Windows",
+  "arabic": true,
+  "hreflang": "en,vi,zh-Hans,ja,ar,x-default",
+  "latin": [],
+  "status": 200
+ },
+ "desktop ar /features": {
+  "dir": "rtl",
+  "lang": "ar",
+  "overflow": 0,
+  "h1": "كل ما يفعله Muse4AI",
+  "arabic": true,
+  "hreflang": "en,vi,zh-Hans,ja,ar,x-default",
+  "latin": [],
+  "status": 200
+ },
+ "desktop ar /workforce": {
+  "dir": "rtl",
+  "lang": "ar",
+  "overflow": 0,
+  "h1": "ابنِ فريق الذكاء الاصطناعي الخاص بك",
+  "arabic": true,
+  "hreflang": "en,vi,zh-Hans,ja,ar,x-default",
+  "latin": [],
+  "status": 200
+ },
+ "desktop ar /agents": {
+  "dir": "rtl",
+  "lang": "ar",
+  "overflow": 0,
+  "h1": "صِل وكيل الذكاء الاصطناعي لديك بـ Muse",
+  "arabic": true,
+  "hreflang": "en,vi,zh-Hans,ja,ar,x-default",
+  "latin": [],
+  "status": 200
+ },
+ "desktop ar /use-cases": {
+  "dir": "rtl",
+  "lang": "ar",
+  "overflow": 0,
+  "h1": "حالات استخدام Muse4AI",
+  "arabic": true,
+  "hreflang": "en,vi,zh-Hans,ja,ar,x-default",
+  "latin": [],
+  "status": 200
+ },
+ "desktop ar /changelog": {
+  "dir": "rtl",
+  "lang": "ar",
+  "overflow": 0,
+  "h1": "ما الجديد",
+  "arabic": true,
+  "hreflang": "en,vi,zh-Hans,ja,ar,x-default",
+  "latin": [],
+  "status": 200
+ },
+ "desktop ar /about": {
+  "dir": "rtl",
+  "lang": "ar",
+  "overflow": 0,
+  "h1": "Made by Andrew Babo",
+  "arabic": true,
+  "hreflang": "en,vi,zh-Hans,ja,ar,x-default",
+  "latin": [],
+  "status": 200
+ },
+ "desktop ar /how-it-works": {
+  "dir": "rtl",
+  "lang": "ar",
+  "overflow": 0,
+  "h1": "كيف يعمل Muse4AI",
+  "arabic": true,
+  "hreflang": "en,vi,zh-Hans,ja,ar,x-default",
+  "latin": [],
+  "status": 200
+ },
+ "desktop ar /open-source": {
+  "dir": "rtl",
+  "lang": "ar",
+  "overflow": 0,
+  "h1": "المصدر المفتوح والاعتمادات",
+  "arabic": true,
+  "hreflang": "en,vi,zh-Hans,ja,ar,x-default",
+  "latin": [],
+  "status": 200
+ },
+ "desktop en /": {
+  "dir": "ltr",
+  "lang": "en",
+  "overflow": 0,
+  "h1": "One founder. An entire AI workforce.",
+  "arabic": false,
+  "hreflang": "en,vi,zh-Hans,ja,ar,x-default",
+  "latin": [
+   "source desktop app that turns each of your Muse accounts into a named AI employee with its own identity, memory and skills. Give them work in plain words ",
+   "when available to you. Brief your agent, keep working, get the files back."
+  ],
+  "status": 200
+ },
+ "desktop en /docs/install": {
+  "dir": "ltr",
+  "lang": "en",
+  "overflow": 0,
+  "h1": "Install Muse4AI",
+  "arabic": false,
+  "hreflang": "en,vi,zh-Hans,ja,ar,x-default",
+  "latin": [
+   "AI with the Windows EXE or ZIP package, handle SmartScreen safely, and keep your data when updating.",
+   "setup closes it the normal way, like choosing Quit. With the ZIP, right"
+  ],
+  "status": 200
+ },
+ "desktop en /docs/employee-api": {
+  "dir": "ltr",
+  "lang": "en",
+  "overflow": 0,
+  "h1": "Employees and tasks: REST and MCP reference",
+  "arabic": false,
+  "hreflang": "en,vi,zh-Hans,ja,ar,x-default",
+  "latin": [
+   "Let an AI agent call a Muse employee by its handle, assign a task once, wait by its task code and read the answer, over REST or MCP.",
+   "source research project and is not affiliated with Meta. Employees work on your own Muse accounts and use those accounts"
+  ],
+  "status": 200
+ },
+ "desktop en /download": {
+  "dir": "ltr",
+  "lang": "en",
+  "overflow": 0,
+  "h1": "Download Muse4AI for Windows",
+  "arabic": false,
+  "hreflang": "en,vi,zh-Hans,ja,ar,x-default",
+  "latin": [
+   "with experimental builds for Linux and macOS. Your data stays on your computer and is kept when you update.",
+   "the Windows build is tested with real Muse, and things can still change between versions. Your data is kept when you update."
+  ],
+  "status": 200
+ },
+ "desktop en /features": {
+  "dir": "ltr",
+  "lang": "en",
+  "overflow": 0,
+  "h1": "Everything Muse4AI does",
+  "arabic": false,
+  "hreflang": "en,vi,zh-Hans,ja,ar,x-default",
+  "latin": [
+   "a team of AI employees that remember who they are, and a tidy way for you and your AI agents to make pictures, videos and answers with Muse.",
+   "a lasting profile that takes tasks, keeps its memory and moves with you from account to account."
+  ],
+  "status": 200
+ },
+ "desktop en /workforce": {
+  "dir": "ltr",
+  "lang": "en",
+  "overflow": 0,
+  "h1": "Build your own AI team",
+  "arabic": false,
+  "hreflang": "en,vi,zh-Hans,ja,ar,x-default",
+  "latin": [
+   "AI turns each of your Muse accounts into a named AI employee with its own identity, memory and skills. Brief them yourself, or let Claude, ChatGPT, Cursor or any agent that speaks MCP or REST hand out the work and collect the results ",
+   "identity, soul, memory and skills, kept as files you can read and edit "
+  ],
+  "status": 200
+ },
+ "desktop en /agents": {
+  "dir": "ltr",
+  "lang": "en",
+  "overflow": 0,
+  "h1": "Connect your AI agent to Muse",
+  "arabic": false,
+  "hreflang": "en,vi,zh-Hans,ja,ar,x-default",
+  "latin": [
+   "Pick your agent for exact setup steps. Agents on your PC use the local address",
+   "AI with one terminal command, then ask it to check your Muse tools."
+  ],
+  "status": 200
+ },
+ "desktop en /use-cases": {
+  "dir": "ltr",
+  "lang": "en",
+  "overflow": 0,
+  "h1": "Use cases for Muse4AI",
+  "arabic": false,
+  "hreflang": "en,vi,zh-Hans,ja,ar,x-default",
+  "latin": [
+   "Plan affiliate videos from real product photos, then generate supporting clips for TikTok Shop edits without inventing product claims.",
+   "Create AI product photo concepts from real references, then check shape, color, and packaging before using them in your shop."
+  ],
+  "status": 200
+ },
+ "desktop en /changelog": {
+  "dir": "ltr",
+  "lang": "en",
+  "overflow": 0,
+  "h1": "What's new",
+  "arabic": false,
+  "hreflang": "en,vi,zh-Hans,ja,ar,x-default",
+  "latin": [
+   "is the name of the product generation that adds AI employees. It ships in app versions ",
+   "beta below belong to the earlier generation, which this site calls "
+  ],
+  "status": 200
+ },
+ "desktop en /about": {
+  "dir": "ltr",
+  "lang": "en",
+  "overflow": 0,
+  "h1": "Made by Andrew Babo",
+  "arabic": false,
+  "hreflang": "en,vi,zh-Hans,ja,ar,x-default",
+  "latin": [
+   "source desktop app that gives your Muse accounts lasting AI employees, and lets the AI agents people already use work with Muse in an orderly, visible way.",
+   "AI agents are good at planning work but cannot use Muse on their own, and a Muse account on its own forgets who it was working as. Muse"
+  ],
+  "status": 200
+ },
+ "desktop en /how-it-works": {
+  "dir": "ltr",
+  "lang": "en",
+  "overflow": 0,
+  "h1": "How Muse4AI works",
+  "arabic": false,
+  "hreflang": "en,vi,zh-Hans,ja,ar,x-default",
+  "latin": [
+   "Claude Code, Codex, Cursor or another agent decides what to make and sends a request with its own key, through MCP or REST.",
+   "The app checks the key, puts the request in the Queue, picks a ready Muse account, sends it once and saves the result to your Library."
+  ],
+  "status": 200
+ },
+ "desktop en /open-source": {
+  "dir": "ltr",
+  "lang": "en",
+  "overflow": 0,
+  "h1": "Open source & credits",
+  "arabic": false,
+  "hreflang": "en,vi,zh-Hans,ja,ar,x-default",
+  "latin": [
+   "every line of it is public. Read it, run it from source, or tell Andrew what broke.",
+   "finding buttons, sending prompts, attaching images, reading results and usage"
+  ],
+  "status": 200
+ },
+ "desktop pageerrors": [],
+ "phone ar /": {
+  "dir": "rtl",
+  "lang": "ar",
+  "overflow": 0,
+  "h1": "مؤسس واحد. فريق عمل ذكاء اصطناعي كامل.",
+  "arabic": true,
+  "hreflang": "en,vi,zh-Hans,ja,ar,x-default",
+  "latin": [],
+  "status": 200
+ },
+ "phone ar /docs/install": {
+  "dir": "rtl",
+  "lang": "ar",
+  "overflow": 0,
+  "h1": "ثبّت Muse4AI",
+  "arabic": true,
+  "hreflang": "en,vi,zh-Hans,ja,ar,x-default",
+  "latin": [],
+  "status": 200
+ },
+ "phone ar /docs/employee-api": {
+  "dir": "rtl",
+  "lang": "ar",
+  "overflow": 0,
+  "h1": "الموظفون والمهام: مرجع REST وMCP",
+  "arabic": true,
+  "hreflang": "en,vi,zh-Hans,ja,ar,x-default",
+  "latin": [],
+  "status": 200
+ },
+ "phone ar /download": {
+  "dir": "rtl",
+  "lang": "ar",
+  "overflow": 0,
+  "h1": "تنزيل Muse4AI لنظام Windows",
+  "arabic": true,
+  "hreflang": "en,vi,zh-Hans,ja,ar,x-default",
+  "latin": [],
+  "status": 200
+ },
+ "phone ar /features": {
+  "dir": "rtl",
+  "lang": "ar",
+  "overflow": 0,
+  "h1": "كل ما يفعله Muse4AI",
+  "arabic": true,
+  "hreflang": "en,vi,zh-Hans,ja,ar,x-default",
+  "latin": [],
+  "status": 200
+ },
+ "phone ar /workforce": {
+  "dir": "rtl",
+  "lang": "ar",
+  "overflow": 0,
+  "h1": "ابنِ فريق الذكاء الاصطناعي الخاص بك",
+  "arabic": true,
+  "hreflang": "en,vi,zh-Hans,ja,ar,x-default",
+  "latin": [],
+  "status": 200
+ },
+ "phone ar /agents": {
+  "dir": "rtl",
+  "lang": "ar",
+  "overflow": 0,
+  "h1": "صِل وكيل الذكاء الاصطناعي لديك بـ Muse",
+  "arabic": true,
+  "hreflang": "en,vi,zh-Hans,ja,ar,x-default",
+  "latin": [],
+  "status": 200
+ },
+ "phone ar /use-cases": {
+  "dir": "rtl",
+  "lang": "ar",
+  "overflow": 0,
+  "h1": "حالات استخدام Muse4AI",
+  "arabic": true,
+  "hreflang": "en,vi,zh-Hans,ja,ar,x-default",
+  "latin": [],
+  "status": 200
+ },
+ "phone ar /changelog": {
+  "dir": "rtl",
+  "lang": "ar",
+  "overflow": 0,
+  "h1": "ما الجديد",
+  "arabic": true,
+  "hreflang": "en,vi,zh-Hans,ja,ar,x-default",
+  "latin": [],
+  "status": 200
+ },
+ "phone ar /about": {
+  "dir": "rtl",
+  "lang": "ar",
+  "overflow": 0,
+  "h1": "Made by Andrew Babo",
+  "arabic": true,
+  "hreflang": "en,vi,zh-Hans,ja,ar,x-default",
+  "latin": [],
+  "status": 200
+ },
+ "phone ar /how-it-works": {
+  "dir": "rtl",
+  "lang": "ar",
+  "overflow": 0,
+  "h1": "كيف يعمل Muse4AI",
+  "arabic": true,
+  "hreflang": "en,vi,zh-Hans,ja,ar,x-default",
+  "latin": [],
+  "status": 200
+ },
+ "phone ar /open-source": {
+  "dir": "rtl",
+  "lang": "ar",
+  "overflow": 0,
+  "h1": "المصدر المفتوح والاعتمادات",
+  "arabic": true,
+  "hreflang": "en,vi,zh-Hans,ja,ar,x-default",
+  "latin": [],
+  "status": 200
+ },
+ "phone en /": {
+  "dir": "ltr",
+  "lang": "en",
+  "overflow": 0,
+  "h1": "One founder. An entire AI workforce.",
+  "arabic": false,
+  "hreflang": "en,vi,zh-Hans,ja,ar,x-default",
+  "latin": [
+   "source desktop app that turns each of your Muse accounts into a named AI employee with its own identity, memory and skills. Give them work in plain words ",
+   "when available to you. Brief your agent, keep working, get the files back."
+  ],
+  "status": 200
+ },
+ "phone en /docs/install": {
+  "dir": "ltr",
+  "lang": "en",
+  "overflow": 0,
+  "h1": "Install Muse4AI",
+  "arabic": false,
+  "hreflang": "en,vi,zh-Hans,ja,ar,x-default",
+  "latin": [
+   "AI with the Windows EXE or ZIP package, handle SmartScreen safely, and keep your data when updating.",
+   "setup closes it the normal way, like choosing Quit. With the ZIP, right"
+  ],
+  "status": 200
+ },
+ "phone en /docs/employee-api": {
+  "dir": "ltr",
+  "lang": "en",
+  "overflow": 0,
+  "h1": "Employees and tasks: REST and MCP reference",
+  "arabic": false,
+  "hreflang": "en,vi,zh-Hans,ja,ar,x-default",
+  "latin": [
+   "Let an AI agent call a Muse employee by its handle, assign a task once, wait by its task code and read the answer, over REST or MCP.",
+   "source research project and is not affiliated with Meta. Employees work on your own Muse accounts and use those accounts"
+  ],
+  "status": 200
+ },
+ "phone en /download": {
+  "dir": "ltr",
+  "lang": "en",
+  "overflow": 0,
+  "h1": "Download Muse4AI for Windows",
+  "arabic": false,
+  "hreflang": "en,vi,zh-Hans,ja,ar,x-default",
+  "latin": [
+   "with experimental builds for Linux and macOS. Your data stays on your computer and is kept when you update.",
+   "the Windows build is tested with real Muse, and things can still change between versions. Your data is kept when you update."
+  ],
+  "status": 200
+ },
+ "phone en /features": {
+  "dir": "ltr",
+  "lang": "en",
+  "overflow": 0,
+  "h1": "Everything Muse4AI does",
+  "arabic": false,
+  "hreflang": "en,vi,zh-Hans,ja,ar,x-default",
+  "latin": [
+   "a team of AI employees that remember who they are, and a tidy way for you and your AI agents to make pictures, videos and answers with Muse.",
+   "a lasting profile that takes tasks, keeps its memory and moves with you from account to account."
+  ],
+  "status": 200
+ },
+ "phone en /workforce": {
+  "dir": "ltr",
+  "lang": "en",
+  "overflow": 0,
+  "h1": "Build your own AI team",
+  "arabic": false,
+  "hreflang": "en,vi,zh-Hans,ja,ar,x-default",
+  "latin": [
+   "AI turns each of your Muse accounts into a named AI employee with its own identity, memory and skills. Brief them yourself, or let Claude, ChatGPT, Cursor or any agent that speaks MCP or REST hand out the work and collect the results ",
+   "identity, soul, memory and skills, kept as files you can read and edit "
+  ],
+  "status": 200
+ },
+ "phone en /agents": {
+  "dir": "ltr",
+  "lang": "en",
+  "overflow": 0,
+  "h1": "Connect your AI agent to Muse",
+  "arabic": false,
+  "hreflang": "en,vi,zh-Hans,ja,ar,x-default",
+  "latin": [
+   "Pick your agent for exact setup steps. Agents on your PC use the local address",
+   "AI with one terminal command, then ask it to check your Muse tools."
+  ],
+  "status": 200
+ },
+ "phone en /use-cases": {
+  "dir": "ltr",
+  "lang": "en",
+  "overflow": 0,
+  "h1": "Use cases for Muse4AI",
+  "arabic": false,
+  "hreflang": "en,vi,zh-Hans,ja,ar,x-default",
+  "latin": [
+   "Plan affiliate videos from real product photos, then generate supporting clips for TikTok Shop edits without inventing product claims.",
+   "Create AI product photo concepts from real references, then check shape, color, and packaging before using them in your shop."
+  ],
+  "status": 200
+ },
+ "phone en /changelog": {
+  "dir": "ltr",
+  "lang": "en",
+  "overflow": 0,
+  "h1": "What's new",
+  "arabic": false,
+  "hreflang": "en,vi,zh-Hans,ja,ar,x-default",
+  "latin": [
+   "is the name of the product generation that adds AI employees. It ships in app versions ",
+   "beta below belong to the earlier generation, which this site calls "
+  ],
+  "status": 200
+ },
+ "phone en /about": {
+  "dir": "ltr",
+  "lang": "en",
+  "overflow": 0,
+  "h1": "Made by Andrew Babo",
+  "arabic": false,
+  "hreflang": "en,vi,zh-Hans,ja,ar,x-default",
+  "latin": [
+   "source desktop app that gives your Muse accounts lasting AI employees, and lets the AI agents people already use work with Muse in an orderly, visible way.",
+   "AI agents are good at planning work but cannot use Muse on their own, and a Muse account on its own forgets who it was working as. Muse"
+  ],
+  "status": 200
+ },
+ "phone en /how-it-works": {
+  "dir": "ltr",
+  "lang": "en",
+  "overflow": 0,
+  "h1": "How Muse4AI works",
+  "arabic": false,
+  "hreflang": "en,vi,zh-Hans,ja,ar,x-default",
+  "latin": [
+   "Claude Code, Codex, Cursor or another agent decides what to make and sends a request with its own key, through MCP or REST.",
+   "The app checks the key, puts the request in the Queue, picks a ready Muse account, sends it once and saves the result to your Library."
+  ],
+  "status": 200
+ },
+ "phone en /open-source": {
+  "dir": "ltr",
+  "lang": "en",
+  "overflow": 0,
+  "h1": "Open source & credits",
+  "arabic": false,
+  "hreflang": "en,vi,zh-Hans,ja,ar,x-default",
+  "latin": [
+   "every line of it is public. Read it, run it from source, or tell Andrew what broke.",
+   "finding buttons, sending prompts, attaching images, reading results and usage"
+  ],
+  "status": 200
+ },
+ "phone pageerrors": []
+}

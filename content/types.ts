@@ -6,10 +6,12 @@
 export type Locale = "en" | "vi" | "zh" | "ja" | "ar";
 export const LOCALES: readonly Locale[] = ["en", "vi", "zh", "ja", "ar"] as const;
 /**
- * Languages the website serves. Arabic is in the app and its built-in guide; the website stays left-to-right until its
- * layout has a right-to-left version, so links from the app to the website use the English page for Arabic.
+ * Languages the website serves, which may trail the app's: `localizedPath` gives the English address for a language
+ * that is missing here, so the app never links to a page the website does not have.
  */
-export const WEB_LOCALES: readonly Locale[] = ["en", "vi", "zh", "ja"] as const;
+export const WEB_LOCALES: readonly Locale[] = ["en", "vi", "zh", "ja", "ar"] as const;
+/** Text direction of a language: Arabic reads right to left. */
+export const localeDir = (l: Locale): "rtl" | "ltr" => (l === "ar" ? "rtl" : "ltr");
 /** Languages every L value must carry inline; the others may come from the dictionaries in `locales/`. */
 export const SOURCE_LOCALES = ["en", "vi"] as const;
 /** Name of each language in that language, its BCP 47 tag (for `lang`/`hreflang`) and Open Graph locale. */
