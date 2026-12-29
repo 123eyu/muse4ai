@@ -33,6 +33,52 @@ export const AUTHOR: Author = {
 /** Newest first. `url = null` keeps the download page in "private beta" mode. */
 export const RELEASES: Release[] = [
 {
+  "version": "2.1.1-beta.5",
+  "date": "2026-12-29",
+  "bytes": 177096816,
+  "sha256": "A1195A931D409C38D34CAB08E72B18B4D9320FB18FC65BE7FF97DCBFF7BAAD1E",
+  "url": "/__l5e/assets-v1/d2d52b29-b4db-4bd2-b8a9-1b7f485cbde3/muse4ai-setup-win-x64.exe",
+  "linux": {
+    "url": "/__l5e/assets-v1/694bcd71-7e58-49f2-a70e-932c9c6c2e41/muse4ai-linux-x64.tar.gz",
+    "bytes": 140466044,
+    "sha256": "517f5a1b36be0ea6f852b9b5916c68982f1134211f8a8c445b82898d04a30281"
+  },
+  "mac": {
+    "url": "/__l5e/assets-v1/deb78d23-6c3b-4b69-849e-843d58d923c8/muse4ai-mac-arm64.zip",
+    "bytes": 136607104,
+    "sha256": "8c86b5dfa7f59dbc391832401057b676c8f02679f9dc495c9b6a52a0ce53a93f"
+  },
+  "notes": [
+    {
+      "en": "Thanks to x19af (PR #42): Arabic for the app, the installer and the in-app guide, with a right-to-left layout. Choose العربية in setup or in Settings › Language. The guide's screenshots stay in English for now.",
+      "vi": "Cảm ơn x19af (PR #42): tiếng Ả Rập cho app, bộ cài và Hướng dẫn trong app, kèm bố cục phải-sang-trái. Chọn العربية khi cài hoặc trong Cài đặt › Ngôn ngữ. Ảnh chụp trong Hướng dẫn tạm dùng bản tiếng Anh.",
+      "zh": "感谢 x19af（PR #42）：应用、安装程序和应用内指南新增阿拉伯语，并支持从右到左的布局。可在安装时或在“设置 › 语言”中选择 العربية。指南中的截图暂时使用英文版。",
+      "ja": "x19afに感謝します（PR #42）。アプリ、インストーラー、アプリ内ガイドがアラビア語に対応し、右から左へのレイアウトで表示されます。インストール時、または「設定 › 言語」で العربية を選べます。ガイドのスクリーンショットは当面、英語版のままです。",
+      "ar": "شكرًا لـ x19af (PR #42): العربية للتطبيق والمثبّت والدليل داخل التطبيق، مع تخطيط من اليمين إلى اليسار. اختر العربية في المثبّت أو في الإعدادات › اللغة. وتبقى لقطات الشاشة في الدليل بالإنجليزية حاليًا."
+    },
+    {
+      "en": "Sign-in diagnostics (issue #44): while a Muse sign-in window is waiting, the app's log records which step it is at — connection, Muse's own error page, or session not ready — in status words only, never page text or cookies. A report can now show where sign-in stopped.",
+      "vi": "Chẩn đoán đăng nhập (issue #44): trong lúc cửa sổ đăng nhập Muse đang chờ, nhật ký của app ghi nó đang ở bước nào — kết nối, trang lỗi của chính Muse, hay phiên chưa sẵn sàng — chỉ bằng từ trạng thái, không ghi nội dung trang hay cookie. Báo lỗi giờ chỉ ra được đăng nhập dừng ở đâu.",
+      "zh": "登录诊断（issue #44）：在 Muse 登录窗口等待期间，应用日志会记录当前处于哪一步——连接、Muse 自身的错误页面，或会话尚未就绪——只记录状态词，绝不记录页面内容或 Cookie。反馈问题时可以看出登录停在了哪里。",
+      "ja": "サインインの診断（issue #44）：Museのサインインウィンドウが待機している間、アプリのログに現在の段階（接続、Muse自身のエラーページ、セッション未準備）を記録します。記録するのは状態を表す語だけで、ページの内容やCookieは含みません。報告の際に、サインインがどこで止まったかを示せます。",
+      "ar": "تشخيص تسجيل الدخول (issue #44): أثناء انتظار نافذة تسجيل دخول Muse، يسجّل سجل التطبيق الخطوة الحالية — الاتصال، أو صفحة الخطأ الخاصة بـ Muse، أو أن الجلسة غير جاهزة — بكلمات حالة فقط، دون نص الصفحة أو ملفات تعريف الارتباط. ويمكن للبلاغ الآن أن يبيّن أين توقف تسجيل الدخول."
+    },
+    {
+      "en": "Eight library updates, including Electron 45.8.2 (PR #43).",
+      "vi": "Cập nhật tám thư viện, trong đó có Electron 45.8.2 (PR #43).",
+      "zh": "更新了八个库，包括 Electron 45.8.2（PR #43）。",
+      "ja": "Electron 45.8.2を含む8つのライブラリを更新しました（PR #43）。",
+      "ar": "ثمانية تحديثات للمكتبات، منها Electron 45.8.2 (PR #43)."
+    },
+    {
+      "en": "Unsigned Windows EXE/ZIP; the Linux x64 archive and the macOS zip are experimental. Every release's macOS zip is built, installed, started and quit on a macOS 15 machine; signing in to the real Muse on a Mac has not been tested by us.",
+      "vi": "EXE/ZIP Windows chưa ký số; gói Linux x64 và gói zip macOS là bản thử nghiệm. Gói macOS của mỗi bản phát hành được dựng, cài, mở và thoát trên một máy macOS 15; đăng nhập Muse thật trên Mac thì chúng tôi chưa thử.",
+      "zh": "Windows EXE/ZIP 未签名；Linux x64 压缩包和 macOS zip 为实验版。每个版本的 macOS zip 都会在一台 macOS 15 机器上构建、安装、启动并退出；在 Mac 上登录真正的 Muse，我们尚未测试。",
+      "ja": "Windows EXE/ZIPは未署名で、Linux x64アーカイブとmacOS zipは実験版です。各リリースのmacOS zipは、macOS 15のマシンでビルド、インストール、起動、終了まで確認しています。Macで実際のMuseにサインインする検証は、私たちはまだ行っていません。"
+    }
+  ]
+},
+{
   "version": "2.1.1-beta.4",
   "date": "2026-12-19",
   "bytes": 176172446,

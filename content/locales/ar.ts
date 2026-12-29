@@ -1855,8 +1855,8 @@ const dict: Record<string, string> = {
   "The built-in Muse account browser sends the interface language to websites. External pages may still follow the language saved in your Muse account. Screenshots and sample films on the Chinese and Japanese pages currently use English.": "يرسل متصفح حساب Muse المدمج لغة الواجهة إلى المواقع. قد ما تزال الصفحات الخارجية تتبع اللغة المحفوظة في حسابك في Muse. تستخدم لقطات الشاشة والأفلام العينة على الصفحتين الصينية واليابانية الإنجليزية حاليًا.",
   "Thanks to BlindTechLab for the Simplified Chinese contribution in PR #25. Japanese translations received automated checks and a wording review, but have not been reviewed by a native speaker. Community corrections are welcome.": "شكرًا لـ BlindTechLab على المساهمة بالصينية المبسطة في PR #25. تلقت الترجمات اليابانية فحوصًا آلية ومراجعة صياغة، لكن لم يراجعها متحدث أصلي. تصحيحات المجتمع مرحب بها.",
   "Andrew Babo": "Andrew Babo",
-  "Muse Video 2 & Image 2. Your agent, same workflow.": "Muse Video 2 و Image 2. وكيلك نفسه، وطريقة العمل نفسها.",
-  "Muse is taking a new creative step. Muse4AI connects your agent to Muse through your own account — including Muse Video 2 and Muse Image 2 when available to you. Brief your agent, keep working, get the files back.": "Muse يخطو خطوة إبداعية جديدة. يربط Muse4AI وكيلك بـMuse عبر حسابك أنت — بما في ذلك Muse Video 2 و Muse Image 2 عندما يتاحان لحسابك. اشرح المطلوب لوكيلك، وتابع عملك، ثم استلم الملفات.",
+  "Muse Video 2 & Image 2. Your agent, same workflow.": "Muse Video 2 و Image 2. وكيلك نفسه، وسير العمل نفسه.",
+  "Muse is taking a new creative step. Muse4AI connects your agent to Muse through your own account — including Muse Video 2 and Muse Image 2 when available to you. Brief your agent, keep working, get the files back.": "Muse يخطو خطوة إبداعية جديدة. يربط Muse4AI وكيلك بـMuse عبر حسابك أنت — بما في ذلك Muse Video 2 و Muse Image 2 عندما يتاحان لحسابك. كلّف وكيلك، وتابع عملك، ثم استلم الملفات.",
   "What’s new in Muse — Meta’s announcement": "الجديد في Muse — إعلان Meta",
 };
 export default dict;

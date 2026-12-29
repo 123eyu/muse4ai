@@ -5,6 +5,19 @@ All notable changes to Muse4AI, newest first. Downloads and the Vietnamese notes
 
 <!-- Generated from content/site.ts (RELEASES) by `bun scripts/changelog.ts`. Edit the release notes there, not here. -->
 
+## 2.1.1-beta.5 — 2026-12-29
+
+- Thanks to x19af (PR #42): Arabic for the app, the installer and the in-app guide, with a right-to-left layout. Choose العربية in setup or in Settings › Language. The guide's screenshots stay in English for now.
+- Sign-in diagnostics (issue #44): while a Muse sign-in window is waiting, the app's log records which step it is at — connection, Muse's own error page, or session not ready — in status words only, never page text or cookies. A report can now show where sign-in stopped.
+- Eight library updates, including Electron 45.8.2 (PR #43).
+- Unsigned Windows EXE/ZIP; the Linux x64 archive and the macOS zip are experimental. Every release's macOS zip is built, installed, started and quit on a macOS 15 machine; signing in to the real Muse on a Mac has not been tested by us.
+
+Installer `muse4ai-setup-win-x64.exe` · 177.1 MB · SHA-256 `A1195A931D409C38D34CAB08E72B18B4D9320FB18FC65BE7FF97DCBFF7BAAD1E`
+
+Linux x64 archive (experimental) `muse4ai-linux-x64.tar.gz` · 140.5 MB · SHA-256 `517f5a1b36be0ea6f852b9b5916c68982f1134211f8a8c445b82898d04a30281`
+
+macOS Apple-silicon zip (experimental, unsigned) `muse4ai-mac-arm64.zip` · 136.6 MB · SHA-256 `8c86b5dfa7f59dbc391832401057b676c8f02679f9dc495c9b6a52a0ce53a93f`
+
 ## 2.1.1-beta.4 — 2026-12-19
 
 - Thanks to samniu: an experimental macOS build for Apple silicon (PR #33) — an unsigned zip with an install script — and an opt-in direct connection for an account that should not use a proxy (PR #34). No account goes out without a proxy unless you add that entry in Settings › Proxy and choose it for that account.

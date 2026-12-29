@@ -1,0 +1,19 @@
+import sys,os
+os.environ['WORK']='/tmp/rel'
+sys.path.insert(0,'/dev-server/docs/build-4.0/evidence/lab');import lab,rel
+c=lab.client()
+setup=r'C:\MuseStudioLab\h55-release-beta5\Muse4AI-2.1.1-beta.5-Setup-win-x64.exe'
+tag='setup-ar'
+body=f'''Start-Process -FilePath '{setup}' -ArgumentList '/LANG=ar','/SP-'
+Start-Sleep -Seconds 9
+$w = Get-Process | Where-Object {{ $_.ProcessName -like 'Muse4AI-2.1.1-beta.5-Setup*' -and $_.MainWindowHandle -ne 0 }} | Select-Object -First 1
+if (-not $w) {{ throw 'setup has no window' }}
+[W]::SetForegroundWindow($w.MainWindowHandle) | Out-Null; Start-Sleep -Milliseconds 500
+$info = Shot $w.MainWindowHandle "$lab\\ui\\{tag}.png"
+$t = (Get-Process | Where-Object {{ $_.ProcessName -like 'Muse4AI-2.1.1-beta.5-Setup*' }})
+$titles = ($t | ForEach-Object {{ $_.MainWindowTitle }}) -join ' | '
+$t | Stop-Process -Force
+Start-Sleep -Seconds 1
+$left = @(Get-Process | Where-Object {{ $_.ProcessName -like 'Muse4AI-2.1.1-beta.5-Setup*' }}).Count
+Set-Content -Path $done -Value ("ok titles=[" + $titles + "] left=" + $left + " installed=" + (Cur)) -Encoding UTF8'''
+print(rel.interactive(body,tag,c,wait=60,fetch=(tag+'.png',)));c.close()
