@@ -5,6 +5,11 @@
 
 export type Locale = "en" | "vi" | "zh" | "ja" | "ar";
 export const LOCALES: readonly Locale[] = ["en", "vi", "zh", "ja", "ar"] as const;
+/**
+ * Languages the website serves. Arabic is in the app and its built-in guide; the website stays left-to-right until its
+ * layout has a right-to-left version, so links from the app to the website use the English page for Arabic.
+ */
+export const WEB_LOCALES: readonly Locale[] = ["en", "vi", "zh", "ja"] as const;
 /** Languages every L value must carry inline; the others may come from the dictionaries in `locales/`. */
 export const SOURCE_LOCALES = ["en", "vi"] as const;
 /** Name of each language in that language, its BCP 47 tag (for `lang`/`hreflang`) and Open Graph locale. */

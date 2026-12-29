@@ -140,7 +140,7 @@ export function App() {
   if (bootError)
     return (
       <div className="flex h-full items-center justify-center p-10 text-center">
-        <div className="glass max-w-md rounded-sg p-8">
+        <div className="glass max-w-md rounded-lg p-8">
           <h1 className="text-lg font-semibold text-ink">{t("Không khởi động được giao diện")}</h1>
           <p className="mt-2 text-base text-ink-2">{bootError}</p>
           {hasBridge() && (

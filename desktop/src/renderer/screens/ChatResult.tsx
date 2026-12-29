@@ -168,12 +168,12 @@ export function AnswerBody({ text, clamp, links = true, className }: { text: str
       }
       case "ul": return <ul key={k} className="ms-5 list-disc space-y-1.5 marker:text-ink-2">{b.items.map((it, i) => <li key={i} className="ps-1">{inl(it)}</li>)}</ul>;
       case "ol": return <ol key={k} start={b.start} className="ms-5 list-decimal space-y-1.5 marker:text-ink-2">{b.items.map((it, i) => <li key={i} className="ps-1">{inl(it)}</li>)}</ol>;
-      case "quote": return <blockquote key={k} className="border-s-2 border-sine ps-3 text-ink-2">{inl(b.c)}</blockquote>;
-      case "hr": return <hr key={k} className="my-1 border-sine" />;
+      case "quote": return <blockquote key={k} className="border-s-2 border-line ps-3 text-ink-2">{inl(b.c)}</blockquote>;
+      case "hr": return <hr key={k} className="my-1 border-line" />;
       case "table": return (
         <div key={k} className="overflow-x-auto rounded-[10px] ring-1 ring-line">
           <table className="w-full text-sm"><thead className="bg-ink/4"><tr>{b.head.map((c, i) => <th key={i} className="px-3 py-2 text-start font-semibold">{inl(c)}</th>)}</tr></thead>
-          <tbody>{b.rows.map((r, i) => <tr key={i} className="border-t border-sine">{r.map((c, j) => <td key={j} className="px-3 py-2 align-top">{inl(c)}</td>)}</tr>)}</tbody></table>
+          <tbody>{b.rows.map((r, i) => <tr key={i} className="border-t border-line">{r.map((c, j) => <td key={j} className="px-3 py-2 align-top">{inl(c)}</td>)}</tr>)}</tbody></table>
         </div>);
       case "widget": return <p key={k} className="inline-flex w-fit items-center gap-2 rounded-full bg-ink/4 px-3 py-1 text-sm text-ink-2 ring-1 ring-line">{t("Muse kèm một bảng tương tác — chỉ xem được trên trang Muse")}</p>;
     }

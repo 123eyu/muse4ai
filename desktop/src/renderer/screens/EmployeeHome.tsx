@@ -175,7 +175,7 @@ const EmployeeCard = memo(function EmployeeCard({ employee: e, now }: { employee
         type="button"
         onClick={() => navigate(`/employees/${e.id}`)}
         aria-label={t("{name} — {status}", { name: e.name, status })}
-        className="glass-card flex h-full w-full flex-col gap-3 rounded-sg p-4 text-start transition-shadow hover:shadow-md focus-visible:ring-2 focus-visible:ring-accent"
+        className="glass-card flex h-full w-full flex-col gap-3 rounded-lg p-4 text-start transition-shadow hover:shadow-md focus-visible:ring-2 focus-visible:ring-accent"
       >
         <span className="flex items-start gap-3">
           <EmployeeAvatar avatar={e.avatar} size={48} />

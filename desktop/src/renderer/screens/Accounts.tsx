@@ -146,7 +146,7 @@ function AccountCard({ account: a, proxy, sharedWith, highlight, onRename, onPro
   const qv = quotaView(a.quota, Date.now());
   const quotaChip = a.state !== "limit_reached" && !qv.stale ? QUOTA_TIER_CHIP[qv.tier] : undefined;
   return (
-    <article className={cx("glass-card flex flex-col gap-4 rounded-sg p-5 transition-shadow", highlight && "ring-2 ring-accent")} aria-label={`${a.alias} — ${st.label}`}>
+    <article className={cx("glass-card flex flex-col gap-4 rounded-lg p-5 transition-shadow", highlight && "ring-2 ring-accent")} aria-label={`${a.alias} — ${st.label}`}>
       <header className="flex items-start gap-4">
         <Avatar account={a} size={64} />
         <div className="min-w-0 flex-1">
@@ -277,7 +277,7 @@ function PreviewPanel({ id, onTakeover }: { id: string; onTakeover: (a: Account)
   }, [id]);
   if (!account) return null;
   return (
-    <aside className="glass m-3 ms-0 flex w-[min(46vw,620px)] shrink-0 flex-col rounded-sg" aria-label={t("Màn hình của {alias}", { alias: account.alias })}>
+    <aside className="glass m-3 ms-0 flex w-[min(46vw,620px)] shrink-0 flex-col rounded-lg" aria-label={t("Màn hình của {alias}", { alias: account.alias })}>
       <div className="flex items-center gap-3 px-5 pt-4">
         <Avatar account={account} size={32} />
         <div className="min-w-0 flex-1">

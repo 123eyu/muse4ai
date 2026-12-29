@@ -287,9 +287,9 @@ export function Queue() {
           </Button>
         </div>
       )}
-      <div className="glass-card mb-5 mt-4 flex min-h-0 flex-1 flex-col overflow-hidden rounded-sg">
+      <div className="glass-card mb-5 mt-4 flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg">
         {!narrow && (
-          <div className={cx("grid h-10 shrink-0 items-center border-b border-sine px-3 text-xs font-medium text-ink-2", GRID)} role="row">
+          <div className={cx("grid h-10 shrink-0 items-center border-b border-line px-3 text-xs font-medium text-ink-2", GRID)} role="row">
             <span>
               <input
                 type="checkbox"

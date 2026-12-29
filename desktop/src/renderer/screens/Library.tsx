@@ -270,7 +270,7 @@ export function Library() {
         )}
       </div>
       {selected.size > 0 && (
-        <div className="glass-strong fixed bottom-6 start-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full px-4 py-2" role="toolbar" aria-label={t("Thao tác đã chọn")}>
+        <div className="glass-strong fixed bottom-6 start-1/2 z-30 flex -translate-x-1/2 rtl:translate-x-1/2 items-center gap-2 rounded-full px-4 py-2" role="toolbar" aria-label={t("Thao tác đã chọn")}>
           <span className="whitespace-nowrap px-1 text-sm font-medium text-ink">{t("Đã chọn {selectedCount}", { selectedCount: formatNumber(selected.size) })}</span>
           <Button size="sm" icon={<Film className="size-4" />} disabled={!allImages || !!videoBlock} aria-describedby={videoBlock ? "lib-video-block" : undefined} title={videoBlock ?? t("Mở lô nháp, mỗi ảnh một dòng")} onClick={() => void videoFromImages()}>
             {t("Tạo video")}
@@ -367,7 +367,7 @@ export function Lightbox() {
       >
         {asset ? (
           broken || asset.missing ? (
-            <div className="glass-card flex flex-col items-center gap-3 rounded-sg p-8 text-center">
+            <div className="glass-card flex flex-col items-center gap-3 rounded-lg p-8 text-center">
               <AlertTriangle className="size-6 text-attention-ink" />
               <div className="text-base font-medium text-ink">{asset.missing ? t("Không tìm thấy file trên máy") : t("Không mở được tệp này")}</div>
               <Button icon={<FolderOpen className="size-4" />} onClick={() => void act("library.reveal", { assetId: asset.id })}>
@@ -398,7 +398,7 @@ export function Lightbox() {
           </IconButton>
         )}
       </div>
-      <aside className="glass-strong m-3 mt-[52px] flex w-[320px] shrink-0 flex-col rounded-sg">
+      <aside className="glass-strong m-3 mt-[52px] flex w-[320px] shrink-0 flex-col rounded-lg">
         <div className="flex items-center justify-between px-5 pt-4">
           <span className="text-sm text-ink-2">
             {idx + 1}/{lb.ids.length}

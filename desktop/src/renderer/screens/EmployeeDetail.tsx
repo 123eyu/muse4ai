@@ -254,7 +254,7 @@ function BackLink() {
 function Header({ employee: e, now, onSwap }: { employee: EmployeeView; now: number; onSwap: () => void }) {
   const status = employeeStatusLabel(e.status);
   return (
-    <section className="glass-card flex flex-wrap items-start gap-x-8 gap-y-4 rounded-sg p-5" aria-label={e.name}>
+    <section className="glass-card flex flex-wrap items-start gap-x-8 gap-y-4 rounded-lg p-5" aria-label={e.name}>
       <div className="flex min-w-[260px] flex-1 items-start gap-4">
         <EmployeeAvatar avatar={e.avatar} size={64} />
         <div className="min-w-0 flex-1">
@@ -370,7 +370,7 @@ function Notices({ employee: e, busy, onSwap, onSync }: { employee: EmployeeView
 function Card({ card, onOpen }: { card: ProfileCard; onOpen: (edit: boolean) => void }) {
   const title = CARD_TITLE[card.path] ?? card.path;
   return (
-    <section className="glass-card flex min-h-[188px] min-w-0 flex-col rounded-sg p-5" aria-label={title}>
+    <section className="glass-card flex min-h-[188px] min-w-0 flex-col rounded-lg p-5" aria-label={title}>
       <div className="flex items-baseline justify-between gap-2">
         <h2 className="text-md font-semibold text-ink">{title}</h2>
         <span className="font-mono text-xs text-ink-2">{card.path}</span>
@@ -409,7 +409,7 @@ function Card({ card, onOpen }: { card: ProfileCard; onOpen: (edit: boolean) => 
 
 function Block({ title, count, aside, children }: { title: string; count?: string; aside?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <section className="glass-card rounded-sg p-5">
+    <section className="glass-card rounded-lg p-5">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-md font-semibold text-ink">
           {title}
@@ -702,7 +702,7 @@ function Settings({ employee: e, onDetach, onRemove }: { employee: EmployeeView;
           ]}
         />
       </div>
-      <div className="flex flex-wrap gap-2 border-t border-sine pt-4">
+      <div className="flex flex-wrap gap-2 border-t border-line pt-4">
         {e.accountId && (
           <Button icon={<Unlink className="size-4" />} disabled={e.status === "swapping" || e.status === "syncing"} onClick={onDetach}>
             {t("Gỡ tài khoản")}

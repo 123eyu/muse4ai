@@ -1,0 +1,13 @@
+{
+ "pr": 43,
+ "head": "fbc537cae4c4bc395bc41fc9faa8b50f1a5e94b2",
+ "merge": {
+  "sha": "a671d45bf8b90d74e99c56965058b13d3c27fef2",
+  "merged": true,
+  "message": "Pull Request successfully merged"
+ },
+ "state": "closed",
+ "merged": true,
+ "local_full_suite": "1377 passed / 11 skipped with PR #42 + #43 applied",
+ "pr_ci": "Audit 51822755345 + Windows EXE 51822755270 success"
+}

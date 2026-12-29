@@ -1,0 +1,16 @@
+{
+ "pr": 42,
+ "author": "x19af",
+ "head": "62b51fff719f398eea90fae7355c1156ce811758",
+ "merge": {
+  "sha": "9a90d4188e262e4b466221aea845bd3838f96b08",
+  "merged": true,
+  "message": "Pull Request successfully merged"
+ },
+ "state": "closed",
+ "merged": true,
+ "pr_ci": {
+  "Audit": "51513133238 success",
+  "Windows EXE": "51513133196 success (package, Linux, macOS zip, macOS tunnel helper)"
+ }
+}

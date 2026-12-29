@@ -159,7 +159,7 @@ export const JobCard = memo(function JobCard({ job, account }: { job: JobItem; a
     { label: t("Chi tiết"), icon: <Info className="size-4" />, onSelect: () => setState({ detailJobId: job.id }) },
   ];
   return (
-    <article className="glass-card rounded-sg p-4" aria-label={t("Lượt: {value}", { value: job.prompt.slice(0, 60) })}>
+    <article className="glass-card rounded-lg p-4" aria-label={t("Lượt: {value}", { value: job.prompt.slice(0, 60) })}>
       <header className="flex items-start gap-3">
         <Avatar account={account} size={40} />
         <div className="min-w-0 flex-1">

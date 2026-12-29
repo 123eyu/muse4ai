@@ -170,7 +170,7 @@ export const QueueRow = memo(function QueueRow({ job: j, account: acc, selected,
           onToggle(j.id);
         }
       }}
-      className={cx("absolute inset-x-0 cursor-default border-b border-sine px-3 transition-colors duration-100 hover:bg-surface/70 focus:bg-surface/80 focus:outline-none", selected && "bg-accent-soft hover:bg-accent-soft", narrow ? "flex items-center gap-3" : `grid ${GRID} items-center`)}
+      className={cx("absolute inset-x-0 cursor-default border-b border-line px-3 transition-colors duration-100 hover:bg-surface/70 focus:bg-surface/80 focus:outline-none", selected && "bg-accent-soft hover:bg-accent-soft", narrow ? "flex items-center gap-3" : `grid ${GRID} items-center`)}
       style={{ top, height }}
     >
       <span onClick={(e) => e.stopPropagation()} className="flex items-center">
@@ -263,7 +263,7 @@ export function QuickPreview({ job, account, anchor, onEnter, onLeave }: { job: 
       data-quick-preview={job.id}
       onMouseEnter={onEnter}
       onMouseLeave={onLeave}
-      className="glass-strong fixed z-[60] flex flex-col overflow-hidden rounded-sg shadow-xl"
+      className="glass-strong fixed z-[60] flex flex-col overflow-hidden rounded-lg shadow-xl"
       style={{ width: PREVIEW_W, top: pos?.top ?? -9999, left: pos?.left ?? -9999, visibility: pos ? "visible" : "hidden" }}
     >
       {first ? (
@@ -283,7 +283,7 @@ export function QuickPreview({ job, account, anchor, onEnter, onLeave }: { job: 
           </div>
         )
       ) : answer ? (
-        <div className="max-h-[240px] overflow-hidden border-b border-sine px-4 pt-3" data-preview="chat">
+        <div className="max-h-[240px] overflow-hidden border-b border-line px-4 pt-3" data-preview="chat">
           <AnswerBody text={answer} clamp={false} links={false} className="gap-2 text-sm leading-6" />
         </div>
       ) : job.state === "failed" || job.state === "needs_review" ? (
@@ -336,7 +336,7 @@ export function QuickPreview({ job, account, anchor, onEnter, onLeave }: { job: 
           )}
           {job.assets.length > 0 && <span>{docs > 0 && media.length > 0 ? t("{media} tệp + {docs} tài liệu", { media: formatNumber(media.length), docs: formatNumber(docs) }) : t("{n} tệp", { n: formatNumber(job.assets.length) })}</span>}
         </div>
-        <div className="flex items-center justify-between border-t border-sine pt-2 text-xs text-ink-3">
+        <div className="flex items-center justify-between border-t border-line pt-2 text-xs text-ink-3">
           <span>{t("Bấm để xem chi tiết")}</span>
           <kbd className="rounded bg-ink/6 px-1.5 py-0.5 font-sans text-[10px] text-ink-2">Enter</kbd>
         </div>

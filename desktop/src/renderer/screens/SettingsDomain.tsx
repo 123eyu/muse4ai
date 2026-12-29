@@ -240,7 +240,7 @@ export function DomainCard({ api }: { api: ApiStatus }) {
   };
 
   return (
-    <section className="glass-card mb-4 rounded-sg p-5" aria-labelledby="domain-title">
+    <section className="glass-card mb-4 rounded-lg p-5" aria-labelledby="domain-title">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <h2 id="domain-title" className="text-md font-semibold text-ink">
@@ -415,7 +415,7 @@ export function AddressPicker({ urls, value, onChange }: { urls: AgentUrl[]; val
             title={u.url}
             className={cx(
               "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm font-medium transition-colors",
-              on ? "border-accent bg-accent-soft text-ink" : "border-sine bg-ink/5 text-ink-2 hover:text-ink",
+              on ? "border-accent bg-accent-soft text-ink" : "border-line bg-ink/5 text-ink-2 hover:text-ink",
             )}
           >
             <span className={cx("size-2 rounded-full", u.online ? "bg-ok" : "bg-attention")} aria-hidden />

@@ -49,7 +49,7 @@ export function Onboarding() {
             </li>
           ))}
         </ol>
-        <div className="glass mt-6 rounded-sg p-7">
+        <div className="glass mt-6 rounded-lg p-7">
           {step === 0 && (
             <div className="flex flex-col gap-4">
               <h2 className="text-lg font-semibold text-ink">{t("Trước khi dùng")}</h2>

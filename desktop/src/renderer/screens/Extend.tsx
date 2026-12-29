@@ -126,7 +126,7 @@ export function ChainCard({ chain, compact }: { chain: ExtendChain; compact?: bo
   const account = useUi((s) => (chain.accountId ? s.snap?.accounts.find((a) => a.id === chain.accountId) ?? null : null));
   const thumb = chain.lastAssetId ?? chain.rootAssetId;
   return (
-    <article className={cx("glass-card flex gap-4 rounded-sg", compact ? "p-3" : "p-4")} aria-label={t("Chuỗi kéo dài {chain} — {value}", { chain: chainStepText(chain), value: t(CHAIN_LABEL[chain.status]) })}>
+    <article className={cx("glass-card flex gap-4 rounded-lg", compact ? "p-3" : "p-4")} aria-label={t("Chuỗi kéo dài {chain} — {value}", { chain: chainStepText(chain), value: t(CHAIN_LABEL[chain.status]) })}>
       <button type="button" onClick={() => openChain(chain.id)} className={cx("relative shrink-0 overflow-hidden rounded-[12px] bg-canvas-deep ring-1 ring-line", compact ? "h-16 w-24" : "h-[72px] w-32")} aria-label={t("Mở chi tiết chuỗi")}>
         <img src={thumbUrl(thumb)} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
         <span className="absolute inset-0 flex items-center justify-center">
@@ -295,7 +295,7 @@ export function ExtendSheet() {
                 onChange={(e) => setDirective(e.target.value)}
                 rows={3}
                 placeholder={mode === "auto" ? isMuse ? t("Tiếp tục từ video nguồn") : t("Tự động: Vibes tự nối tiếp, không gửi mô tả") : t("Ví dụ: máy quay lùi dần, trời chuyển sang hoàng hôn")}
-                className="w-full resize-none rounded-[12px] border border-sine-strong bg-surface px-3 py-2 text-base text-ink placeholder:text-ink-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed"
+                className="w-full resize-none rounded-[12px] border border-line-strong bg-surface px-3 py-2 text-base text-ink placeholder:text-ink-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed"
               />
               <div className={cx("text-end font-mono text-xs", len > EXTEND_DIRECTIVE_MAX ? "text-danger-ink" : "text-ink-3")}>
                 {formatNumber(len)}/{formatNumber(EXTEND_DIRECTIVE_MAX)}

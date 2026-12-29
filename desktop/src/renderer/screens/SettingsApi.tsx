@@ -39,7 +39,7 @@ function copy(text: string, what = t("Đã chép")) {
 
 function Card({ title, sub, actions, children }: { title: string; sub?: string; actions?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <section className="glass-card mb-4 rounded-sg p-5">
+    <section className="glass-card mb-4 rounded-lg p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <h2 className="text-md font-semibold text-ink">{title}</h2>
@@ -372,7 +372,7 @@ function KeysCard({ api }: { api: ApiStatus }) {
               <col className="w-[104px]" />
             </colgroup>
             <thead className="text-ink-2">
-              <tr className="border-b border-sine">
+              <tr className="border-b border-line">
                 <th className="py-2 pe-3 font-medium">{t("Tên")}</th>
                 <th className="py-2 pe-3 font-medium">{t("Quyền")}</th>
                 <th className="py-2 pe-3 font-medium">{t("Tạo lúc")}</th>
@@ -384,7 +384,7 @@ function KeysCard({ api }: { api: ApiStatus }) {
             </thead>
             <tbody>
               {active.map((k) => (
-                <tr key={k.id} className="border-b border-sine last:border-0">
+                <tr key={k.id} className="border-b border-line last:border-0">
                   <td className="py-2.5 pe-3">
                     <div className="truncate font-medium text-ink" title={k.name}>
                       {k.name}
@@ -479,7 +479,7 @@ function AppsCard({ api }: { api: ApiStatus }) {
             <col className="w-[104px]" />
           </colgroup>
           <thead className="text-ink-2">
-            <tr className="border-b border-sine">
+            <tr className="border-b border-line">
               <th className="py-2 pe-3 font-medium">{t("Tên")}</th>
               <th className="py-2 pe-3 font-medium">{t("Quyền")}</th>
               <th className="py-2 pe-3 font-medium">{t("Tạo lúc")}</th>
@@ -491,7 +491,7 @@ function AppsCard({ api }: { api: ApiStatus }) {
           </thead>
           <tbody>
             {clients.map((c) => (
-              <tr key={c.id} className="border-b border-sine last:border-0">
+              <tr key={c.id} className="border-b border-line last:border-0">
                 <td className="py-2.5 pe-3">
                   <div className="truncate font-medium text-ink" title={c.name}>
                     {c.name}
@@ -741,7 +741,7 @@ function LogCard() {
               <col className="w-[64px]" />
             </colgroup>
             <thead className="sticky top-0 bg-surface text-ink-2">
-              <tr className="border-b border-sine">
+              <tr className="border-b border-line">
                 <th className="py-2 pe-3 font-medium">{t("Giờ")}</th>
                 <th className="py-2 pe-3 font-medium">{t("Khoá · đường vào")}</th>
                 <th className="py-2 pe-3 font-medium">{t("Thao tác")}</th>
@@ -751,7 +751,7 @@ function LogCard() {
             </thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.seq} className="border-b border-sine align-top last:border-0">
+                <tr key={r.seq} className="border-b border-line align-top last:border-0">
                   <td className="py-2 pe-3 font-mono text-xs text-ink-2">{formatTime(r.ts)}</td>
                   <td className="py-2 pe-3">
                     <div className="truncate text-ink" title={r.keyName ?? undefined}>

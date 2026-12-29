@@ -284,7 +284,7 @@ export function JobDrawer() {
               {data.attempts.length === 0 ? (
                 <p className="text-sm text-ink-2">{t("Chưa chạy lần nào.")}</p>
               ) : (
-                <ol className="relative flex flex-col gap-3 border-s border-sine ps-4">
+                <ol className="relative flex flex-col gap-3 border-s border-line ps-4">
                   {data.attempts.map((item) => {
                     const a = accounts.find((x) => x.id === item.accountId);
                     return (

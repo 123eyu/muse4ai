@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { collect } from "../scripts/i18n/extract";
 import { routeByPath } from "./routes";
 import { HOME } from "./copy";
-import { pick, registerLocale } from "./i18n";
+import { localizedPath, pick, registerLocale, splitLocale } from "./i18n";
+import { LOCALES, WEB_LOCALES } from "./types";
 import ar from "./locales/ar";
 import ja from "./locales/ja";
 import zh from "./locales/zh";
@@ -34,5 +35,20 @@ describe("Chinese, Japanese and Arabic dictionaries", () => {
   });
   it("Vietnamese pages keep their own clips", () => {
     expect(HOME.mediaLocale("vi")).toBe("vi");
+  });
+});
+
+// Arabic (public PR #42) is in the app and its built-in guide. The website has no right-to-left layout yet, so it
+// serves no /ar pages and a link from the Arabic app opens the English page instead of a missing one.
+describe("languages of the website", () => {
+  it("the app speaks Arabic; the website stays English, Vietnamese, Chinese and Japanese", () => {
+    expect(LOCALES).toContain("ar");
+    expect([...WEB_LOCALES]).toEqual(["en", "vi", "zh", "ja"]);
+  });
+  it("a website link for Arabic is the English address, and /ar is not read as a language", () => {
+    expect(localizedPath("/docs/install", "ar")).toBe("/docs/install");
+    expect(localizedPath("/", "ar")).toBe("/");
+    expect(localizedPath("/docs/install", "ja")).toBe("/ja/docs/install");
+    expect(splitLocale("/ar/docs/install")).toEqual({ locale: "en", path: "/ar/docs/install" });
   });
 });

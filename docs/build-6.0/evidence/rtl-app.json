@@ -1,0 +1,129 @@
+{
+ "ar/studio": {
+  "dir": "rtl",
+  "lang": "ar",
+  "navLeft": 1164,
+  "navRight": 1428,
+  "overflowX": 0,
+  "unknown": 0,
+  "text": "Muse4AI | الاستوديو | قائمة الانتظار | الدفعات | المكتبة | الحسابات | الموظفون | الإعدادات | الدليل | الحسابات | لا حسابات بعد — انقر للإضاف"
+ },
+ "ar/queue": {
+  "dir": "rtl",
+  "lang": "ar",
+  "navLeft": 1164,
+  "navRight": 1428,
+  "overflowX": 0,
+  "unknown": 0,
+  "text": "Muse4AI | الاستوديو | قائمة الانتظار | الدفعات | المكتبة | الحسابات | الموظفون | الإعدادات | الدليل | الحسابات | لا حسابات بعد — انقر للإضاف"
+ },
+ "ar/batches": {
+  "dir": "rtl",
+  "lang": "ar",
+  "navLeft": 1164,
+  "navRight": 1428,
+  "overflowX": 0,
+  "unknown": 0,
+  "text": "Muse4AI | الاستوديو | قائمة الانتظار | الدفعات | المكتبة | الحسابات | الموظفون | الإعدادات | الدليل | الحسابات | لا حسابات بعد — انقر للإضاف"
+ },
+ "ar/library": {
+  "dir": "rtl",
+  "lang": "ar",
+  "navLeft": 1164,
+  "navRight": 1428,
+  "overflowX": 0,
+  "unknown": 0,
+  "text": "Muse4AI | الاستوديو | قائمة الانتظار | الدفعات | المكتبة | الحسابات | الموظفون | الإعدادات | الدليل | الحسابات | لا حسابات بعد — انقر للإضاف"
+ },
+ "ar/accounts": {
+  "dir": "rtl",
+  "lang": "ar",
+  "navLeft": 1164,
+  "navRight": 1428,
+  "overflowX": 0,
+  "unknown": 0,
+  "text": "Muse4AI | الاستوديو | قائمة الانتظار | الدفعات | المكتبة | الحسابات | الموظفون | الإعدادات | الدليل | الحسابات | لا حسابات بعد — انقر للإضاف"
+ },
+ "ar/settings": {
+  "dir": "rtl",
+  "lang": "ar",
+  "navLeft": 1164,
+  "navRight": 1428,
+  "overflowX": 0,
+  "unknown": 0,
+  "text": "Muse4AI | الاستوديو | قائمة الانتظار | الدفعات | المكتبة | الحسابات | الموظفون | الإعدادات | الدليل | الحسابات | لا حسابات بعد — انقر للإضاف"
+ },
+ "ar/guide": {
+  "dir": "rtl",
+  "lang": "ar",
+  "navLeft": 1164,
+  "navRight": 1428,
+  "overflowX": 0,
+  "unknown": 0,
+  "text": "Muse4AI | الاستوديو | قائمة الانتظار | الدفعات | المكتبة | الحسابات | الموظفون | الإعدادات | الدليل | الحسابات | لا حسابات بعد — انقر للإضاف"
+ },
+ "en/studio": {
+  "dir": "ltr",
+  "lang": "en",
+  "navLeft": 12,
+  "navRight": 276,
+  "overflowX": 0,
+  "unknown": 0,
+  "text": "Muse4AI | Studio | Queue | Batches | Library | Accounts | Employees | Settings | Guide | Accounts | No accounts yet — click to add | EN | VI | 中文 | "
+ },
+ "en/queue": {
+  "dir": "ltr",
+  "lang": "en",
+  "navLeft": 12,
+  "navRight": 276,
+  "overflowX": 0,
+  "unknown": 0,
+  "text": "Muse4AI | Studio | Queue | Batches | Library | Accounts | Employees | Settings | Guide | Accounts | No accounts yet — click to add | EN | VI | 中文 | "
+ },
+ "en/batches": {
+  "dir": "ltr",
+  "lang": "en",
+  "navLeft": 12,
+  "navRight": 276,
+  "overflowX": 0,
+  "unknown": 0,
+  "text": "Muse4AI | Studio | Queue | Batches | Library | Accounts | Employees | Settings | Guide | Accounts | No accounts yet — click to add | EN | VI | 中文 | "
+ },
+ "en/library": {
+  "dir": "ltr",
+  "lang": "en",
+  "navLeft": 12,
+  "navRight": 276,
+  "overflowX": 0,
+  "unknown": 0,
+  "text": "Muse4AI | Studio | Queue | Batches | Library | Accounts | Employees | Settings | Guide | Accounts | No accounts yet — click to add | EN | VI | 中文 | "
+ },
+ "en/accounts": {
+  "dir": "ltr",
+  "lang": "en",
+  "navLeft": 12,
+  "navRight": 276,
+  "overflowX": 0,
+  "unknown": 0,
+  "text": "Muse4AI | Studio | Queue | Batches | Library | Accounts | Employees | Settings | Guide | Accounts | No accounts yet — click to add | EN | VI | 中文 | "
+ },
+ "en/settings": {
+  "dir": "ltr",
+  "lang": "en",
+  "navLeft": 12,
+  "navRight": 276,
+  "overflowX": 0,
+  "unknown": 0,
+  "text": "Muse4AI | Studio | Queue | Batches | Library | Accounts | Employees | Settings | Guide | Accounts | No accounts yet — click to add | EN | VI | 中文 | "
+ },
+ "en/guide": {
+  "dir": "ltr",
+  "lang": "en",
+  "navLeft": 12,
+  "navRight": 276,
+  "overflowX": 0,
+  "unknown": 0,
+  "text": "Muse4AI | Studio | Queue | Batches | Library | Accounts | Employees | Settings | Guide | Accounts | No accounts yet — click to add | EN | VI | 中文 | "
+ },
+ "pageerrors": []
+}

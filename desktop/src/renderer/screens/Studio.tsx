@@ -186,7 +186,7 @@ export function Studio() {
             const el = scroller.current;
             if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
           }}
-          className="glass-strong absolute bottom-[150px] start-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium text-ink"
+          className="glass-strong absolute bottom-[150px] start-1/2 z-10 flex -translate-x-1/2 rtl:translate-x-1/2 items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium text-ink"
         >
           <ArrowDown className="size-4" />{" "}{t("Lượt mới nhất")}
         </button>
@@ -204,7 +204,7 @@ export function Studio() {
 function DropHint() {
   const chat = useDraft().kind === "chat";
   return (
-    <div className="pointer-events-none absolute inset-4 z-20 flex items-center justify-center rounded-sg border-2 border-dashed border-accent bg-accent-soft">
+    <div className="pointer-events-none absolute inset-4 z-20 flex items-center justify-center rounded-lg border-2 border-dashed border-accent bg-accent-soft">
       <div className="glass-strong rounded-md px-5 py-3 text-base font-medium text-ink">{chat ? t("Thả tệp để đính kèm vào câu hỏi") : t("Thả ảnh để dùng làm tham chiếu")}</div>
     </div>
   );

@@ -43,6 +43,8 @@ export const SEL = {
 export const TEXT = {
   login: /log in or create an account|\blog in\b|\bsign in\b|create an account|use another account|登录|登入/i,
   connecting: "Connecting...",
+  /** Muse's own full-page error (public issue #44); read only by the sign-in window's diagnostics. */
+  pageError: /something went wrong/i,
   quota: /out of credits|usage limit|limit reached|token limit|weekly limit (?:reached|hit)|you've reached your|额度不足|积分不足|达到上限/i,
   deliveryFailed: /Still sending|Delivery not confirmed|正在发送|未确认送达/i,
   removeAttachment: /remove\s*attachment|移除附件|删除附件/i,

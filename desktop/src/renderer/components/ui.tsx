@@ -146,7 +146,7 @@ export const TextInput = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLIn
       ref={ref}
       className={cx(
         "h-10 w-full rounded-[12px] border bg-surface px-3 text-base text-ink placeholder:text-ink-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent",
-        invalid ? "border-danger" : "border-sine-strong",
+        invalid ? "border-danger" : "border-line-strong",
         className,
       )}
       {...rest}
@@ -176,7 +176,7 @@ export function Field({ label, hint, error, children, htmlFor }: { label: string
 export function Stepper({ value, onChange, min, max, step = 1, label, suffix, id }: { value: number; onChange: (v: number) => void; min: number; max: number; step?: number; label: string; suffix?: string; id?: string }) {
   const clamp = (v: number) => Math.min(max, Math.max(min, Math.round(v / step) * step));
   return (
-    <div className="inline-flex h-10 items-center rounded-[12px] border border-sine-strong bg-surface">
+    <div className="inline-flex h-10 items-center rounded-[12px] border border-line-strong bg-surface">
       <button type="button" aria-label={t("Giảm {label}", { label })} className="flex h-full w-9 items-center justify-center rounded-s-[12px] text-ink-2 hover:bg-ink/5 disabled:opacity-30" disabled={value <= min} onClick={() => onChange(clamp(value - step))}>
         <Minus className="size-4" />
       </button>
@@ -204,11 +204,11 @@ export function Stepper({ value, onChange, min, max, step = 1, label, suffix, id
 /** Neutral “Vibes” pill next to the kind label (screens §11.3), styled like the API source pill. */
 export function SitePill({ site }: { site: "muse" | "vibes" }) {
   if (site !== "vibes") return null;
-  return <span className="inline-flex shrink-0 items-center rounded-full border border-sine bg-ink/5 px-2 py-0.5 text-xs font-medium text-ink-2">Vibes</span>;
+  return <span className="inline-flex shrink-0 items-center rounded-full border border-line bg-ink/5 px-2 py-0.5 text-xs font-medium text-ink-2">Vibes</span>;
 }
 
 export function Kbd({ children }: { children: ReactNode }) {
-  return <kbd className="rounded-md border border-sine-strong bg-surface px-1.5 py-0.5 font-mono text-xs text-ink-2">{children}</kbd>;
+  return <kbd className="rounded-md border border-line-strong bg-surface px-1.5 py-0.5 font-mono text-xs text-ink-2">{children}</kbd>;
 }
 
 export function Empty({ icon, title, body, action }: { icon?: ReactNode; title: string; body?: string; action?: ReactNode }) {

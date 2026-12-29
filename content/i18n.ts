@@ -1,4 +1,4 @@
-import { LOCALES, type L, type Locale } from "./types";
+import { WEB_LOCALES, type L, type Locale } from "./types";
 
 /**
  * Translations keyed by the English text, for strings that carry no inline zh/ja value (`locales/*.ts`, written by
@@ -28,11 +28,11 @@ export function l(en: string, vi: string, zh?: string): L {
   return zh === undefined ? { en, vi } : { en, vi, zh };
 }
 
-const PREFIXED = LOCALES.filter((x) => x !== "en");
+const PREFIXED = WEB_LOCALES.filter((x) => x !== "en");
 
-/** "/agents/cursor" → "/vi/agents/cursor"; "/" → "/vi". English has no prefix. */
+/** "/agents/cursor" → "/vi/agents/cursor"; "/" → "/vi". English has no prefix; a language the website lacks gets English. */
 export function localizedPath(path: string, locale: Locale): string {
-  if (locale === "en") return path;
+  if (locale === "en" || !WEB_LOCALES.includes(locale)) return path;
   return path === "/" ? `/${locale}` : `/${locale}${path}`;
 }
 

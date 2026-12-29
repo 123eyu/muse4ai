@@ -44,7 +44,7 @@ export function Sidebar({ collapsed }: { collapsed: boolean }) {
   const more = accounts.length - shown.length;
   const active = (route: string) => r.path === route || r.path.startsWith(route.replace("/general", "") + "/") || (route === "/settings/general" && r.path.startsWith("/settings"));
   return (
-    <nav aria-label={t("Điều hướng chính")} className={cx("glass relative z-20 m-3 me-0 flex shrink-0 flex-col rounded-sg pt-3 transition-[width] duration-200", collapsed ? "w-[72px] items-center" : "w-[264px]")}>
+    <nav aria-label={t("Điều hướng chính")} className={cx("glass relative z-20 m-3 me-0 flex shrink-0 flex-col rounded-lg pt-3 transition-[width] duration-200", collapsed ? "w-[72px] items-center" : "w-[264px]")}>
       <div className={cx("drag flex h-12 items-center gap-2.5", collapsed ? "justify-center" : "px-5")}>
         <img src={logo} alt="" width={30} height={30} className="size-[30px] rounded-[9px]" />
         {!collapsed && <span className="text-md font-semibold tracking-tight text-ink">Muse4AI</span>}

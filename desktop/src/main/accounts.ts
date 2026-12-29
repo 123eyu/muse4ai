@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { app, BrowserWindow, net, session, type Session, type WebContents } from "electron";
-import { CHROME_UA, MUSE } from "./adapter/muse/selectors";
+import { CHROME_UA, MUSE, TEXT } from "./adapter/muse/selectors";
 import { classifyLoadError, MuseDriver } from "./adapter/muse/driver";
 import { VibesDriver } from "./adapter/vibes/driver";
 import { isLoginPopupAllowed, isVibesAgeBlock, VIBES } from "./adapter/vibes/protocol";
@@ -20,6 +20,7 @@ import { redact } from "../shared/redact";
 import { accountLoadErrorPage } from "./accountLoadError";
 import { acceptLanguageFor, getLocale, onLocaleChange } from "../shared/i18n";
 import { proxyRulesFor } from "../shared/directConnection";
+import { loginProbeNote, loginSignedIn, type LoginProbe } from "../shared/loginProbe";
 
 // One persistent session partition per account, with that account's proxy and no DIRECT fallback (R1, R2). The one
 // exception is an account the user switched to the opt-in direct entry (shared/directConnection.ts).
@@ -428,6 +429,7 @@ export class AccountManager implements AccountUi {
     return new Promise<LoginResult>((resolve) => {
       let done = false;
       let busy = false;
+      let lastNote = "";
       const finish = (ok: LoginResult) => {
         if (done) return;
         done = true;
@@ -458,8 +460,15 @@ export class AccountManager implements AccountUi {
             if (classifyAuthMe(r, false).kind === "ready") finish(true);
             else if (await this.vibesAgeBlocked(accountId)) finish("restricted");
           } else {
-            const st = await page.eval<number>(`fetch(${JSON.stringify(MUSE.sessionApi)}, { credentials: "include", redirect: "manual" }).then(async (r) => { if (r.status !== 200) return r.status; const j = await r.json().catch(() => ({})); return j.status === "assigned" ? 200 : 401; }).catch(() => 0)`);
-            if (st === 200) finish(true);
+            const seen = await page.eval<{ http: number; status: string | null; text: string }>(`fetch(${JSON.stringify(MUSE.sessionApi)}, { credentials: "include", redirect: "manual" }).then(async (r) => { const j = r.status === 200 ? await r.json().catch(() => ({})) : {}; return { http: r.status, status: typeof j.status === "string" ? j.status : null }; }).catch(() => ({ http: 0, status: null })).then((s) => ({ ...s, text: document.body ? document.body.innerText.slice(0, 2000) : "" }))`);
+            const probe: LoginProbe = { http: seen.http, status: seen.status, errorScreen: TEXT.pageError.test(seen.text) };
+            if (loginSignedIn(probe)) return finish(true);
+            // Public issue #44: say once per change which step the window is stuck on (status words only, no page text).
+            const note = loginProbeNote(probe);
+            if (note !== lastNote) {
+              lastNote = note;
+              this.host.log?.(probe.errorScreen || probe.http === 0 ? "warn" : "info", "account login waiting", { site, state: note });
+            }
           }
         } catch {
           /* page navigating / network */

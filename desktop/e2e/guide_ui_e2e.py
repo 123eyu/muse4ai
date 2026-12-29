@@ -12,7 +12,7 @@ checks on the Windows VPS — is run by the lab capture run, P4).
   GUIDE-08  "?" on Queue opens the Queue article
   OSS-01    Open source chapter lists the app credits and opens the MIT license text
   SKILL-04  "Download skill" saves a ZIP byte-identical to the website's /downloads/muse4ai-skill.zip
-  SKILL-05  "Install for Claude Code" → confirm → 5 files under <home>/.claude/skills/muse4ai
+  SKILL-05  "Install for Claude Code" → confirm → every skill file under <home>/.claude/skills/muse4ai
   SKILL-06  second install → "Replace?" → Cancel leaves the files untouched
 
 Run from desktop/ after `npm run build`:  python3 e2e/guide_ui_e2e.py
@@ -235,8 +235,9 @@ async def scenario(page, home, save):
     await asyncio.sleep(1.0)
     files = sorted(str(p.relative_to(target)) for p in target.rglob("*") if p.is_file()) if target.exists() else []
     src = {f: sha(ROOT.parent / "agent-kit" / "muse4ai" / f) for f in files}
-    ok = len(files) == 5 and all(sha(target / f) == src[f] for f in files) and str(target) in shown
-    check("SKILL-05 install writes 5 files with matching hashes; dialog shows the folder", ok, ", ".join(files))
+    kit = sorted(str(q.relative_to(ROOT.parent / "agent-kit" / "muse4ai")) for q in (ROOT.parent / "agent-kit" / "muse4ai").rglob("*") if q.is_file())
+    ok = files == kit and all(sha(target / f) == src[f] for f in files) and str(target) in shown
+    check("SKILL-05 install writes every skill file with matching hashes; dialog shows the folder", ok, ", ".join(files))
     await shot(page, "10_installed_toast")
 
     # SKILL-06: replace → cancel
