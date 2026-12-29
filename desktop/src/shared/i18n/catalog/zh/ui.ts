@@ -757,8 +757,8 @@ export default {
   "Nếu macOS chặn tệp cài vì chưa ký số: vào Cài đặt hệ thống › Quyền riêng tư & Bảo mật rồi bấm “Vẫn mở”.": "如果 macOS 因未签名而阻止该脚本：打开“系统设置 › 隐私与安全性”，然后点按“仍要打开”。",
   "Cài bản mới": "安装新版本",
   "Chưa có tự cập nhật. Dữ liệu, tài khoản và thư viện được giữ nguyên khi cài đè.": "尚无自动更新。覆盖安装会保留你的数据、账号和素材库。",
-  "Cách dễ nhất: chạy tệp Muse4AI-…-Setup-win-x64.exe mới và chọn English, Tiếng Việt, 简体中文 hoặc 日本語 — bộ cài tự đóng Muse4AI nếu app đang mở. Bộ cài EXE dùng chung trình cài với gói ZIP nên cũng giữ dữ liệu và tự quay lại bản cũ nếu lỗi.":
-    "最简单的方法：运行新的 Muse4AI-…-Setup-win-x64.exe 并选择 English、Tiếng Việt、简体中文或日本語 — 如果应用正在打开，安装程序会为你关闭 Muse4AI。EXE 与 ZIP 包使用同一安装程序，因此也会保留数据，并在出错时回滚到旧版本。",
+  "Cách dễ nhất: chạy tệp Muse4AI-…-Setup-win-x64.exe mới và chọn English, Tiếng Việt, 简体中文, 日本語 hoặc العربية — bộ cài tự đóng Muse4AI nếu app đang mở. Bộ cài EXE dùng chung trình cài với gói ZIP nên cũng giữ dữ liệu và tự quay lại bản cũ nếu lỗi.":
+    "最简单的方法：运行新的 Muse4AI-…-Setup-win-x64.exe 并选择 English、Tiếng Việt、简体中文、日本語或 العربية — 如果应用正在打开，安装程序会为你关闭 Muse4AI。EXE 与 ZIP 包使用同一安装程序，因此也会保留数据，并在出错时回滚到旧版本。",
   "Hoặc cài từ gói ZIP:": "或从 ZIP 包安装：",
   "Tải tệp Muse4AI-…-win-x64.zip mới và giải nén.": "下载新的 Muse4AI-…-win-x64.zip 文件并解压。",
   "Thoát Muse4AI (chuột phải biểu tượng dưới khay → Thoát).": "退出 Muse4AI（右键点击托盘图标 → 退出）。",

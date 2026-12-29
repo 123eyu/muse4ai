@@ -961,5 +961,6 @@ const dict: Record<string, string> = {
   "How to install it on a Mac": "如何在 Mac 上安装",
   "Muse4AI 2.0 is in public beta. Windows is tested with real Muse; the Linux and macOS builds are experimental.": "Muse4AI 2.0 目前处于公开测试阶段。Windows 版本已连接真实 Muse 测试；Linux 和 macOS 版本为实验性版本。",
   "The app's own test suite at version 2.1.1-beta.4. Tests find mistakes; they are not a warranty.": "应用在 2.1.1-beta.4 版本中的自有测试套件。测试有助于发现错误，但不构成保证。",
+  "The app's own test suite at version 2.1.1-beta.5. Tests find mistakes; they are not a warranty.": "应用在 2.1.1-beta.5 版本中的自有测试套件。测试有助于发现错误，但不构成保证。",
 };
 export default dict;

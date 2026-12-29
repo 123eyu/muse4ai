@@ -154,9 +154,9 @@ export const DOCS_START: DocArticle[] = [
           zh: "1. 选择 EXE 或 ZIP",
         },
         body: {
-          en: "For the simplest route, open the EXE installer, choose English, Tiếng Việt, 简体中文 or 日本語, and follow its instructions. For ZIP installation, extract the whole package into a folder first.",
-          vi: "Cách đơn giản nhất là mở bộ cài EXE, chọn English, Tiếng Việt, 简体中文 hoặc 日本語 rồi làm theo hướng dẫn. Nếu dùng ZIP, hãy giải nén toàn bộ gói vào một thư mục trước.",
-          zh: "最简单的方法是打开 EXE 安装程序，选择 English、Tiếng Việt、简体中文或日本語，然后按其说明操作。如果用 ZIP 安装，请先把整个安装包解压到一个文件夹中。",
+          en: "For the simplest route, open the EXE installer, choose English, Tiếng Việt, 简体中文, 日本語 or العربية, and follow its instructions. For ZIP installation, extract the whole package into a folder first.",
+          vi: "Cách đơn giản nhất là mở bộ cài EXE, chọn English, Tiếng Việt, 简体中文, 日本語 hoặc العربية rồi làm theo hướng dẫn. Nếu dùng ZIP, hãy giải nén toàn bộ gói vào một thư mục trước.",
+          zh: "最简单的方法是打开 EXE 安装程序，选择 English、Tiếng Việt、简体中文、日本語或 العربية，然后按其说明操作。如果用 ZIP 安装，请先把整个安装包解压到一个文件夹中。",
         },
       },
       {
