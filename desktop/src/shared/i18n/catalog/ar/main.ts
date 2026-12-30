@@ -12,6 +12,7 @@ export default {
   "Tài khoản chưa có proxy": "لا يوجد وسيط مُعدّ لهذا الحساب",
   "Quá 15 giây không phản hồi": "لا استجابة خلال 15 ثانية",
   "Proxy từ chối tên/mật khẩu": "رفض الوسيط اسم المستخدم/كلمة المرور",
+  "Muse trả lỗi HTTP {statusCode}": "أعاد Muse رمز HTTP {statusCode}",
   "Không kết nối được proxy": "تعذّر الاتصال بالوسيط",
   "Không đọc được IP ra": "تعذّرت قراءة عنوان IP للخروج",
   "Không kết nối được qua proxy": "تعذّر الاتصال عبر الوسيط",

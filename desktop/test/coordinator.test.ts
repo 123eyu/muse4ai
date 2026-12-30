@@ -411,6 +411,24 @@ describe("accounts and proxies", () => {
     expect(updates.length).toBeGreaterThanOrEqual(6);
   });
 
+  it("keeps the last exit IP when Muse is reachable but the optional IP lookup fails", async () => {
+    h = makeHarness();
+    h.coord.importProxies("10.0.0.1:9000:u:p");
+    const [p] = h.repo.listProxies();
+    h.repo.updateProxy(p.id, { exitIpMasked: "203.0.•••.•4", country: "US" });
+    h.proxyTest.set(p.id, { ok: true, latencyMs: 85 });
+
+    await h.coord.testProxy(p.id);
+
+    expect(h.repo.getProxy(p.id)).toMatchObject({
+      health: "healthy",
+      exitIpMasked: "203.0.•••.•4",
+      country: "US",
+      latencyMs: 85,
+      lastError: null,
+    });
+  });
+
   it("AC-SEC-01: canary proxy password never reaches the database file or logs", async () => {
     h = makeHarness();
     h.coord.importProxies("9.9.9.9:3128:canaryuser:CANARY-PX-7731");

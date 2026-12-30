@@ -14,6 +14,7 @@ export default {
   "Tài khoản chưa có proxy": "No proxy configured for this account",
   "Quá 15 giây không phản hồi": "No response within 15 seconds",
   "Proxy từ chối tên/mật khẩu": "The proxy rejected the username/password",
+  "Muse trả lỗi HTTP {statusCode}": "Muse returned HTTP {statusCode}",
   "Không kết nối được proxy": "Could not connect to proxy",
   "Không đọc được IP ra": "Could not read the exit IP",
   // main/adapter/fake.ts
