@@ -180,6 +180,80 @@ describe("account proxy connectivity test", () => {
     });
   });
 
+  it("caches successful exit IP details for repeated checks", async () => {
+    mockState.fixtures.push(
+      { statusCode: 200, body: "" },
+      { statusCode: 200, body: '{"ip":"203.0.113.4","country":"US"}' },
+      { statusCode: 200, body: "" },
+    );
+
+    const current = accountManager();
+    await expect(current.testProxy(proxy)).resolves.toMatchObject({ ok: true, ip: "203.0.113.4", country: "US" });
+    await expect(current.testProxy(proxy)).resolves.toMatchObject({ ok: true, ip: "203.0.113.4", country: "US" });
+
+    expect(mockState.requests.map(({ url }) => url)).toEqual([
+      "https://muse.ai/",
+      "https://ipinfo.io/json",
+      "https://muse.ai/",
+    ]);
+  });
+
+  it("refreshes successful exit IP details after the cache TTL", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    mockState.fixtures.push(
+      { statusCode: 200, body: "" },
+      { statusCode: 200, body: '{"ip":"203.0.113.4","country":"US"}' },
+      { statusCode: 200, body: "" },
+      { statusCode: 200, body: '{"ip":"203.0.113.5","country":"CA"}' },
+    );
+
+    const current = accountManager();
+    await expect(current.testProxy(proxy)).resolves.toMatchObject({ ok: true, ip: "203.0.113.4" });
+    vi.setSystemTime(Date.now() + 5 * 60_000 + 1);
+    await expect(current.testProxy(proxy)).resolves.toMatchObject({ ok: true, ip: "203.0.113.5", country: "CA" });
+
+    expect(mockState.requests.filter(({ url }) => url === "https://ipinfo.io/json")).toHaveLength(2);
+  });
+
+  it("shares one in-flight exit IP lookup between concurrent checks", async () => {
+    mockState.fixtures.push(
+      { statusCode: 200, body: "" },
+      { statusCode: 200, body: "" },
+      { statusCode: 200, body: '{"ip":"203.0.113.4","country":"US"}', hold: true },
+    );
+
+    const current = accountManager();
+    const checks = [current.testProxy(proxy), current.testProxy(proxy)];
+    await vi.waitFor(() => {
+      expect(mockState.requests.filter(({ url }) => url === "https://ipinfo.io/json")).toHaveLength(1);
+    });
+    expect(mockState.pendingResponses).toHaveLength(1);
+    for (const respond of mockState.pendingResponses.splice(0)) respond();
+
+    await expect(Promise.all(checks)).resolves.toEqual([
+      { ok: true, ip: "203.0.113.4", country: "US", latencyMs: expect.any(Number) },
+      { ok: true, ip: "203.0.113.4", country: "US", latencyMs: expect.any(Number) },
+    ]);
+    expect(mockState.requests.filter(({ url }) => url === "https://ipinfo.io/json")).toHaveLength(1);
+  });
+
+  it("does not cache an unavailable lookup and recovers on the next test", async () => {
+    mockState.fixtures.push(
+      { statusCode: 200, body: "" },
+      { statusCode: 429, body: '{"error":"rate limit"}' },
+      { statusCode: 200, body: "" },
+      { statusCode: 200, body: '{"ip":"203.0.113.4","country":"US"}' },
+    );
+
+    const current = accountManager();
+    const unavailable = await current.testProxy(proxy);
+    expect(unavailable).toMatchObject({ ok: true });
+    expect(unavailable.ip).toBeUndefined();
+    await expect(current.testProxy(proxy)).resolves.toMatchObject({ ok: true, ip: "203.0.113.4", country: "US" });
+
+    expect(mockState.requests.filter(({ url }) => url === "https://ipinfo.io/json")).toHaveLength(2);
+  });
+
   it("keeps Muse healthy when IPinfo returns HTTP 500", async () => {
     mockState.fixtures.push(
       { statusCode: 200, body: "" },
@@ -219,6 +293,51 @@ describe("account proxy connectivity test", () => {
       ip: "203.0.113.5",
       country: "CA",
     });
+    expect(mockState.requests.filter(({ url }) => url === "https://ipinfo.io/json")).toHaveLength(2);
+  });
+
+  it("coalesces one exit IP request for two accounts sharing the same proxy", async () => {
+    mockState.fixtures.push(
+      { statusCode: 200, body: "" },
+      { statusCode: 200, body: "" },
+      { statusCode: 200, body: '{"ip":"203.0.113.4","country":"US"}', hold: true },
+    );
+
+    const current = accountManager();
+    const lookups = [
+      current.adapter("account-one").exitIp(),
+      current.adapter("account-two").exitIp(),
+    ];
+    await vi.waitFor(() => {
+      expect(mockState.requests.filter(({ url }) => url === "https://ipinfo.io/json")).toHaveLength(1);
+    });
+    expect(mockState.partitions).toContain("persist:acc-account-one");
+    expect(mockState.partitions).toContain("persist:acc-account-two");
+    expect(mockState.proxyConfigs.filter(({ proxyRules }) => proxyRules === "127.0.0.1:7890")).toHaveLength(2);
+    expect(mockState.pendingResponses).toHaveLength(1);
+    for (const respond of mockState.pendingResponses.splice(0)) respond();
+
+    await expect(Promise.all(lookups)).resolves.toEqual([
+      { ip: "203.0.113.4", country: "US" },
+      { ip: "203.0.113.4", country: "US" },
+    ]);
+    expect(mockState.requests.filter(({ url }) => url === "https://muse.ai/")).toHaveLength(2);
+    expect(mockState.requests.filter(({ url }) => url === "https://ipinfo.io/json")).toHaveLength(1);
+  });
+
+  it("keeps cached exit IP details isolated by proxy configuration", async () => {
+    const otherProxy = { ...proxy, host: "127.0.0.2" };
+    mockState.fixtures.push(
+      { statusCode: 200, body: "" },
+      { statusCode: 200, body: '{"ip":"203.0.113.4","country":"US"}' },
+      { statusCode: 200, body: "" },
+      { statusCode: 200, body: '{"ip":"203.0.113.5","country":"CA"}' },
+    );
+
+    const current = accountManager();
+    await expect(current.testProxy(proxy)).resolves.toMatchObject({ ok: true, ip: "203.0.113.4" });
+    await expect(current.testProxy(otherProxy)).resolves.toMatchObject({ ok: true, ip: "203.0.113.5", country: "CA" });
+
     expect(mockState.requests.filter(({ url }) => url === "https://ipinfo.io/json")).toHaveLength(2);
   });
 
