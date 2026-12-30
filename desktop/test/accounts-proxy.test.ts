@@ -3,19 +3,27 @@ import { AccountManager, type AccountHost } from "../src/main/accounts";
 import type { Proxy } from "../src/shared/types";
 
 const mockState = vi.hoisted(() => ({
-  fixtures: [] as Array<{ statusCode: number; body: string } | { error: string }>,
+  fixtures: [] as Array<{ statusCode: number; body: string; hold?: boolean } | { error: string; hold?: boolean }>,
   requests: [] as Array<{ url: string; abort: ReturnType<typeof vi.fn> }>,
+  pendingResponses: [] as Array<() => void>,
   partitions: [] as string[],
   proxyConfigs: [] as Array<Record<string, unknown>>,
+  sessions: new Map<string, unknown>(),
 }));
 
 vi.mock("electron", () => {
-  const testSession = {
+  const makeTestSession = () => ({
     setProxy: vi.fn(async (config: Record<string, unknown>) => {
       mockState.proxyConfigs.push(config);
     }),
     clearStorageData: vi.fn(async () => undefined),
-  };
+    closeAllConnections: vi.fn(async () => undefined),
+    setUserAgent: vi.fn(),
+    setPermissionRequestHandler: vi.fn(),
+    setPermissionCheckHandler: vi.fn(),
+    on: vi.fn(),
+    webRequest: { onBeforeRequest: vi.fn() },
+  });
 
   return {
     app: { on: vi.fn() },
@@ -36,7 +44,7 @@ vi.mock("electron", () => {
             return request;
           },
           end: () => {
-            queueMicrotask(() => {
+            const respond = () => queueMicrotask(() => {
               if ("error" in fixture) {
                 emit("error", new Error(fixture.error));
                 return;
@@ -55,6 +63,8 @@ vi.mock("electron", () => {
               for (const listener of responseListeners.get("data") ?? []) listener(Buffer.from(fixture.body));
               for (const listener of responseListeners.get("end") ?? []) listener();
             });
+            if (fixture.hold) mockState.pendingResponses.push(respond);
+            else respond();
             return request;
           },
         };
@@ -65,6 +75,11 @@ vi.mock("electron", () => {
     session: {
       fromPartition: vi.fn((partition: string) => {
         mockState.partitions.push(partition);
+        let testSession = mockState.sessions.get(partition) as ReturnType<typeof makeTestSession> | undefined;
+        if (!testSession) {
+          testSession = makeTestSession();
+          mockState.sessions.set(partition, testSession);
+        }
         return testSession;
       }),
     },
@@ -73,8 +88,10 @@ vi.mock("electron", () => {
 
 const proxy = { id: "proxy-test", scheme: "http", host: "127.0.0.1", port: 7890 } as Proxy;
 let manager: AccountManager | undefined;
+const originalChromeVersion = process.versions.chrome;
 
 function accountManager(): AccountManager {
+  if (!process.versions.chrome) Object.defineProperty(process.versions, "chrome", { configurable: true, value: "123.0.0.0" });
   const host = {
     proxyFor: () => proxy,
     getProxy: () => proxy,
@@ -91,8 +108,13 @@ afterEach(() => {
   manager = undefined;
   mockState.fixtures.length = 0;
   mockState.requests.length = 0;
+  mockState.pendingResponses.length = 0;
   mockState.partitions.length = 0;
   mockState.proxyConfigs.length = 0;
+  mockState.sessions.clear();
+  if (originalChromeVersion) Object.defineProperty(process.versions, "chrome", { configurable: true, value: originalChromeVersion });
+  else Reflect.deleteProperty(process.versions, "chrome");
+  vi.useRealTimers();
 });
 
 describe("account proxy connectivity test", () => {
@@ -125,6 +147,16 @@ describe("account proxy connectivity test", () => {
     expect(mockState.requests.map(({ url }) => url)).toEqual(["https://muse.ai/"]);
   });
 
+  it("treats a Muse 403 response as a failed proxy health check", async () => {
+    mockState.fixtures.push({ statusCode: 403, body: "Forbidden" });
+
+    await expect(accountManager().testProxy(proxy)).resolves.toEqual({
+      ok: false,
+      error: "Muse trả lỗi HTTP 403",
+    });
+    expect(mockState.requests.map(({ url }) => url)).toEqual(["https://muse.ai/"]);
+  });
+
   it("reports proxy authentication failures returned by Muse", async () => {
     mockState.fixtures.push({ statusCode: 407, body: "proxy authentication required" });
 
@@ -148,6 +180,48 @@ describe("account proxy connectivity test", () => {
     });
   });
 
+  it("keeps Muse healthy when IPinfo returns HTTP 500", async () => {
+    mockState.fixtures.push(
+      { statusCode: 200, body: "" },
+      { statusCode: 500, body: "Internal Server Error" },
+    );
+
+    await expect(accountManager().testProxy(proxy)).resolves.toEqual({
+      ok: true,
+      latencyMs: expect.any(Number),
+    });
+    expect(mockState.requests.map(({ url }) => url)).toEqual(["https://muse.ai/", "https://ipinfo.io/json"]);
+  });
+
+  it("keeps Muse healthy and aborts an IPinfo request that times out", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    mockState.fixtures.push(
+      { statusCode: 200, body: "" },
+      { statusCode: 200, body: '{"ip":"203.0.113.4","country":"US"}', hold: true },
+      { statusCode: 200, body: "" },
+      { statusCode: 200, body: '{"ip":"203.0.113.5","country":"CA"}' },
+    );
+
+    const current = accountManager();
+    const check = current.testProxy(proxy);
+    await vi.waitFor(() => {
+      expect(mockState.requests.filter(({ url }) => url === "https://ipinfo.io/json")).toHaveLength(1);
+    });
+    await vi.advanceTimersByTimeAsync(3_000);
+
+    await expect(check).resolves.toEqual({
+      ok: true,
+      latencyMs: expect.any(Number),
+    });
+    expect(mockState.requests.find(({ url }) => url === "https://ipinfo.io/json")?.abort).toHaveBeenCalledOnce();
+    await expect(current.testProxy(proxy)).resolves.toMatchObject({
+      ok: true,
+      ip: "203.0.113.5",
+      country: "CA",
+    });
+    expect(mockState.requests.filter(({ url }) => url === "https://ipinfo.io/json")).toHaveLength(2);
+  });
+
   it("reports connection errors from the Muse request", async () => {
     mockState.fixtures.push({ error: "net::ERR_PROXY_CONNECTION_FAILED" });
 
@@ -156,5 +230,16 @@ describe("account proxy connectivity test", () => {
       error: "net::ERR_PROXY_CONNECTION_FAILED",
     });
     expect(mockState.requests.map(({ url }) => url)).toEqual(["https://muse.ai/"]);
+  });
+
+  it("treats an unavailable IPinfo lookup as missing account metadata when Muse is reachable", async () => {
+    mockState.fixtures.push(
+      { statusCode: 200, body: "" },
+      { statusCode: 429, body: '{"error":"rate limit"}' },
+    );
+
+    const current = accountManager();
+    await expect(current.adapter("account-test").exitIp()).resolves.toEqual({ ip: null, country: null });
+    expect(mockState.requests.map(({ url }) => url)).toEqual(["https://muse.ai/", "https://ipinfo.io/json"]);
   });
 });
