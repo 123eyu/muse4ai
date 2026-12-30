@@ -249,6 +249,13 @@ export default {
   // Build 4.0 P6 — employees and tasks over REST/MCP (main/api/{staff,mcpStaff,server}.ts, shared/api/{scope,oauth}.ts)
   "Quản lý nhân viên": "管理员工",
   "Quản lý nhân viên: đọc và sửa bộ nhớ, đổi tài khoản": "管理员工：读取和编辑他们的记忆，更换他们的账号",
+  // Build 6.2 — the choice of permission and status-only results on the consent page (main/api/oauth/http.ts)
+  "Bạn cho ứng dụng này làm gì?": "允许此应用做什么？",
+  "Chỉ xem": "仅查看",
+  "Xem và tạo": "查看和创建",
+  "Quyền này gồm cả quyền tạo.": "此权限包含创建权限。",
+  "Chỉ trả trạng thái qua MCP": "MCP 仅返回状态",
+  "Kết quả gửi cho ứng dụng này chỉ gồm mã, trạng thái, loại, dung lượng và mã kiểm tra — không có link tải, ảnh xem trước, tên tệp, prompt, câu trả lời hay nội dung lỗi. Tệp vẫn nằm trong Muse4AI trên máy bạn.": "发送给此应用的结果仅包含编号、状态、类型、大小和校验值——不含下载链接、预览图、文件名、提示词、回答或错误内容。文件仍保存在你电脑上的 Muse4AI 中。",
   "Chỉ tích khi bạn tin ứng dụng này như chính mình. Không tích thì ứng dụng vẫn kết nối được, với các quyền còn lại.":
     "仅当你像信任自己一样信任此应用时才勾选此项。不勾选时应用仍可连接，并拥有其他权限。",
   "Khoá này không có quyền quản lý nhân viên — tạo khoá “Quản lý nhân viên”, hoặc kết nối lại ứng dụng và cho phép quyền đó":

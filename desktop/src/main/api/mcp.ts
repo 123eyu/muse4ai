@@ -48,6 +48,7 @@ import { sniffImageMime } from "../../shared/validate";
 import { mcpCancelSchema, mcpChatSchema, mcpDeleteOutputSchema, mcpExtendSchema, mcpGenerateSchema, mcpGetExtendSchema, mcpGetJobSchema, mcpListSchema, mcpStatusSchema, parseOrThrow } from "../../shared/api/schemas";
 import { MCP_INLINE_FILES_MAX, MCP_INLINE_TOTAL_MAX } from "../../shared/chat";
 import { scopeAllows, scopeRefusal } from "../../shared/api/scope";
+import { METADATA_ONLY_NOTE, metadataOnly } from "../../shared/api/metadataOnly";
 import { STAFF_TOOLS, type StaffToolName } from "../../shared/api/staffTools";
 import { runStaffTool, type StaffToolOut } from "./mcpStaff";
 import type { ApiService, KeyCtx } from "./service";
@@ -92,6 +93,17 @@ function rpcFail(status: number, id: unknown, code: number, message: string, dat
 
 const h1 = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
+/** RPC refusals can echo a client-supplied URI or tool name. Keep only the protocol code, also inside batches. */
+function privateRpcErrors(json: unknown): unknown {
+  if (Array.isArray(json)) return json.map(privateRpcErrors);
+  if (!json || typeof json !== "object") return json;
+  const rpc = json as Record<string, unknown>;
+  if (!rpc.error || typeof rpc.error !== "object") return json;
+  const code = (rpc.error as { code?: unknown }).code;
+  return { ...rpc, error: { code, message: "MCP request refused" } };
+}
+
+
 export class McpHandler {
   constructor(
     private d: {
@@ -109,6 +121,12 @@ export class McpHandler {
   }
 
   async handle(req: McpHttpRequest): Promise<McpHttpResponse> {
+    const response = await this.handleRequest(req);
+    if (req.ctx.metadataOnly) response.json = privateRpcErrors(response.json);
+    return response;
+  }
+
+  private async handleRequest(req: McpHttpRequest): Promise<McpHttpResponse> {
     if (req.method !== "POST") return rpcFail(405, null, JSONRPC.INVALID_REQUEST, "Method not allowed: this server does not offer an SSE stream or sessions (use POST)", undefined, { Allow: "POST" });
     const ct = (h1(req.headers["content-type"]) ?? "").toLowerCase();
     if (!ct.startsWith("application/json")) return rpcFail(415, null, JSONRPC.INVALID_REQUEST, "Content-Type must be application/json");
@@ -281,8 +299,9 @@ export class McpHandler {
       const heavy = staffTool ? staffTool.heavy : tool.name === "muse_generate" || tool.name === "muse_extend_video" || tool.name === "muse_chat";
       this.d.take(req.ctx, heavy ? "create" : "read");
       const out: ToolOut = staffTool ? { ...(await runStaffTool(this.d.staff as StaffApi, tool.name as StaffToolName, args, req)), jobs: [] } : await this.runTool(tool.name, args, req);
-      return { result: await this.toolResult(out, structured) };
+      return { result: req.ctx.metadataOnly ? statusOnlyResult(out, structured) : await this.toolResult(out, structured) };
     } catch (e) {
+      if (e instanceof ApiError && req.ctx.metadataOnly) return { result: statusOnlyError(e, structured), logCode: e.code };
       if (e instanceof ApiError) return { result: errorResult(e, structured, localeFromAcceptLanguage(headerText(req.headers["accept-language"])) ?? getLocale()), logCode: e.code };
       throw e;
     }
@@ -435,6 +454,26 @@ interface ToolOut {
   data: Record<string, unknown>;
   jobs: ApiJob[];
   links?: StaffToolOut["links"];
+}
+
+/**
+ * Build 6.2 AC-OAC-03 — the whole result for an app the user set to status only. It is built from the reduced data
+ * alone: the tool's own text, its links and the picture previews are never looked at, so nothing a tool adds to
+ * them later can reach such an app.
+ */
+function statusOnlyResult(out: ToolOut, structured: boolean): Record<string, unknown> {
+  const data = metadataOnly(out.data);
+  const result: Record<string, unknown> = { content: [{ type: "text", text: `${METADATA_ONLY_NOTE}\n\n${JSON.stringify(data)}` }], isError: false };
+  if (structured) result.structuredContent = data;
+  return result;
+}
+
+/** The same for a refusal: the code and when to retry, never the sentence (it can name a file or an employee). */
+function statusOnlyError(e: ApiError, structured: boolean): Record<string, unknown> {
+  const retry = e.extra.retryAfterS ? ` Retry after ${e.extra.retryAfterS} s.` : "";
+  const r: Record<string, unknown> = { content: [{ type: "text", text: `${e.code}.${retry}` }], isError: true };
+  if (structured) r.structuredContent = { error: { code: e.code, status: e.status, retry_after: e.extra.retryAfterS ?? null } };
+  return r;
 }
 
 function errorResult(e: ApiError, structured: boolean, locale: Locale): Record<string, unknown> {

@@ -27,6 +27,35 @@ export const SCOPE_LABEL: Record<OAuthScope, string> = {
   staff: "Quản lý nhân viên: đọc và sửa bộ nhớ, đổi tài khoản",
 };
 
+/**
+ * Build 6.2 AC-OAC-03 — a word kept with an approval (next to its scopes, so a refresh carries it on) that means
+ * "MCP results for this app hold status and identifiers only". It is never a permission, a client cannot ask for it,
+ * and it never leaves the app: `scopeText` drops it from the token answer and the access token.
+ */
+export const OAUTH_RESULTS_METADATA = "results:metadata";
+
+/** What the user chose on the consent page. Nothing chosen grants the least. */
+export interface ConsentChoice {
+  /** `generate` only when the user picked it; anything else is view-only. */
+  level?: "read" | "generate";
+  /** The employees box (Build 4.0 AC-API-04). It includes creating, as the page says. */
+  staff?: boolean;
+  /** MCP results without contents or links. */
+  metadataOnly?: boolean;
+}
+
+/**
+ * Build 6.2 AC-OAC-01 — the scopes an approval holds: never more than the app asked for, and of those only what the
+ * user chose. `read` (or nothing) is what an approval gives when no wider choice was made.
+ */
+export function grantedScopes(requested: readonly string[], choice: ConsentChoice): string[] {
+  const staff = choice.staff === true && requested.includes("staff");
+  const generate = requested.includes("generate") && (choice.level === "generate" || staff);
+  const out: string[] = requested.filter((s) => s === "read" || (s === "generate" && generate) || (s === "staff" && staff));
+  if (choice.metadataOnly === true) out.push(OAUTH_RESULTS_METADATA);
+  return out;
+}
+
 export const OAUTH_GRANT_TYPES = ["authorization_code", "refresh_token"] as const;
 export const OAUTH_RESPONSE_TYPES = ["code"] as const;
 
@@ -132,8 +161,9 @@ export function parseScopes(raw: string | null | undefined): OAuthScope[] {
   return OAUTH_SCOPES.filter((s) => want.has(s));
 }
 
+/** The `scope` text a client reads: the permissions only, never the app's own words kept beside them. */
 export function scopeText(scopes: string[]): string {
-  return scopes.join(" ");
+  return scopes.filter((s) => s !== OAUTH_RESULTS_METADATA).join(" ");
 }
 
 /** Scopes a client asked for that this app does not know — shown as "additional permission". */
@@ -234,5 +264,5 @@ export function authorizationServerMetadata(base: string): AuthorizationServerMe
 
 /** `Authorization: Bearer …` answers that point a client at the metadata document (RFC 9728 §5.1). */
 export function bearerChallenge(base: string, error: "missing_token" | "invalid_token"): string {
-  return `Bearer realm="muse4ai", error="${error}", resource_metadata="${base}/.well-known/oauth-protected-resource"`;
+  return `Bearer realm="muse4ai", error="${error}", scope="read", resource_metadata="${base}/.well-known/oauth-protected-resource"`;
 }

@@ -564,6 +564,8 @@ export interface OAuthClient {
   createdAt: number;
   lastUsedAt: number | null;
   activeTokens: number;
+  /** Build 6.2 — MCP results for this app hold status and identifiers only. */
+  metadataOnly: boolean;
 }
 
 export interface OAuthState {

@@ -500,6 +500,7 @@ function AppsCard({ api }: { api: ApiStatus }) {
                 </td>
                 <td className="py-2.5 pe-3">
                   <Pill tone={widestScope(c.scope) === "staff" ? "attention" : widestScope(c.scope) === "generate" ? "accent" : "neutral"}>{t(SCOPE_LABEL[widestScope(c.scope)])}</Pill>
+                  {c.metadataOnly && <div className="mt-1 text-xs text-ink-3">{t("Chỉ trả trạng thái qua MCP")}</div>}
                 </td>
                 <td className="py-2.5 pe-3 text-xs text-ink-2">{formatDateTime(c.createdAt)}</td>
                 <td className="py-2.5 pe-3 text-xs text-ink-2">{c.lastUsedAt ? formatDateTime(c.lastUsedAt) : t("Chưa dùng")}</td>

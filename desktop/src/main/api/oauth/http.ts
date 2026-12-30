@@ -63,6 +63,11 @@ const page = (locale: Locale, title: string, body: string, head = ""): string =>
   input:focus { outline: 2px solid #6c5ce7; outline-offset: 1px; }
   .grant { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 0; padding: 11px 12px; border: 1px solid #fed7aa; background: #fff7ed; border-radius: 11px; font-size: 13.5px; color: #7c2d12; cursor: pointer; }
   .grant input { width: 18px; height: 18px; flex: none; margin: 1px 0 0; padding: 0; letter-spacing: 0; accent-color: #6c5ce7; }
+  .pick { margin: 14px 0 0; padding: 0; border: 0; }
+  .pick legend { padding: 0; font-size: 13px; font-weight: 600; }
+  .opt { display: flex; gap: 10px; align-items: flex-start; margin: 8px 0 0; padding: 10px 12px; border: 1px solid #e6e8f0; border-radius: 11px; font-size: 13.5px; color: #2a2e3b; cursor: pointer; }
+  .opt input { width: 18px; height: 18px; flex: none; margin: 1px 0 0; padding: 0; letter-spacing: 0; accent-color: #6c5ce7; }
+  .opt small { display: block; margin-top: 3px; font-size: 12.5px; color: #6b7280; }
   .grant small { display: block; margin-top: 3px; font-size: 12.5px; color: #9a3412; }
   .hint { font-size: 12.5px; color: #6b7280; margin: 6px 0 0; }
   .btns { display: flex; gap: 10px; margin-top: 18px; }
@@ -79,7 +84,15 @@ const page = (locale: Locale, title: string, body: string, head = ""): string =>
 const shell = (locale: Locale, title: string, inner: string, head = ""): string =>
   page(locale, title, `${inner}<div class="foot"><span class="mark">Muse4AI</span> · ${esc(tl(locale, "Made by {name}", { name: "Andrew Babo" }))}</div>`, head);
 
-function consentHtml(locale: Locale, v: ConsentView, error: string | null, staffTicked = false): string {
+/** What the form held when it was sent, so a wrong code gives the page back as the user left it. */
+interface Chosen {
+  level?: string;
+  staff?: boolean;
+  metadataOnly?: boolean;
+}
+
+function consentHtml(locale: Locale, v: ConsentView, error: string | null, chosen: Chosen = {}): string {
+  const staffTicked = chosen.staff === true;
   const title = tl(locale, "Kết nối {client} với Muse4AI", { client: v.clientName });
   // Build 4.0 AC-API-04 — the permission that reaches the employees is never part of the plain list: the user grants
   // it with its own box (not ticked to begin with), so approving in a hurry gives the app everything else but that.
@@ -89,8 +102,21 @@ function consentHtml(locale: Locale, v: ConsentView, error: string | null, staff
     .join("");
   const staff = v.scopes.includes("staff")
     ? `<label class="grant"><input type="checkbox" id="grant_staff" name="grant_staff" value="1"${staffTicked ? " checked" : ""}>
-    <span><b>${esc(tl(locale, SCOPE_LABEL.staff))}</b><small>${esc(tl(locale, "Chỉ tích khi bạn tin ứng dụng này như chính mình. Không tích thì ứng dụng vẫn kết nối được, với các quyền còn lại."))}</small></span></label>`
+    <span><b>${esc(tl(locale, SCOPE_LABEL.staff))}</b><small>${esc(tl(locale, "Chỉ tích khi bạn tin ứng dụng này như chính mình. Không tích thì ứng dụng vẫn kết nối được, với các quyền còn lại."))}${v.scopes.includes("generate") ? ` ${esc(tl(locale, "Quyền này gồm cả quyền tạo."))}` : ""}</small></span></label>`
     : "";
+  // Build 6.2 AC-OAC-01 — an app that asks to create gets it only when the user picks it: neither choice is made for
+  // them, and the form cannot be sent until one is (a form sent without it grants viewing only).
+  const pick = (value: "read" | "generate", head: string, sub: string) =>
+    `<label class="opt"><input type="radio" name="grant_level" value="${value}" required${chosen.level === value ? " checked" : ""}>
+    <span><b>${esc(tl(locale, head))}</b><small>${esc(tl(locale, sub))}</small></span></label>`;
+  const level = v.scopes.includes("generate")
+    ? `<fieldset class="pick"><legend>${esc(tl(locale, "Bạn cho ứng dụng này làm gì?"))}</legend>
+    ${pick("read", "Chỉ xem", SCOPE_LABEL.read)}
+    ${pick("generate", "Xem và tạo", SCOPE_LABEL.generate)}</fieldset>`
+    : "";
+  // Build 6.2 AC-OAC-03 — offered to every app, whatever it may do.
+  const metadata = `<label class="opt"><input type="checkbox" id="grant_metadata" name="grant_metadata" value="1"${chosen.metadataOnly ? " checked" : ""}>
+    <span><b>${esc(tl(locale, "Chỉ trả trạng thái qua MCP"))}</b><small>${esc(tl(locale, "Kết quả gửi cho ứng dụng này chỉ gồm mã, trạng thái, loại, dung lượng và mã kiểm tra — không có link tải, ảnh xem trước, tên tệp, prompt, câu trả lời hay nội dung lỗi. Tệp vẫn nằm trong Muse4AI trên máy bạn."))}</small></span></label>`;
   const body = `<div class="tag">Muse4AI · MCP</div>
 <h1>${esc(title)}</h1>
 <p>${esc(tl(locale, "{client} muốn dùng Muse4AI theo tài khoản của bạn.", { client: v.clientName }))}</p>
@@ -101,7 +127,9 @@ function consentHtml(locale: Locale, v: ConsentView, error: string | null, staff
 ${error ? `<div class="warn">${esc(error)}</div>` : ""}
 <form method="post" action="/oauth/authorize">
   <input type="hidden" name="authorization_id" value="${esc(v.id)}">
+  ${level}
   ${staff}
+  ${metadata}
   <div class="code">
     <label for="pairing">${esc(tl(locale, "Mã xác nhận"))}</label>
     <input id="pairing" name="pairing" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"
@@ -199,7 +227,11 @@ export class OAuthHttp {
         // read before deciding: an answered request is no longer in the waiting list
         const asked = this.d.svc.pending().find((c) => c.id === id) ?? null;
         try {
-          const out = this.d.svc.decide(id, decision, form.pairing ?? null, locale, { staff: form.grant_staff === "1" });
+          const out = this.d.svc.decide(id, decision, form.pairing ?? null, locale, {
+            level: form.grant_level === "generate" ? "generate" : "read",
+            staff: form.grant_staff === "1",
+            metadataOnly: form.grant_metadata === "1",
+          });
           if (out.decision === "deny")
             return this.html(res, 200, messageHtml(locale, tl(locale, "Đã hủy kết nối"), tl(locale, "Không có quyền nào được cấp. Bạn có thể thử lại bất cứ lúc nào.")));
           return this.html(res, 200, returnHtml(locale, asked?.clientName ?? tl(locale, "ứng dụng"), out.redirect), HEADERS);
@@ -209,7 +241,7 @@ export class OAuthHttp {
             if (e.retryable) {
               const waiting = this.d.svc.pending().find((c) => c.id === id);
               if (waiting)
-                return this.html(res, 400, consentHtml(locale, waiting, tl(locale, "Mã chưa đúng — hãy xem lại cửa sổ Muse4AI rồi nhập lại."), form.grant_staff === "1"));
+                return this.html(res, 400, consentHtml(locale, waiting, tl(locale, "Mã chưa đúng — hãy xem lại cửa sổ Muse4AI rồi nhập lại."), { level: form.grant_level, staff: form.grant_staff === "1", metadataOnly: form.grant_metadata === "1" }));
             }
             return this.html(
               res,

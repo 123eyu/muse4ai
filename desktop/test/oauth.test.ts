@@ -109,7 +109,7 @@ describe("AC-OAS-01 — redirect URIs, PKCE and scopes are decided before anythi
     expect(pr.resource).toBe("https://muse.example/mcp"); // RFC 9728: the resource is the MCP endpoint itself
     expect(pr.authorization_servers).toEqual(["https://muse.example"]);
     expect(bearerChallenge("https://muse.example", "invalid_token")).toContain(
-      'error="invalid_token", resource_metadata="https://muse.example/.well-known/oauth-protected-resource"',
+      'error="invalid_token", scope="read", resource_metadata="https://muse.example/.well-known/oauth-protected-resource"',
     );
   });
 });
@@ -198,7 +198,7 @@ describe("AC-OAS-03 — the connection flow over HTTP", () => {
   }
 
   async function approve(rig: ApiRig, s: Awaited<ReturnType<typeof start>>) {
-    const out = await form(rig, "/oauth/authorize", { authorization_id: s.consentId, decision: "approve", pairing: s.pairing });
+    const out = await form(rig, "/oauth/authorize", { authorization_id: s.consentId, decision: "approve", pairing: s.pairing, grant_level: "generate" });
     expect(out.status).toBe(200);
     expect(out.headers.location).toBeUndefined();
     const loc = new URL(returnTarget(out.body.toString()));
@@ -219,7 +219,7 @@ describe("AC-OAS-03 — the connection flow over HTTP", () => {
     expect(page.headers["referrer-policy"]).toBe("same-origin");
     // the form itself may still only post back here
     expect(page.headers["content-security-policy"]).toContain("form-action 'self'");
-    const out = await form(rig, "/oauth/authorize", { authorization_id: s.consentId, decision: "approve", pairing: s.pairing });
+    const out = await form(rig, "/oauth/authorize", { authorization_id: s.consentId, decision: "approve", pairing: s.pairing, grant_level: "generate" });
     // Never a 302: Chromium applies `form-action 'self'` to redirects after a form post and blocked the hop to the app.
     expect(out.status).toBe(200);
     expect(out.headers.location).toBeUndefined();

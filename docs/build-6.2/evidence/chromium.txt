@@ -1,0 +1,25 @@
+
+> muse4ai@2.1.1-beta.5 test
+> vitest run --maxWorkers=2 test/oauth-choice-chromium.test.ts test/oauth-chromium-real.test.ts
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/dev-server/desktop[39m
+
+[90mstdout[2m | test/oauth-chromium-real.test.ts[2m > [22m[2mAC-OAU-01 — real Chromium on the consent page[2m > [22m[2mthe old header reproduces 403 origin_forbidden; the served header ends at the app's redirect with a code
+[22m[39mlegacy {"origin":"null","final":"http://127.0.0.1:37301/oauth/authorize","console":["Failed to load resource: the server responded with a status of 403 (Forbidden)"]} {"status":403,"code":"origin_forbidden"}
+
+[90mstdout[2m | test/oauth-chromium-real.test.ts[2m > [22m[2mAC-OAU-01 — real Chromium on the consent page[2m > [22m[2mthe old header reproduces 403 origin_forbidden; the served header ends at the app's redirect with a code
+[22m[39mfixed {"origin":"http://127.0.0.1:37301","final":"http://127.0.0.1:46151/cb?code=…&state=fixed","console":[]} {"status":200,"code":null}
+
+ [32m✓[39m test/oauth-chromium-real.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 4235[2mms[22m[39m
+   [32m✓[39m AC-OAU-01 — real Chromium on the consent page [2m(1)[22m
+     [33m[2m✓[22m[39m the old header reproduces 403 origin_forbidden; the served header ends at the app's redirect with a code[33m 4230[2mms[22m[39m
+ [32m✓[39m test/oauth-choice-chromium.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 4692[2mms[22m[39m
+   [33m[2m✓[22m[39m AC-OAC-04: Chromium chooses read and status-only, exchanges code, preserves chosen scope[33m 3502[2mms[22m[39m
+   [33m[2m✓[22m[39m AC-OAC-04: Chromium chooses generate and status-only, exchanges code, preserves chosen scope[33m 1188[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+[2m   Start at [22m 02:53:32
+[2m   Duration [22m 5.25s[2m (tests 91%, import 4%, transform 4%, setup 1%)[22m
+

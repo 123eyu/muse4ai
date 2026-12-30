@@ -249,6 +249,13 @@ export default {
   // Build 4.0 P6 — employees and tasks over REST/MCP (main/api/{staff,mcpStaff,server}.ts, shared/api/{scope,oauth}.ts)
   "Quản lý nhân viên": "Manage employees",
   "Quản lý nhân viên: đọc và sửa bộ nhớ, đổi tài khoản": "Manage employees: read and edit their memory, change their account",
+  // Build 6.2 — the choice of permission and status-only results on the consent page (main/api/oauth/http.ts)
+  "Bạn cho ứng dụng này làm gì?": "What may this app do?",
+  "Chỉ xem": "View only",
+  "Xem và tạo": "View and create",
+  "Quyền này gồm cả quyền tạo.": "This permission includes creating.",
+  "Chỉ trả trạng thái qua MCP": "Status only over MCP",
+  "Kết quả gửi cho ứng dụng này chỉ gồm mã, trạng thái, loại, dung lượng và mã kiểm tra — không có link tải, ảnh xem trước, tên tệp, prompt, câu trả lời hay nội dung lỗi. Tệp vẫn nằm trong Muse4AI trên máy bạn.": "Results sent to this app hold only identifiers, status, kind, size and checksum — no download links, previews, file names, prompts, answers or error texts. The files stay in Muse4AI on your computer.",
   "Chỉ tích khi bạn tin ứng dụng này như chính mình. Không tích thì ứng dụng vẫn kết nối được, với các quyền còn lại.":
     "Tick this only if you trust this app as you trust yourself. Without it the app still connects, with the other permissions.",
   "Khoá này không có quyền quản lý nhân viên — tạo khoá “Quản lý nhân viên”, hoặc kết nối lại ứng dụng và cho phép quyền đó":

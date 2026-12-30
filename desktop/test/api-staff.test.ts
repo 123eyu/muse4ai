@@ -575,7 +575,7 @@ describe("AC-API-04 the staff permission of a connected app (OAuth)", () => {
   }
   /** The user types the code and approves; the app swaps its code for tokens. */
   async function approve(s: Awaited<ReturnType<typeof begin>>, extra: Record<string, string> = {}) {
-    const out = await post("/oauth/authorize", { authorization_id: s.id, decision: "approve", pairing: s.pairing, ...extra });
+    const out = await post("/oauth/authorize", { authorization_id: s.id, decision: "approve", pairing: s.pairing, grant_level: "generate", ...extra });
     expect(out.status, out.body.toString().slice(0, 300)).toBe(200);
     const link = /<a class="ok" id="continue" href="([^"]+)">/.exec(out.body.toString());
     expect(link, "continue link").not.toBeNull();

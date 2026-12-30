@@ -90,6 +90,8 @@ export interface KeyCtx {
   scope: ApiScope;
   /** Set when the caller arrived with an OAuth access token instead of an API key (R136). */
   oauth?: boolean;
+  /** Build 6.2 AC-OAC-03 — the user set this connected app to status-only MCP results. */
+  metadataOnly?: boolean;
 }
 
 export interface ApiServiceDeps {

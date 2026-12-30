@@ -1,0 +1,2 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+[{"lang": "en", "faq": true, "errors": []}, {"lang": "vi", "faq": true, "errors": []}, {"lang": "zh", "faq": true, "errors": []}, {"lang": "ja", "faq": true, "errors": []}, {"lang": "ar", "faq": true, "errors": []}]

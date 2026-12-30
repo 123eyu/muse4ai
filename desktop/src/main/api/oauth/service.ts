@@ -21,6 +21,9 @@ import {
   scopeText,
   validRedirectUri,
   OAUTH_SCOPES,
+  OAUTH_RESULTS_METADATA,
+  grantedScopes,
+  type ConsentChoice,
   type OAuthScope,
 } from "../../../shared/api/oauth";
 import { tl, type Locale } from "../../../shared/i18n";
@@ -81,6 +84,8 @@ export interface ClientView {
   createdAt: number;
   lastUsedAt: number | null;
   activeTokens: number;
+  /** Build 6.2 — every approval this app holds is status-only. */
+  metadataOnly: boolean;
 }
 
 const GRANTS_ALLOWED = new Set(["authorization_code", "refresh_token"]);
@@ -215,8 +220,11 @@ export class OAuthService {
     decision: string,
     pairing: string | null,
     locale: Locale,
-    /** Build 4.0 AC-API-04 — `staff` is granted only when the user ticked its own box on the page. */
-    grant: { staff?: boolean } = {},
+    /**
+     * Build 4.0 AC-API-04 — `staff` is granted only when the user ticked its own box on the page. Build 6.2 AC-OAC-01 —
+     * creating is granted only when the user chose it; an approval with no choice is view-only.
+     */
+    grant: ConsentChoice = {},
   ): { redirect: string; decision: "approve" | "deny" } {
     const now = this.d.now();
     const consent = this.d.store.getConsent(consentId);
@@ -247,7 +255,7 @@ export class OAuthService {
     if (!this.d.store.decideConsent(consent.id, "approve", now)) bad(400, "invalid_request", "Yêu cầu kết nối này đã được trả lời");
     this.d.onChange?.();
     const code = opaque(32);
-    const granted = consent.scope.filter((s) => s !== "staff" || grant.staff === true);
+    const granted = grantedScopes(consent.scope, grant);
     this.d.store.insertCode({
       id: `ac_${opaque(10)}`,
       clientId: consent.clientId,
@@ -392,7 +400,7 @@ export class OAuthService {
     if (!row || row.revokedAt !== null) return null;
     const client = this.d.store.getClient(v.claims.client_id);
     if (!client || client.revokedAt !== null) return null;
-    return { id: client.id, name: client.name, scope: apiScopeOf(row.scope), oauth: true };
+    return { id: client.id, name: client.name, scope: apiScopeOf(row.scope), oauth: true, metadataOnly: row.scope.includes(OAUTH_RESULTS_METADATA) };
   }
 
   /**
@@ -434,6 +442,7 @@ export class OAuthService {
         createdAt: c.createdAt,
         lastUsedAt: c.lastUsedAt,
         activeTokens: live.length,
+        metadataOnly: live.every((t2) => t2.scope.includes(OAUTH_RESULTS_METADATA)),
       });
     }
     return out;

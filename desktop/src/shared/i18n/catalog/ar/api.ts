@@ -233,6 +233,13 @@ export default {
   "ứng dụng": "التطبيق",
   "Quản lý nhân viên": "إدارة الموظفين",
   "Quản lý nhân viên: đọc và sửa bộ nhớ, đổi tài khoản": "إدارة الموظفين: قراءة ذاكرتهم وتحريرها، وتغيير حسابهم",
+  // Build 6.2 — the choice of permission and status-only results on the consent page (main/api/oauth/http.ts)
+  "Bạn cho ứng dụng này làm gì?": "ما الذي تسمح به لهذا التطبيق؟",
+  "Chỉ xem": "عرض فقط",
+  "Xem và tạo": "عرض وإنشاء",
+  "Quyền này gồm cả quyền tạo.": "تشمل هذه الصلاحية الإنشاء أيضًا.",
+  "Chỉ trả trạng thái qua MCP": "الحالة فقط عبر MCP",
+  "Kết quả gửi cho ứng dụng này chỉ gồm mã, trạng thái, loại, dung lượng và mã kiểm tra — không có link tải, ảnh xem trước, tên tệp, prompt, câu trả lời hay nội dung lỗi. Tệp vẫn nằm trong Muse4AI trên máy bạn.": "النتائج المرسلة إلى هذا التطبيق تتضمن المعرّفات والحالة والنوع والحجم ورمز التحقق فقط — دون روابط تنزيل أو معاينات أو أسماء ملفات أو موجّهات أو إجابات أو نصوص أخطاء. تبقى الملفات في Muse4AI على حاسوبك.",
   "Chỉ tích khi bạn tin ứng dụng này như chính mình. Không tích thì ứng dụng vẫn kết nối được, với các quyền còn lại.": "لا تضع علامة هنا إلا إذا كنت تثق بهذا التطبيق كما تثق بنفسك. دونها ما زال التطبيق يتصل، بالصلاحيات الأخرى.",
   "Khoá này không có quyền quản lý nhân viên — tạo khoá “Quản lý nhân viên”, hoặc kết nối lại ứng dụng và cho phép quyền đó": "لا يجوز لهذا المفتاح إدارة الموظفين — أنشئ مفتاح «إدارة الموظفين»، أو صل التطبيق مجددًا واسمح بتلك الصلاحية",
   "Khoá này đã có {API_OPEN_TASKS_PER_KEY} việc chưa xong — chờ bớt rồi giao tiếp": "لهذا المفتاح بالفعل مهام غير منتهية بعدد: {API_OPEN_TASKS_PER_KEY} — انتظر انتهاء بعضها قبل إعطاء المزيد",
