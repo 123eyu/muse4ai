@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { isIP } from "node:net";
 import { createHash } from "node:crypto";
 import { app, BrowserWindow, net, session, type Session, type WebContents } from "electron";
 import { CHROME_UA, MUSE, TEXT } from "./adapter/muse/selectors";
@@ -53,6 +54,7 @@ const VIBES_BLOCK_URLS = ["*://vibes.ai/*", "*://*.vibes.ai/*"];
 const PROXY_TEST_TIMEOUT_MS = 15_000;
 const PROXY_EXIT_IP_TIMEOUT_MS = 3_000;
 const PROXY_EXIT_IP_CACHE_TTL_MS = 5 * 60_000;
+const PROXY_EXIT_IP_BODY_MAX_BYTES = 64 * 1024;
 
 interface ProxyExitIp {
   ip: string;
@@ -755,9 +757,16 @@ export class AccountManager implements AccountUi {
   ): Promise<{ statusCode: number; body: string }> {
     return new Promise((resolve, reject) => {
       const req = net.request({ url, session: s, useSessionCookies: false });
+      let finished = false;
+      const fail = (error: Error) => {
+        if (finished) return;
+        finished = true;
+        clearTimeout(timer);
+        reject(error);
+      };
       const timer = setTimeout(() => {
+        fail(new Error(timeoutMessage));
         req.abort();
-        reject(new Error(timeoutMessage));
       }, timeoutMs);
       req.on("login", (authInfo, cb) => {
         if (authInfo.isProxy && creds.username && creds.password) cb(creds.username, creds.password);
@@ -765,16 +774,27 @@ export class AccountManager implements AccountUi {
       });
       req.on("response", (res) => {
         let body = "";
-        res.on("data", (chunk) => (body += chunk.toString()));
+        let bytes = 0;
+        res.on("data", (chunk) => {
+          // Muse's page content is not needed for reachability and must never be retained here.
+          if (finished || url !== MUSE.ipCheck) return;
+          bytes += chunk.length;
+          if (bytes > PROXY_EXIT_IP_BODY_MAX_BYTES) {
+            fail(new Error("Không đọc được IP ra"));
+            req.abort();
+            return;
+          }
+          body += chunk.toString();
+        });
         res.on("end", () => {
+          if (finished) return;
+          finished = true;
           clearTimeout(timer);
           resolve({ statusCode: res.statusCode, body });
         });
+        res.on("error", fail);
       });
-      req.on("error", (error) => {
-        clearTimeout(timer);
-        reject(error);
-      });
+      req.on("error", fail);
       req.end();
     });
   }
@@ -809,10 +829,10 @@ export class AccountManager implements AccountUi {
       if (statusCode !== 200) return null;
       try {
         const result = JSON.parse(body) as { ip?: unknown; country?: unknown };
-        if (typeof result.ip !== "string" || !result.ip) return null;
+        if (typeof result.ip !== "string" || isIP(result.ip) === 0) return null;
         const value = {
           ip: result.ip,
-          country: typeof result.country === "string" ? result.country : null,
+          country: typeof result.country === "string" && /^[A-Z]{2}$/.test(result.country) ? result.country : null,
         };
         this.proxyExitIpCache.set(key, { value, expiresAt: Date.now() + PROXY_EXIT_IP_CACHE_TTL_MS });
         return value;

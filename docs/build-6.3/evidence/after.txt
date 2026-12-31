@@ -1,0 +1,25 @@
+
+> muse4ai@2.1.1-beta.5 test
+> vitest run --maxWorkers=2 test/accounts-proxy.test.ts test/coordinator.test.ts
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/dev-server/desktop[39m
+
+ [32m✓[39m test/accounts-proxy.test.ts [2m([22m[2m25 tests[22m[2m)[22m[32m 235[2mms[22m[39m
+ [32m✓[39m test/coordinator.test.ts [2m([22m[2m34 tests[22m[2m)[22m[33m 29654[2mms[22m[39m
+   [32m✓[39m happy path + media pipeline [2m(4)[22m
+     [33m[2m✓[22m[39m AC-JOB-05: download fails twice then succeeds → completed, not resubmitted, 3 download attempts[33m 20053[2mms[22m[39m
+     [33m[2m✓[22m[39m AC-JOB-07: HTML saved as .mp4 is never completed → download_retry[33m 5064[2mms[22m[39m
+   [32m✓[39m errors and recovery [2m(9)[22m
+     [33m[2m✓[22m[39m AC-GEN-09: content refused → failed, never resent, never moved to another account[33m 368[2mms[22m[39m
+   [32m✓[39m batches [2m(5)[22m
+     [33m[2m✓[22m[39m AC-BAT-03: pause holds waiting jobs; jobs already generating finish[33m 366[2mms[22m[39m
+     [33m[2m✓[22m[39m AC-APP-04 (logic): a finished batch notifies exactly once[33m 381[2mms[22m[39m
+   [32m✓[39m accounts and proxies [2m(13)[22m
+     [33m[2m✓[22m[39m AC-ACC-05: takeover after the current job; no new work until handed back[33m 656[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[32m59 passed[39m[22m[90m (59)[39m
+[2m   Start at [22m 07:59:43
+[2m   Duration [22m 30.39s[2m (tests 97%, transform 2%, import 1%)[22m
+

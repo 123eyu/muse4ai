@@ -361,4 +361,70 @@ describe("account proxy connectivity test", () => {
     await expect(current.adapter("account-test").exitIp()).resolves.toEqual({ ip: null, country: null });
     expect(mockState.requests.map(({ url }) => url)).toEqual(["https://muse.ai/", "https://ipinfo.io/json"]);
   });
+
+  for (const statusCode of [400, 401, 404, 429]) {
+    it(`AC-PX63-01: Muse HTTP ${statusCode} is not a healthy proxy`, async () => {
+      mockState.fixtures.push({ statusCode, body: "unavailable" }, { statusCode, body: "unavailable" });
+      const current = accountManager();
+      await expect(current.testProxy(proxy)).resolves.toMatchObject({ ok: false });
+      await expect(current.adapter("account-one").exitIp()).rejects.toThrow(`HTTP ${statusCode}`);
+      expect(mockState.requests.map(({ url }) => url)).toEqual(["https://muse.ai/", "https://muse.ai/"]);
+    });
+  }
+
+  for (const ip of ["not-an-ip", "203.0.113.999", "https://example.invalid/payload"]) {
+    it(`AC-PX63-02: does not cache invalid IP metadata (${ip})`, async () => {
+      mockState.fixtures.push(
+        { statusCode: 200, body: "" },
+        { statusCode: 200, body: JSON.stringify({ ip, country: "US" }) },
+        { statusCode: 200, body: "" },
+        { statusCode: 200, body: '{"ip":"203.0.113.4","country":"US"}' },
+      );
+      const current = accountManager();
+      const first = await current.testProxy(proxy);
+      expect(first.ok).toBe(true);
+      expect(first.ip).toBeUndefined();
+      await expect(current.testProxy(proxy)).resolves.toMatchObject({ ip: "203.0.113.4" });
+      expect(mockState.requests.filter(({ url }) => url === "https://ipinfo.io/json")).toHaveLength(2);
+    });
+  }
+
+  it("AC-PX63-02: accepts IPv6 but not free text as a country code", async () => {
+    mockState.fixtures.push(
+      { statusCode: 200, body: "" },
+      { statusCode: 200, body: '{"ip":"2001:db8::1","country":"advertisement"}' },
+    );
+    await expect(accountManager().testProxy(proxy)).resolves.toMatchObject({ ok: true, ip: "2001:db8::1", country: null });
+  });
+
+  it("AC-PX63-02: aborts oversized IPinfo metadata without failing Muse health", async () => {
+    mockState.fixtures.push(
+      { statusCode: 200, body: "" },
+      { statusCode: 200, body: JSON.stringify({ ip: "203.0.113.4", country: "US", padding: "x".repeat(64 * 1024) }) },
+    );
+    const result = await accountManager().testProxy(proxy);
+    expect(result.ok).toBe(true);
+    expect(result.ip).toBeUndefined();
+    expect(mockState.requests.find(({ url }) => url === "https://ipinfo.io/json")?.abort).toHaveBeenCalledOnce();
+  });
+
+  it("AC-PX63-02: a late response after timeout does not replace the next lookup", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    mockState.fixtures.push(
+      { statusCode: 200, body: "" },
+      { statusCode: 200, body: '{"ip":"203.0.113.4","country":"US"}', hold: true },
+      { statusCode: 200, body: "" },
+      { statusCode: 200, body: '{"ip":"203.0.113.5","country":"CA"}' },
+      { statusCode: 200, body: "" },
+    );
+    const current = accountManager();
+    const first = current.testProxy(proxy);
+    await vi.waitFor(() => expect(mockState.pendingResponses).toHaveLength(1));
+    await vi.advanceTimersByTimeAsync(3_000);
+    await expect(first).resolves.toMatchObject({ ok: true });
+    await expect(current.testProxy(proxy)).resolves.toMatchObject({ ip: "203.0.113.5" });
+    for (const respond of mockState.pendingResponses.splice(0)) respond();
+    await expect(current.testProxy(proxy)).resolves.toMatchObject({ ip: "203.0.113.5", country: "CA" });
+    expect(mockState.requests.filter(({ url }) => url === "https://ipinfo.io/json")).toHaveLength(2);
+  });
 });

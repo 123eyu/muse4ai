@@ -1,0 +1,143 @@
+
+> muse4ai@2.1.1-beta.5 test
+> vitest run --maxWorkers=2 test/accounts-proxy.test.ts
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/dev-server/desktop[39m
+
+ [31m❯[39m test/accounts-proxy.test.ts [2m([22m[2m25 tests[22m[2m | [22m[31m5 failed[39m[2m)[22m[32m 239[2mms[22m[39m
+   [31m❯[39m account proxy connectivity test [2m(25)[22m
+     [32m✓[39m uses the account proxy for Muse and passes when the optional IP lookup is rate-limited[32m 5[2mms[22m[39m
+     [32m✓[39m keeps Muse HTTP failures distinct and skips the optional IP lookup[32m 2[2mms[22m[39m
+     [32m✓[39m treats a Muse 403 response as a failed proxy health check[32m 1[2mms[22m[39m
+     [32m✓[39m reports proxy authentication failures returned by Muse[32m 1[2mms[22m[39m
+     [32m✓[39m retains exit IP details when the optional lookup succeeds[32m 1[2mms[22m[39m
+     [32m✓[39m caches successful exit IP details for repeated checks[32m 1[2mms[22m[39m
+     [32m✓[39m refreshes successful exit IP details after the cache TTL[32m 3[2mms[22m[39m
+     [32m✓[39m shares one in-flight exit IP lookup between concurrent checks[32m 52[2mms[22m[39m
+     [32m✓[39m does not cache an unavailable lookup and recovers on the next test[32m 1[2mms[22m[39m
+     [32m✓[39m keeps Muse healthy when IPinfo returns HTTP 500[32m 1[2mms[22m[39m
+     [32m✓[39m keeps Muse healthy and aborts an IPinfo request that times out[32m 53[2mms[22m[39m
+     [32m✓[39m coalesces one exit IP request for two accounts sharing the same proxy[32m 52[2mms[22m[39m
+     [32m✓[39m keeps cached exit IP details isolated by proxy configuration[32m 1[2mms[22m[39m
+     [32m✓[39m reports connection errors from the Muse request[32m 1[2mms[22m[39m
+     [32m✓[39m treats an unavailable IPinfo lookup as missing account metadata when Muse is reachable[32m 0[2mms[22m[39m
+     [32m✓[39m AC-PX63-01: Muse HTTP 400 is not a healthy proxy[32m 0[2mms[22m[39m
+     [32m✓[39m AC-PX63-01: Muse HTTP 401 is not a healthy proxy[32m 0[2mms[22m[39m
+     [32m✓[39m AC-PX63-01: Muse HTTP 404 is not a healthy proxy[32m 0[2mms[22m[39m
+     [32m✓[39m AC-PX63-01: Muse HTTP 429 is not a healthy proxy[32m 0[2mms[22m[39m
+[31m     [31m×[31m AC-PX63-02: does not cache invalid IP metadata (not-an-ip)[39m[32m 4[2mms[22m[39m
+[31m     [31m×[31m AC-PX63-02: does not cache invalid IP metadata (203.0.113.999)[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m AC-PX63-02: does not cache invalid IP metadata (https://example.invalid/payload)[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m AC-PX63-02: accepts IPv6 but not free text as a country code[39m[32m 3[2mms[22m[39m
+[31m     [31m×[31m AC-PX63-02: aborts oversized IPinfo metadata without failing Muse health[39m[32m 1[2mms[22m[39m
+     [32m✓[39m AC-PX63-02: a late response after timeout does not replace the next lookup[32m 52[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 5 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m test/accounts-proxy.test.ts[2m > [22maccount proxy connectivity test[2m > [22mAC-PX63-02: does not cache invalid IP metadata (not-an-ip)
+[31m[1mAssertionError[22m: expected 'not-an-ip' to be undefined[39m
+
+[32m- Expected:[39m
+undefined
+
+[31m+ Received:[39m
+"not-an-ip"
+
+[36m [2m❯[22m test/accounts-proxy.test.ts:[2m384:24[22m[39m
+    [90m382|[39m       [35mconst[39m first [33m=[39m [35mawait[39m current[33m.[39m[34mtestProxy[39m(proxy)[33m;[39m
+    [90m383|[39m       [34mexpect[39m(first[33m.[39mok)[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m384|[39m       [34mexpect[39m(first[33m.[39mip)[33m.[39m[34mtoBeUndefined[39m()[33m;[39m
+    [90m   |[39m                        [31m^[39m
+    [90m385|[39m       await expect(current.testProxy(proxy)).resolves.toMatchObject({ …
+    [90m386|[39m       expect(mockState.requests.filter(({ url }) => url === "https://i…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/accounts-proxy.test.ts[2m > [22maccount proxy connectivity test[2m > [22mAC-PX63-02: does not cache invalid IP metadata (203.0.113.999)
+[31m[1mAssertionError[22m: expected '203.0.113.999' to be undefined[39m
+
+[32m- Expected:[39m
+undefined
+
+[31m+ Received:[39m
+"203.0.113.999"
+
+[36m [2m❯[22m test/accounts-proxy.test.ts:[2m384:24[22m[39m
+    [90m382|[39m       [35mconst[39m first [33m=[39m [35mawait[39m current[33m.[39m[34mtestProxy[39m(proxy)[33m;[39m
+    [90m383|[39m       [34mexpect[39m(first[33m.[39mok)[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m384|[39m       [34mexpect[39m(first[33m.[39mip)[33m.[39m[34mtoBeUndefined[39m()[33m;[39m
+    [90m   |[39m                        [31m^[39m
+    [90m385|[39m       await expect(current.testProxy(proxy)).resolves.toMatchObject({ …
+    [90m386|[39m       expect(mockState.requests.filter(({ url }) => url === "https://i…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/accounts-proxy.test.ts[2m > [22maccount proxy connectivity test[2m > [22mAC-PX63-02: does not cache invalid IP metadata (https://example.invalid/payload)
+[31m[1mAssertionError[22m: expected 'https://example.invalid/payload' to be undefined[39m
+
+[32m- Expected:[39m
+undefined
+
+[31m+ Received:[39m
+"https://example.invalid/payload"
+
+[36m [2m❯[22m test/accounts-proxy.test.ts:[2m384:24[22m[39m
+    [90m382|[39m       [35mconst[39m first [33m=[39m [35mawait[39m current[33m.[39m[34mtestProxy[39m(proxy)[33m;[39m
+    [90m383|[39m       [34mexpect[39m(first[33m.[39mok)[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m384|[39m       [34mexpect[39m(first[33m.[39mip)[33m.[39m[34mtoBeUndefined[39m()[33m;[39m
+    [90m   |[39m                        [31m^[39m
+    [90m385|[39m       await expect(current.testProxy(proxy)).resolves.toMatchObject({ …
+    [90m386|[39m       expect(mockState.requests.filter(({ url }) => url === "https://i…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/accounts-proxy.test.ts[2m > [22maccount proxy connectivity test[2m > [22mAC-PX63-02: accepts IPv6 but not free text as a country code
+[31m[1mAssertionError[22m: expected { ok: true, ip: '2001:db8::1', …(2) } to match object { ok: true, ip: '2001:db8::1', …(1) }
+(1 matching property omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "country": null,[39m
+[31m+   "country": "advertisement",[39m
+[2m    "ip": "2001:db8::1",[22m
+[2m    "ok": true,[22m
+[2m  }[22m
+
+[36m [2m❯[22m test/accounts-proxy.test.ts:[2m395:52[22m[39m
+    [90m393|[39m       { statusCode: 200, body: '{"ip":"2001:db8::1","country":"adverti…
+    [90m394|[39m     )[33m;[39m
+    [90m395|[39m     await expect(accountManager().testProxy(proxy)).resolves.toMatchOb…
+    [90m   |[39m                                                    [31m^[39m
+    [90m396|[39m   })[33m;[39m
+    [90m397|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/accounts-proxy.test.ts[2m > [22maccount proxy connectivity test[2m > [22mAC-PX63-02: aborts oversized IPinfo metadata without failing Muse health
+[31m[1mAssertionError[22m: expected '203.0.113.4' to be undefined[39m
+
+[32m- Expected:[39m
+undefined
+
+[31m+ Received:[39m
+"203.0.113.4"
+
+[36m [2m❯[22m test/accounts-proxy.test.ts:[2m405:23[22m[39m
+    [90m403|[39m     [35mconst[39m result [33m=[39m [35mawait[39m [34maccountManager[39m()[33m.[39m[34mtestProxy[39m(proxy)[33m;[39m
+    [90m404|[39m     [34mexpect[39m(result[33m.[39mok)[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m405|[39m     [34mexpect[39m(result[33m.[39mip)[33m.[39m[34mtoBeUndefined[39m()[33m;[39m
+    [90m   |[39m                       [31m^[39m
+    [90m406|[39m     expect(mockState.requests.find(({ url }) => url === "https://ipinf…
+    [90m407|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m5 failed[39m[22m[2m | [22m[1m[32m20 passed[39m[22m[90m (25)[39m
+[2m   Start at [22m 07:59:12
+[2m   Duration [22m 1.13s[2m (transform 62%, tests 25%, setup 7%, import 6%)[22m
+
