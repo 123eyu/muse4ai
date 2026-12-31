@@ -1,0 +1,81 @@
+{
+  "merge": {
+    "number": 48,
+    "state": "closed",
+    "merged": true,
+    "merge_commit_sha": "f0707282b551e875e525c730802202e63cd2511c",
+    "author": "AngelaHelloKittyBaby",
+    "head": "3ce16536092ab0ebc4e7bf5a0f13048371cc6204"
+  },
+  "issues": [
+    {
+      "number": 47,
+      "state": "closed",
+      "state_reason": null
+    },
+    {
+      "number": 46,
+      "state": "closed",
+      "state_reason": "completed"
+    },
+    {
+      "number": 44,
+      "state": "open",
+      "state_reason": null
+    }
+  ],
+  "comments": {
+    "47": [
+      {
+        "id": 8248283250,
+        "url": "https://github.com/andrew-babo/muse4ai/pull/47#issuecomment-8248283250"
+      }
+    ],
+    "48": [
+      {
+        "id": 8248283489,
+        "url": "https://github.com/andrew-babo/muse4ai/pull/48#issuecomment-8248283489"
+      }
+    ],
+    "46": [
+      {
+        "id": 8248283707,
+        "url": "https://github.com/andrew-babo/muse4ai/issues/46#issuecomment-8248283707"
+      }
+    ]
+  },
+  "old_pr_ci": {
+    "id": 52813322221,
+    "name": "Windows EXE",
+    "status": "completed",
+    "conclusion": "success",
+    "run_attempt": 3,
+    "jobs": [
+      {
+        "name": "macOS zip (Apple silicon, experimental)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "macOS tunnel helper (cloudflared, Apple silicon)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "package",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Linux tar.gz",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "release",
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ]
+  }
+}

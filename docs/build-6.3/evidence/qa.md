@@ -15,5 +15,5 @@ Nguồn local sau PR #48 (78fbedfd) + phần sửa riêng. Linux/Node, Electron 
 - Workflow PR 52813322221 attempt 3: Windows, Linux, Mac zip và Mac tunnel helper đều success. Release skipped vì đây không phải tag.
 - Không tag, không thay beta.5 đã phát hành.
 
-## Đang chờ
-Toàn bộ desktop/web/typecheck trên nguồn sửa riêng; mirror + Audit follow-up; bình luận/đóng #47. #46 tự đóng completed do PR.
+## Chốt kiểm
+Toàn bộ desktop/web/typecheck và Audit follow-up đã đạt (checks.md, github-audit.json). Mirror 95fd7389d9 read-back 848 tệp đạt; #47 đã đóng superseded, #46 completed; đã bình luận cả #47/#48/#46. Xem github-items.json và mirror.txt.

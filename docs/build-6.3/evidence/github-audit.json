@@ -1,0 +1,17 @@
+{
+  "sha": "95fd7389d9b7b01da5fa469a803ec7193bd7cadf",
+  "runs": [
+    {
+      "id": 52927843957,
+      "name": "Windows EXE",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 52927843873,
+      "name": "Audit",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ]
+}
