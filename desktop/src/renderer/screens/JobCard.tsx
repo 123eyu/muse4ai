@@ -2,6 +2,7 @@ import { AlertTriangle, ArrowRightToLine, Copy, ExternalLink, Film, FolderOpen, 
 import { memo, useState } from "react";
 import { ERROR_HINT } from "@shared/jobMachine";
 import { taskCodeOfTurnRequest } from "@shared/employee/tasks";
+import { ROTATION_NOTES } from "@shared/employee/accounts";
 import { queuedWaitLabel } from "@shared/execution";
 import { formatElapsed, formatTime } from "@shared/format";
 import type { Account, Asset } from "@shared/types";
@@ -15,7 +16,7 @@ import { useNow } from "../lib/hooks";
 import type { JobItem } from "../lib/jobs";
 import { navigate } from "../lib/router";
 import { pushToast, setState, useUi } from "../lib/store";
-import { cx, jobLabel, jobPhase, JOB_TONE, PHASES, thumbUrl, uid } from "../lib/ui";
+import { cx, jobLabel, jobPhase, JOB_TONE, museAccountLine, PHASES, thumbUrl, uid } from "../lib/ui";
 import { openChain, openExtend } from "./Extend";
 import { ChatAnswer, continueConversation, copyText, OpenTaskButton } from "./ChatResult";
 import { t } from "@shared/i18n";
@@ -118,6 +119,26 @@ function Progress({ job }: { job: JobItem }) {
   );
 }
 
+/** A queued Auto job needs a visible reason and a way out, without opening the task details to discover it. */
+function RotationNotice({ job }: { job: JobItem }) {
+  const accounts = useUi((s) => s.snap?.accounts ?? []);
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-3 rounded-md bg-attention-soft px-4 py-3" role="status">
+      <div className="min-w-0 flex-1 basis-[240px] text-sm text-ink">
+        {accounts.some((a) => a.state === "ready") && <strong className="mb-1 block font-semibold">{t("Có tài khoản sẵn sàng nhưng Tự động chưa thể bắt đầu.")}</strong>}
+        <span>{t(job.errorMessage!)}</span>
+      </div>
+      {accounts.length > 0 && <Menu
+        label={t("Đổi tài khoản")}
+        width={300}
+        items={accounts.map((a) => ({ label: a.alias, detail: museAccountLine(a), onSelect: () => void act("job.changeAccount", { jobId: job.id, accountPref: a.id }) }))}
+        trigger={(p) => <Button size="sm" {...p}>{t("Đổi tài khoản")}</Button>}
+      />}
+      <Button size="sm" variant="quiet" onClick={() => navigate("/accounts")}>{t("Mở Tài khoản")}</Button>
+    </div>
+  );
+}
+
 export function recreate(job: JobItem) {
   // A chat is asked again in a new conversation (R85); its attachments are reused as they were.
   if (job.kind === "chat") return act("chat.create", { prompt: job.prompt, referenceIds: job.referenceIds, accountPref: job.accountPref, clientRequestId: uid() }, t("Đã thêm câu hỏi vào hàng chờ"));
@@ -201,6 +222,7 @@ export const JobCard = memo(function JobCard({ job, account }: { job: JobItem; a
       </header>
       <div className="mt-3 ps-[52px]">
         {inProgress && <Progress job={job} />}
+        {job.state === "queued" && job.accountPref === "auto" && !job.boundAccountId && job.errorMessage && ROTATION_NOTES.has(job.errorMessage) && <RotationNotice job={job} />}
         {job.state === "completed" && !chat && <Media job={job} />}
         {job.state === "completed" && chat && (
           <div className="flex flex-col gap-3">
