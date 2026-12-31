@@ -282,4 +282,8 @@ export default {
   "Vẫn dùng {alias} để tạo ảnh/video": "الاستمرار في استخدام {alias} للصور/الفيديو",
   "Vẫn dùng để tạo ảnh/video khi đã gắn nhân viên": "الاستمرار في استخدامه للصور/الفيديو بعد ربطه بموظف",
   "Không tích: khi được gắn cho một nhân viên, tài khoản chỉ làm việc của nhân viên đó.": "دون تحديد: عند ربطه بموظف، لا ينفّذ الحساب إلا مهام ذلك الموظف.",
+  "Dành riêng cho nhân viên — Tự động bỏ qua": "محجوز لموظف — يتخطاه التوزيع التلقائي",
+  "Nhân viên còn việc chưa xong — Tự động tạm bỏ qua": "لدى الموظف مهام غير منتهية — يتخطاه التوزيع التلقائي مؤقتًا",
+  "Tài khoản của nhân viên — Hỏi đáp tự động bỏ qua": "حساب موظف — تتخطاه الدردشة التلقائية",
+  "Chọn đích danh tài khoản hoặc kiểm tra tuỳ chọn tạo ảnh/video và việc chưa xong của nhân viên.": "اختر حسابًا بعينه، أو تحقّق من إعداد توزيع أعمال الصور والفيديو ومهام الموظف غير المنتهية.",
 } satisfies Catalog;

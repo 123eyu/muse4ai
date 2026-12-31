@@ -315,6 +315,10 @@ const staffUi: Catalog = {
   "Vẫn dùng {alias} để tạo ảnh/video": "仍用 {alias} 生成图片/视频",
   "Vẫn dùng để tạo ảnh/video khi đã gắn nhân viên": "绑定员工后仍用于生成图片/视频",
   "Không tích: khi được gắn cho một nhân viên, tài khoản chỉ làm việc của nhân viên đó.": "不勾选：绑定给一名员工后，该账号只做那名员工的任务。",
+  "Dành riêng cho nhân viên — Tự động bỏ qua": "已为员工保留，自动分配跳过",
+  "Nhân viên còn việc chưa xong — Tự động tạm bỏ qua": "员工有未结束任务，自动分配暂时跳过",
+  "Tài khoản của nhân viên — Hỏi đáp tự động bỏ qua": "员工账号，自动问答分配跳过",
+  "Chọn đích danh tài khoản hoặc kiểm tra tuỳ chọn tạo ảnh/video và việc chưa xong của nhân viên.": "请手动选择账号，或检查账号的图片/视频分配设置及员工的未结束任务。",
 };
 
 export default staffUi;

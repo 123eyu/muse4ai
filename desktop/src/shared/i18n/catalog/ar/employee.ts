@@ -34,7 +34,7 @@ export default {
   "Trên tài khoản đích có thư mục trùng tên với tệp cần ghi": "في الحساب المستهدف مجلد بالاسم نفسه لملف يراد كتابته",
   "Hồ sơ có tệp trùng tên với thư mục": "في ملف التعريف ملف بالاسم نفسه لمجلد",
   "Trên tài khoản đích có tệp trùng tên với thư mục cần tạo": "في الحساب المستهدف ملف بالاسم نفسه لمجلد يراد إنشاؤه",
-  "Không còn tài khoản nào dành cho tạo ảnh/video": "لم يتبقَّ حساب لإنشاء الصور والفيديو",
+  "Không còn tài khoản nào dành cho tạo ảnh/video": "كل الحسابات محجوزة حاليًا للموظفين — يجب أن تنتظر أعمال الصور والفيديو التلقائية",
   "Thao tác không được phép trên hồ sơ": "هذه العملية غير مسموحة على ملف التعريف",
   "Dữ liệu ghi không hợp lệ": "البيانات المراد كتابتها غير صالحة",
   "Thiếu thư mục cha": "المجلد الأب مفقود",

@@ -316,6 +316,10 @@ const staffUi: Catalog = {
   "Vẫn dùng {alias} để tạo ảnh/video": "Still use {alias} for images/video",
   "Vẫn dùng để tạo ảnh/video khi đã gắn nhân viên": "Still use for images/video once attached to an employee",
   "Không tích: khi được gắn cho một nhân viên, tài khoản chỉ làm việc của nhân viên đó.": "Unticked: once attached to an employee, the account only does that employee's tasks.",
+  "Dành riêng cho nhân viên — Tự động bỏ qua": "Reserved for an employee — skipped by Auto",
+  "Nhân viên còn việc chưa xong — Tự động tạm bỏ qua": "Employee has unfinished tasks — temporarily skipped by Auto",
+  "Tài khoản của nhân viên — Hỏi đáp tự động bỏ qua": "Employee account — skipped by automatic Chat",
+  "Chọn đích danh tài khoản hoặc kiểm tra tuỳ chọn tạo ảnh/video và việc chưa xong của nhân viên.": "Select an account explicitly, or check its image/video rotation setting and the employee's unfinished tasks.",
 };
 
 export default staffUi;
