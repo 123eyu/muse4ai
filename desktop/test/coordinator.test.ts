@@ -195,6 +195,28 @@ describe("errors and recovery", () => {
     expect(h.repo.queryJobs({}).total).toBe(1);
   });
 
+  it("a retry after an ambiguous reconcile reconciles again instead of freezing in submitting", async () => {
+    const prompt = "Một tách cà phê trên bàn gỗ";
+    const history = new Map<string, string>(); // first round: this turn is not in Muse's history yet
+    h = makeHarness({ cfg: () => ({ history }) });
+    const [A] = await seedAccounts(h, ["Mây"]);
+    const [id] = h.coord.createJobs(textJob(prompt));
+    h.repo.updateJob(id, { state: "submitting", accountId: A, submitIntentAt: h.clock.t }, h.clock.t);
+    h.coord.recover();
+    await settle(h);
+    expect(job(h, id).state).toBe("needs_review"); // reconciled once, nothing found
+
+    // The user retries; this turn is in the history now, and its reply is lost again.
+    history.set(prompt, "thread-2");
+    h.coord.resolveReview(id, "resend");
+    expect(job(h, id).state).toBe("queued");
+    h.repo.updateJob(id, { state: "submitting", accountId: A, submitIntentAt: h.clock.t }, h.clock.t);
+    await settle(h);
+
+    expect(job(h, id).remoteRef).toBe("thread-2");
+    expect(job(h, id).state).toBe("completed");
+  });
+
   it("AC-JOB-04: 100 confirmed jobs survive a hard stop", async () => {
     h = makeHarness();
     for (let i = 0; i < 100; i++) h.coord.createJobs(textJob(`p${i}`));
