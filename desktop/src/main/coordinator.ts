@@ -2897,7 +2897,11 @@ export class Coordinator {
     if (!acc.proxyId) throw new CommandError("Tài khoản chưa có proxy", "no_proxy");
     try {
       const r = await this.d.adapterFor(id).exitIp();
-      return { ip: maskIp(r.ip), country: r.country };
+      const previous = this.repo.getProxy(acc.proxyId);
+      return {
+        ip: r.ip ? maskIp(r.ip) : previous?.exitIpMasked ?? null,
+        country: r.ip ? r.country : previous?.country ?? null,
+      };
     } catch (e) {
       // Never fall back to a direct check: a failure here means the account's proxy is not usable.
       this.d.log("warn", "account", "exit ip check failed", { id, error: redact(e) });
@@ -3027,8 +3031,8 @@ export class Coordinator {
     const r = await this.d.testProxy(id).catch((e) => ({ ok: false, error: redact(e) }) as ProxyTestResult);
     const out = this.repo.updateProxy(id, {
       health: r.ok ? "healthy" : "failed",
-      exitIpMasked: r.ok ? maskIp(r.ip) : p.exitIpMasked,
-      country: r.ok ? r.country ?? null : p.country,
+      exitIpMasked: r.ok && r.ip ? maskIp(r.ip) : p.exitIpMasked,
+      country: r.ok && r.ip ? r.country ?? null : p.country,
       latencyMs: r.ok ? r.latencyMs ?? null : null,
       lastTestedAt: this.now(),
       lastError: r.ok ? null : redact(r.error ?? "Không kết nối được"),

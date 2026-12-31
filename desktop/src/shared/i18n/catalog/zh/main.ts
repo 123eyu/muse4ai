@@ -14,6 +14,7 @@ export default {
   "Tài khoản chưa có proxy": "此账号尚未配置代理",
   "Quá 15 giây không phản hồi": "15 秒内无响应",
   "Proxy từ chối tên/mật khẩu": "代理拒绝了用户名/密码",
+  "Muse trả lỗi HTTP {statusCode}": "Muse 返回 HTTP {statusCode}",
   "Không kết nối được proxy": "无法连接代理",
   "Không đọc được IP ra": "无法读取出口 IP",
   // main/adapter/fake.ts

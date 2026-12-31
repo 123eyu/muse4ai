@@ -12,6 +12,7 @@ export default {
   "Tài khoản chưa có proxy": "このアカウントにプロキシが設定されていません",
   "Quá 15 giây không phản hồi": "15 秒以内に応答がありません",
   "Proxy từ chối tên/mật khẩu": "プロキシがユーザー名／パスワードを拒否しました",
+  "Muse trả lỗi HTTP {statusCode}": "Muse が HTTP {statusCode} を返しました",
   "Không kết nối được proxy": "プロキシに接続できませんでした",
   "Không đọc được IP ra": "出口 IP を読み取れませんでした",
   "Không kết nối được qua proxy": "プロキシ経由で接続できませんでした",

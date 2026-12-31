@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { createHash } from "node:crypto";
 import { app, BrowserWindow, net, session, type Session, type WebContents } from "electron";
 import { CHROME_UA, MUSE, TEXT } from "./adapter/muse/selectors";
 import { classifyLoadError, MuseDriver } from "./adapter/muse/driver";
@@ -49,6 +50,15 @@ const PAGE_HANG_MS = 8_000;
 /** Requests to these hosts are refused for a profile whose Vibes switch is off (R39). */
 const VIBES_BLOCK_URLS = ["*://vibes.ai/*", "*://*.vibes.ai/*"];
 
+const PROXY_TEST_TIMEOUT_MS = 15_000;
+const PROXY_EXIT_IP_TIMEOUT_MS = 3_000;
+const PROXY_EXIT_IP_CACHE_TTL_MS = 5 * 60_000;
+
+interface ProxyExitIp {
+  ip: string;
+  country: string | null;
+}
+
 
 const slotKey = (accountId: string, site: Site) => (site === "muse" ? accountId : `${accountId}#vibes`);
 const slotOf = (key: string): { accountId: string; site: Site } => (key.endsWith("#vibes") ? { accountId: key.slice(0, -6), site: "vibes" } : { accountId: key, site: "muse" });
@@ -66,6 +76,8 @@ export class AccountManager implements AccountUi {
   private loginPokes = new Map<string, () => void>();
   private proxyReady = new Map<string, Promise<void>>();
   private lastUse = new Map<string, number>();
+  private proxyExitIpCache = new Map<string, { value: ProxyExitIp; expiresAt: number }>();
+  private proxyExitIpInFlight = new Map<string, Promise<ProxyExitIp | null>>();
   /** Pages currently throttled because they are hidden and quiet (idlePages.shouldThrottlePage). */
   private throttled = new Set<string>();
   private idleTimer: NodeJS.Timeout;
@@ -722,90 +734,117 @@ export class AccountManager implements AccountUi {
   }
 
   /** The exit IP as Muse sees it: same session, same proxy, same credentials as the account's own pages. */
-  private async exitIp(accountId: string): Promise<{ ip: string; country: string | null }> {
+  private async exitIp(accountId: string): Promise<{ ip: string | null; country: string | null }> {
     const s = this.sessionFor(accountId);
     await this.proxyInForce(accountId);
     const proxy = this.host.proxyFor(accountId);
     if (!proxy) throw new Error("Tài khoản chưa có proxy");
     const creds = this.host.creds(proxy.id);
+    const muse = await this.proxyTestRequest(s, MUSE.home, creds, PROXY_TEST_TIMEOUT_MS, "Quá 15 giây không phản hồi");
+    if (muse.statusCode === 407) throw new Error("Proxy từ chối tên/mật khẩu");
+    if (muse.statusCode < 200 || muse.statusCode >= 400) throw new Error(`Muse trả lỗi HTTP ${muse.statusCode}`);
+    return (await this.lookupProxyExitIp(s, proxy, creds)) ?? { ip: null, country: null };
+  }
+
+  private proxyTestRequest(
+    s: Session,
+    url: string,
+    creds: ProxyCreds,
+    timeoutMs: number,
+    timeoutMessage: string,
+  ): Promise<{ statusCode: number; body: string }> {
     return new Promise((resolve, reject) => {
-      const req = net.request({ url: MUSE.ipCheck, session: s, useSessionCookies: false });
-      const t = setTimeout(() => {
+      const req = net.request({ url, session: s, useSessionCookies: false });
+      const timer = setTimeout(() => {
         req.abort();
-        reject(new Error("timeout"));
-      }, 15_000);
+        reject(new Error(timeoutMessage));
+      }, timeoutMs);
       req.on("login", (authInfo, cb) => {
         if (authInfo.isProxy && creds.username && creds.password) cb(creds.username, creds.password);
         else cb();
       });
       req.on("response", (res) => {
-        if (res.statusCode !== 200) {
-          clearTimeout(t);
-          reject(new Error(`HTTP ${res.statusCode}`));
-          return;
-        }
         let body = "";
-        res.on("data", (c) => (body += c.toString()));
+        res.on("data", (chunk) => (body += chunk.toString()));
         res.on("end", () => {
-          clearTimeout(t);
-          try {
-            const j = JSON.parse(body);
-            resolve({ ip: j.ip, country: j.country ?? null });
-          } catch (e) {
-            reject(e);
-          }
+          clearTimeout(timer);
+          resolve({ statusCode: res.statusCode, body });
         });
       });
-      req.on("error", (e) => {
-        clearTimeout(t);
-        reject(e);
+      req.on("error", (error) => {
+        clearTimeout(timer);
+        reject(error);
       });
       req.end();
     });
+  }
+
+  private proxyExitIpKey(p: Proxy, creds: ProxyCreds): string {
+    return createHash("sha256")
+      .update(JSON.stringify([proxyRulesFor(p), creds.username, creds.password]))
+      .digest("hex");
+  }
+
+  private lookupProxyExitIp(s: Session, p: Proxy, creds: ProxyCreds): Promise<ProxyExitIp | null> {
+    const key = this.proxyExitIpKey(p, creds);
+    const now = Date.now();
+    const cached = this.proxyExitIpCache.get(key);
+    if (cached && cached.expiresAt > now) return Promise.resolve(cached.value);
+    if (cached) this.proxyExitIpCache.delete(key);
+    for (const [cachedKey, entry] of this.proxyExitIpCache) {
+      if (entry.expiresAt <= now) this.proxyExitIpCache.delete(cachedKey);
+    }
+
+    const inFlight = this.proxyExitIpInFlight.get(key);
+    if (inFlight) return inFlight;
+
+    let request: Promise<ProxyExitIp | null>;
+    request = this.proxyTestRequest(
+      s,
+      MUSE.ipCheck,
+      creds,
+      PROXY_EXIT_IP_TIMEOUT_MS,
+      "Không đọc được IP ra",
+    ).then(({ statusCode, body }) => {
+      if (statusCode !== 200) return null;
+      try {
+        const result = JSON.parse(body) as { ip?: unknown; country?: unknown };
+        if (typeof result.ip !== "string" || !result.ip) return null;
+        const value = {
+          ip: result.ip,
+          country: typeof result.country === "string" ? result.country : null,
+        };
+        this.proxyExitIpCache.set(key, { value, expiresAt: Date.now() + PROXY_EXIT_IP_CACHE_TTL_MS });
+        return value;
+      } catch {
+        return null;
+      }
+    }).catch(() => null).finally(() => {
+      if (this.proxyExitIpInFlight.get(key) === request) this.proxyExitIpInFlight.delete(key);
+    });
+    this.proxyExitIpInFlight.set(key, request);
+    return request;
   }
 
   /** Proxy health: exit IP, country, latency through an ephemeral session bound to that proxy only. */
   async testProxy(p: Proxy): Promise<ProxyTestResult> {
     const s = session.fromPartition(`proxytest-${p.id}-${Date.now()}`);
     this.sessionOwner.set(s, { kind: "test", id: p.id });
-    await s.setProxy({ mode: "fixed_servers", proxyRules: proxyRulesFor(p), proxyBypassRules: "<-loopback>" });
-    const creds = this.host.creds(p.id);
     const t0 = Date.now();
     try {
-      const body = await new Promise<string>((resolve, reject) => {
-        const req = net.request({ url: MUSE.ipCheck, session: s, useSessionCookies: false });
-        const timer = setTimeout(() => {
-          req.abort();
-          reject(new Error("Quá 15 giây không phản hồi"));
-        }, 15_000);
-        req.on("login", (authInfo, cb) => {
-          if (authInfo.isProxy && creds.username && creds.password) cb(creds.username, creds.password);
-          else cb();
-        });
-        req.on("response", (res) => {
-          if (res.statusCode === 407) {
-            clearTimeout(timer);
-            reject(new Error("Proxy từ chối tên/mật khẩu"));
-            return;
-          }
-          let b = "";
-          res.on("data", (c) => (b += c.toString()));
-          res.on("end", () => {
-            clearTimeout(timer);
-            resolve(b);
-          });
-        });
-        req.on("error", (e) => {
-          clearTimeout(timer);
-          reject(new Error(/PROXY|TUNNEL/.test(e.message) ? "Không kết nối được proxy" : e.message));
-        });
-        req.end();
-      });
-      const j = JSON.parse(body) as { ip?: string; country?: string };
-      if (!j.ip) return { ok: false, error: "Không đọc được IP ra" };
-      return { ok: true, ip: j.ip, country: j.country ?? null, latencyMs: Date.now() - t0 };
+      await s.setProxy({ mode: "fixed_servers", proxyRules: proxyRulesFor(p), proxyBypassRules: "<-loopback>" });
+      const creds = this.host.creds(p.id);
+      const muse = await this.proxyTestRequest(s, MUSE.home, creds, PROXY_TEST_TIMEOUT_MS, "Quá 15 giây không phản hồi");
+      if (muse.statusCode === 407) return { ok: false, error: "Proxy từ chối tên/mật khẩu" };
+      if (muse.statusCode < 200 || muse.statusCode >= 400) return { ok: false, error: `Muse trả lỗi HTTP ${muse.statusCode}` };
+      const latencyMs = Date.now() - t0;
+
+      // The IP lookup is display-only. A provider rate limit or outage must not fail a working Muse proxy.
+      const exitIp = await this.lookupProxyExitIp(s, p, creds);
+      if (exitIp) return { ok: true, ...exitIp, latencyMs };
+      return { ok: true, latencyMs };
     } catch (e) {
-      return { ok: false, error: (e as Error).message };
+      return { ok: false, error: redact(e instanceof Error ? e.message : String(e)) };
     } finally {
       this.sessionOwner.delete(s);
       void s.clearStorageData().catch(() => undefined);

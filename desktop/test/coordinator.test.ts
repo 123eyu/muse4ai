@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
+import type { FakeAdapter } from "../src/main/adapter/fake";
 import { makeHarness, seedAccounts, settle, job, textJob, type Harness } from "./helpers";
 
 let h: Harness;
@@ -409,6 +410,49 @@ describe("accounts and proxies", () => {
     expect(r).toEqual({ healthy: 2, failed: 1 });
     const updates = h.events.filter((e) => e.type === "proxy");
     expect(updates.length).toBeGreaterThanOrEqual(6);
+  });
+
+  it("keeps the last exit IP when Muse is reachable but the optional IP lookup fails", async () => {
+    h = makeHarness();
+    h.coord.importProxies("10.0.0.1:9000:u:p");
+    const [p] = h.repo.listProxies();
+    h.repo.updateProxy(p.id, { exitIpMasked: "203.0.•••.•4", country: "US" });
+    h.proxyTest.set(p.id, { ok: true, latencyMs: 85 });
+
+    await h.coord.testProxy(p.id);
+
+    expect(h.repo.getProxy(p.id)).toMatchObject({
+      health: "healthy",
+      exitIpMasked: "203.0.•••.•4",
+      country: "US",
+      latencyMs: 85,
+      lastError: null,
+    });
+  });
+
+  it("keeps the account's previous exit IP details when IPinfo is unavailable", async () => {
+    h = makeHarness();
+    const [accountId] = await seedAccounts(h, ["Mây"]);
+    const proxyId = h.repo.getAccount(accountId)!.proxyId!;
+    h.repo.updateProxy(proxyId, { exitIpMasked: "203.0.•••.•4", country: "US" });
+    h.adapters.set(accountId, {
+      exitIp: async () => ({ ip: null, country: null }),
+    } as unknown as FakeAdapter);
+
+    await expect(h.coord.exitIp(accountId)).resolves.toEqual({ ip: "203.0.•••.•4", country: "US" });
+  });
+
+  it("returns unavailable account exit metadata without marking the proxy as failed", async () => {
+    h = makeHarness();
+    const [accountId] = await seedAccounts(h, ["Mây"]);
+    const proxyId = h.repo.getAccount(accountId)!.proxyId!;
+    h.repo.updateProxy(proxyId, { exitIpMasked: null, country: null });
+    h.adapters.set(accountId, {
+      exitIp: async () => ({ ip: null, country: null }),
+    } as unknown as FakeAdapter);
+
+    await expect(h.coord.exitIp(accountId)).resolves.toEqual({ ip: null, country: null });
+    expect(h.repo.getProxy(proxyId)!.health).toBe("healthy");
   });
 
   it("AC-SEC-01: canary proxy password never reaches the database file or logs", async () => {
