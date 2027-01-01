@@ -1,0 +1,37 @@
+{
+  "tag": "v2.1.1-beta.7",
+  "release_id": 506160077,
+  "draft": true,
+  "source": "2b65cb6b78a3ee82de34be68dd0ccec5ca72ef58",
+  "ci": 53093824931,
+  "files": [
+    {
+      "file": "/mnt/documents/.lovable/beta7-run/release-beta7/Muse4AI-2.1.1-beta.7-Setup-win-x64.exe",
+      "bytes": 177144215,
+      "sha256": "54ea0a62b4796505f7bc5f08a2e50a1371a73bdfdd9c8e417304c04b024cdaea",
+      "source": "2b65cb6b78a3ee82de34be68dd0ccec5ca72ef58",
+      "ci": 53093824931
+    },
+    {
+      "file": "/mnt/documents/.lovable/beta7-run/release-beta7/Muse4AI-2.1.1-beta.7-win-x64.zip",
+      "bytes": 174694820,
+      "sha256": "258bbbf697f1ab0a46dcd50cdb0d1288186df4260c5d745e7f2ff984c9169e77",
+      "source": "2b65cb6b78a3ee82de34be68dd0ccec5ca72ef58",
+      "ci": 53093824931
+    },
+    {
+      "file": "/mnt/documents/.lovable/beta7-run/release-beta7/Muse4AI-2.1.1-beta.7-linux-x64.tar.gz",
+      "bytes": 140505582,
+      "sha256": "9fe512b7ff2fe483650cf8d0c2e5be8fa15c27c319327f23ceff99b22054450b",
+      "source": "2b65cb6b78a3ee82de34be68dd0ccec5ca72ef58",
+      "ci": 53093824931
+    },
+    {
+      "file": "/mnt/documents/.lovable/beta7-run/release-beta7/Muse4AI-2.1.1-beta.7-mac-arm64.zip",
+      "bytes": 136650124,
+      "sha256": "fa6824440d5302303ef7f90d8bd872dfd7bdeea1f360e098d0556549e6e07f27",
+      "source": "2b65cb6b78a3ee82de34be68dd0ccec5ca72ef58",
+      "ci": 53093824931
+    }
+  ]
+}

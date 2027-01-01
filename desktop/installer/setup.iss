@@ -48,8 +48,8 @@ Name: "ja"; MessagesFile: "compiler:Default.isl,compiler:Languages\Japanese.isl"
 Name: "ar"; MessagesFile: "compiler:Default.isl,compiler:Languages\Arabic.isl"; InfoBeforeFile: "setup-notice-ar.txt"
 
 [Messages]
-; Arabic reads the version right-to-left in the window title; the isolate keeps it in its own order.
-ar.NameAppVersion=%1 الإصدار ⁦%2⁩
+; Arabic reads the version right-to-left in the window title; Win32 needs an LTR embedding (isolates are ignored in native title bars).
+ar.NameAppVersion=%1 الإصدار ‪%2‬
 
 [CustomMessages]
 en.Working=Setting up Muse4AI… your library and settings stay safe.

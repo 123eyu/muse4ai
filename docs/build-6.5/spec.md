@@ -1,4 +1,4 @@
-# Build 6.5 — 2.1.1-beta.7: Arabic reading order, the real operating system, proxy entry and key store
+# Build 6.5 — 2.1.1-beta.8: Arabic reading order, the real operating system, proxy entry and key store
 
 Nguồn: báo cáo máy thật issue #52 (các mục 2–4 còn lại) và ba chỗ lệch hướng chữ tiếng Ả Rập ghi ở
 `docs/build-6.1/evidence/windows.md`. Bản 2.1.1-beta.6 đã phát hành; đây là bản sửa nhỏ tiếp theo.
@@ -16,7 +16,7 @@ Nguồn: báo cáo máy thật issue #52 (các mục 2–4 còn lại) và ba ch
   giao diện; `parseProxyLine` đã nhận dạng này.
 - **AC-R65-05** — Lúc khởi động app dùng phép kiểm két sắt bất đồng bộ của Electron 45 (chờ két sắt sẵn sàng)
   thay vì phép kiểm đồng bộ đã bị ngừng hỗ trợ. Kiểm: mã + hồi quy toàn bộ.
-- **AC-R65-06** — 2.1.1-beta.7 được dựng trên GitHub, công bố trên website (5 ngôn ngữ) và GitHub pre-release,
+- **AC-R65-06** — 2.1.1-beta.8 được dựng trên GitHub, công bố trên website (5 ngôn ngữ) và GitHub pre-release,
   tệp tải khớp SHA-256; bộ cài nâng cấp trên Windows thật giữ dữ liệu.
 
 ## Ngoài phạm vi

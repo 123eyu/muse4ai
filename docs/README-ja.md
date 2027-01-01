@@ -22,7 +22,7 @@ Muse4AI は無料のオープンソースのデスクトップアプリです。
 ![Windows 10 / 11](https://img.shields.io/badge/Windows-10%20%2F%2011-1A50D7?style=flat-square)
 ![Linux x64 試験版](https://img.shields.io/badge/Linux%20x64-experimental-5F5A52?style=flat-square)
 ![macOS arm64 試験版](https://img.shields.io/badge/macOS%20arm64-experimental-5F5A52?style=flat-square)
-![テスト 1,472 件](https://img.shields.io/badge/tests-1%2C472-2D664D?style=flat-square)
+![テスト 1,473 件](https://img.shields.io/badge/tests-1%2C473-2D664D?style=flat-square)
 
 </div>
 
@@ -239,7 +239,7 @@ Muse4AI の社員とは、継続して使えるプロフィールです。アイ
 ```bash
 cd desktop            # Node.js 22+, no native modules
 npm install
-npm test              # 1,472 tests
+npm test              # 1,473 tests
 npm run build && npm start
 npm run package:win   # Windows ZIP + installer inputs
 npm run package:linux # Linux x64 tar.gz (experimental)
