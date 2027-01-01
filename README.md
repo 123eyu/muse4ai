@@ -23,7 +23,7 @@ Muse4AI is a free, open-source desktop app that turns each of your Muse accounts
 ![Windows 10 / 11](https://img.shields.io/badge/Windows-10%20%2F%2011-1A50D7?style=flat-square)
 ![Linux x64 experimental](https://img.shields.io/badge/Linux%20x64-experimental-5F5A52?style=flat-square)
 ![macOS arm64 experimental](https://img.shields.io/badge/macOS%20arm64-experimental-5F5A52?style=flat-square)
-![tests 1,464](https://img.shields.io/badge/tests-1%2C464-2D664D?style=flat-square)
+![tests 1,472](https://img.shields.io/badge/tests-1%2C472-2D664D?style=flat-square)
 
 </div>
 
@@ -236,7 +236,7 @@ Intentions, not promises; no dates.
 ```bash
 cd desktop            # Node.js 22+, no native modules
 npm install
-npm test              # 1,464 tests
+npm test              # 1,472 tests
 npm run build && npm start
 npm run package:win   # Windows ZIP + installer inputs
 npm run package:linux # Linux x64 tar.gz (experimental)

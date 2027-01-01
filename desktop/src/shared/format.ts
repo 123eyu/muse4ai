@@ -8,6 +8,8 @@ const MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep"
 const MONTH_AR = new Intl.DateTimeFormat("ar-SA-u-nu-latn", { month: "long", timeZone: "UTC" });
 const monthAr = (m: number) => MONTH_AR.format(new Date(Date.UTC(2026, m, 1)));
 const ar = () => getLocale() === "ar";
+/** Arabic would draw "23 s" as "s 23"; the isolate pins a measured run left-to-right. */
+const ltr = (s: string) => (ar() ? `\u2066${s}\u2069` : s);
 
 const en = () => getLocale() !== "vi";
 /** Chinese and Japanese write dates the same way: 2026年11月2日. */
@@ -63,8 +65,7 @@ export function formatDateTime(t: number): string {
 /** Elapsed: seconds up to 59 s, then m:ss (screens §5). */
 export function formatElapsed(ms: number): string {
   const s = Math.max(0, Math.floor(ms / 1000));
-  if (s < 60) return `${s} s`;
-  return `${Math.floor(s / 60)}:${pad(s % 60)}`;
+  return ltr(s < 60 ? `${s} s` : `${Math.floor(s / 60)}:${pad(s % 60)}`);
 }
 
 export function formatBytes(b: number): string {
@@ -82,5 +83,5 @@ export function dayKey(t: number): string {
 /** Proxy latency: "850 ms" / "1,3 s" — never "1.296 ms", which reads as about one millisecond in Vietnamese. */
 export function formatLatency(ms: number | null | undefined): string {
   if (!ms) return "—";
-  return ms < 1000 ? `${Math.round(ms)} ms` : `${decimal((ms / 1000).toFixed(1))} s`;
+  return ltr(ms < 1000 ? `${Math.round(ms)} ms` : `${decimal((ms / 1000).toFixed(1))} s`);
 }

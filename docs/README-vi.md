@@ -23,7 +23,7 @@ Muse4AI là app máy tính miễn phí, mã nguồn mở, biến mỗi tài kho�
 ![Windows 10 / 11](https://img.shields.io/badge/Windows-10%20%2F%2011-1A50D7?style=flat-square)
 ![Linux x64 thử nghiệm](https://img.shields.io/badge/Linux%20x64-th%E1%BB%AD%20nghi%E1%BB%87m-5F5A52?style=flat-square)
 ![macOS arm64 thử nghiệm](https://img.shields.io/badge/macOS%20arm64-th%E1%BB%AD%20nghi%E1%BB%87m-5F5A52?style=flat-square)
-![bài kiểm 1.464](https://img.shields.io/badge/b%C3%A0i%20ki%E1%BB%83m-1.464-2D664D?style=flat-square)
+![bài kiểm 1.472](https://img.shields.io/badge/b%C3%A0i%20ki%E1%BB%83m-1.472-2D664D?style=flat-square)
 
 </div>
 
@@ -236,7 +236,7 @@ Bản 2.0 thêm một đội ngũ lên trên bản 1.0 và không thay thế th�
 ```bash
 cd desktop            # Node.js 22+, không có module native
 npm install
-npm test              # 1.464 bài kiểm
+npm test              # 1.472 bài kiểm
 npm run build && npm start
 npm run package:win   # ZIP Windows + đầu vào cho bộ cài
 npm run package:linux # tar.gz Linux x64 (thử nghiệm)

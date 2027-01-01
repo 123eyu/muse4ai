@@ -47,6 +47,10 @@ Name: "zh"; MessagesFile: "compiler:Default.isl,ChineseSimplified.isl"; InfoBefo
 Name: "ja"; MessagesFile: "compiler:Default.isl,compiler:Languages\Japanese.isl"; InfoBeforeFile: "setup-notice-ja.txt"
 Name: "ar"; MessagesFile: "compiler:Default.isl,compiler:Languages\Arabic.isl"; InfoBeforeFile: "setup-notice-ar.txt"
 
+[Messages]
+; Arabic reads the version right-to-left in the window title; the isolate keeps it in its own order.
+ar.NameAppVersion=%1 الإصدار ⁦%2⁩
+
 [CustomMessages]
 en.Working=Setting up Muse4AI… your library and settings stay safe.
 vi.Working=Đang chuẩn bị Muse4AI… thư viện và cài đặt của bạn được giữ nguyên.

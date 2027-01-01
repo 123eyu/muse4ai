@@ -104,8 +104,19 @@ export function buildMessage(kind: JobKind, mode: JobMode, prompt: string, refer
   return `Animate the attached image into a short video, using it as the first frame: ${prompt}`;
 }
 
-export const CHROME_UA = (chromeVersion: string) =>
-  `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${chromeVersion.split(".")[0]}.0.0.0 Safari/537.36`;
+/** The operating-system part of the browser identity, per the platform the app actually runs on. */
+const UA_PLATFORM = {
+  win32: "Windows NT 10.0; Win64; x64",
+  darwin: "Macintosh; Intel Mac OS X 10_15_7",
+  linux: "X11; Linux x86_64",
+} as const;
+
+/**
+ * The browser identity Muse sees. The system part follows the machine the app runs on, so it agrees with what the
+ * page itself reports through navigator.platform (issue #52: a Linux build used to announce Windows).
+ */
+export const CHROME_UA = (chromeVersion: string, platform: string = process.platform) =>
+  `Mozilla/5.0 (${UA_PLATFORM[platform as keyof typeof UA_PLATFORM] ?? UA_PLATFORM.win32}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${chromeVersion.split(".")[0]}.0.0.0 Safari/537.36`;
 
 export const VIDEO_EXT_RE = /\.(?:mp4|webm|mov)(?:$|[?#])/i;
 

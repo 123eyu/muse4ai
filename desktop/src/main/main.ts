@@ -307,10 +307,16 @@ async function boot(): Promise<void> {
   // Linux: which key store Chromium picked for this session (GNOME Keyring, KWallet) — or "basic_text" when there is
   // none, which encrypts nothing worth the name (shared/platform.ts), so the vault then says "not encrypted".
   const linuxBackend = process.platform === "linux" ? safeStorage.getSelectedStorageBackend() : null;
+  // Electron 45 deprecates the synchronous availability check: the async one waits for the desktop key store to be
+  // ready instead of answering "no" while it is still starting up.
+  const osEncrypted =
+    typeof safeStorage.isAsyncEncryptionAvailable === "function"
+      ? await safeStorage.isAsyncEncryptionAvailable()
+      : safeStorage.isEncryptionAvailable();
   const vault = new Vault(
     paths.vault,
     {
-      available: () => secretsEncrypted(process.platform, safeStorage.isEncryptionAvailable(), linuxBackend),
+      available: () => secretsEncrypted(process.platform, osEncrypted, linuxBackend),
       encrypt: (s) => safeStorage.encryptString(s),
       decrypt: (b) => safeStorage.decryptString(b),
     },

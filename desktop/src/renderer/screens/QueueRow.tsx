@@ -93,7 +93,7 @@ export function QueueTile({ job, className }: { job: JobItem; className?: string
     return (
       <span className={cx(base, "items-start justify-start bg-surface p-1.5 text-start")} data-tile="chat">
         <MessageSquare className="absolute end-1 top-1 size-3 text-ink-3" aria-hidden />
-        <span className="line-clamp-3 pe-3 text-[10.5px] leading-[14px] text-ink-2">{line}</span>
+        <span className="line-clamp-3 pe-3 text-[10.5px] leading-[14px] text-ink-2" style={{ unicodeBidi: "plaintext" }}>{line}</span>
       </span>
     );
   }
@@ -179,7 +179,7 @@ export const QueueRow = memo(function QueueRow({ job: j, account: acc, selected,
       <QueueTile job={j} className={narrow ? "h-[60px] w-[106px]" : "h-[72px] w-[128px]"} />
       {narrow ? (
         <div className="min-w-0 flex-1">
-          <div className="line-clamp-2 text-[0.94rem] leading-5 text-ink">{title}</div>
+          <div className="line-clamp-2 text-[0.94rem] leading-5 text-ink" style={{ unicodeBidi: "plaintext" }}>{title}</div>
           <div className="mt-1 flex min-w-0 items-center gap-2 text-xs text-ink-2">
             <Pill tone={JOB_TONE[j.state]}>{jobLabel(j.state)}</Pill>
             <span className="truncate">{who}</span>
@@ -190,7 +190,7 @@ export const QueueRow = memo(function QueueRow({ job: j, account: acc, selected,
       ) : (
         <>
           <div className="min-w-0 pe-4">
-            <div className="line-clamp-2 text-[0.94rem] leading-5 text-ink" title={title}>
+            <div className="line-clamp-2 text-[0.94rem] leading-5 text-ink" title={title} style={{ unicodeBidi: "plaintext" }}>
               {title}
             </div>
             <div className="mt-1 flex min-w-0 items-center gap-1.5 text-xs text-ink-2">
@@ -320,7 +320,7 @@ export function QuickPreview({ job, account, anchor, onEnter, onLeave }: { job: 
         </div>
       )}
       <div className="flex flex-col gap-2 px-4 py-3">
-        <p className="max-h-[96px] overflow-y-auto whitespace-pre-wrap break-words text-sm leading-5 text-ink" data-selectable>
+        <p className="max-h-[96px] overflow-y-auto whitespace-pre-wrap break-words text-sm leading-5 text-ink" data-selectable style={{ unicodeBidi: "plaintext" }}>
           {rowTitle(job)}
         </p>
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-ink-2">

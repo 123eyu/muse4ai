@@ -153,7 +153,7 @@ export class AccountManager implements AccountUi {
     // Built-in browser pages follow the UI language: update every live account session on a switch
     // (already-loaded pages pick it up on their next navigation/reload).
     onLocaleChange((l) => {
-      for (const s of this.sessionOwner.keys()) s.setUserAgent(CHROME_UA(process.versions.chrome), acceptLanguageFor(l));
+      for (const s of this.sessionOwner.keys()) s.setUserAgent(CHROME_UA(process.versions.chrome, process.platform), acceptLanguageFor(l));
     });
     this.idleTimer = setInterval(() => this.unloadIdlePages(), 30_000);
     this.idleTimer.unref?.();
@@ -182,7 +182,7 @@ export class AccountManager implements AccountUi {
     const s = session.fromPartition(`persist:acc-${accountId}`);
     if (!this.sessionOwner.has(s)) {
       this.sessionOwner.set(s, { kind: "account", id: accountId });
-      s.setUserAgent(CHROME_UA(process.versions.chrome), acceptLanguageFor(getLocale()));
+      s.setUserAgent(CHROME_UA(process.versions.chrome, process.platform), acceptLanguageFor(getLocale()));
       s.setPermissionRequestHandler((_wc, _perm, cb) => cb(false));
       s.setPermissionCheckHandler(() => false);
       s.on("will-download", (e) => e.preventDefault());

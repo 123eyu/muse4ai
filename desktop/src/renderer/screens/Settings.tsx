@@ -452,7 +452,7 @@ export function ProxySettings({ compact }: { compact?: boolean }) {
                 : t("Mỗi dòng một proxy (hoặc dán nguyên chuỗi cách nhau bằng dấu cách): host:port:user:pass hoặc http://user:pass@host:port. Mật khẩu được mã hoá trên máy.")}</p>
           </div>
         </div>
-        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={compact ? 4 : 5} placeholder={"proxy.example.com:8080:user:pass\nsocks5://user:pass@10.0.0.2:1080"} aria-label={t("Danh sách proxy")} className="mt-3 w-full resize-none rounded-[12px] border border-line-strong bg-surface p-3 font-mono text-sm text-ink placeholder:text-ink-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent" spellCheck={false} />
+        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={compact ? 4 : 5} placeholder={"proxy.example.com:8080\nhttp://user:pass@proxy.example.com:8080\nsocks5://user:pass@10.0.0.2:1080"} aria-label={t("Danh sách proxy")} className="mt-3 w-full resize-none rounded-[12px] border border-line-strong bg-surface p-3 font-mono text-sm text-ink placeholder:text-ink-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent" spellCheck={false} />
         {errors.length > 0 && (
           <ul className="mt-2 space-y-0.5 text-sm text-danger-ink" role="alert">
             {errors.slice(0, 6).map((e, i) => (

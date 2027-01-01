@@ -403,8 +403,8 @@ export const WORKFORCE = {
       ),
     },
     {
-      value: "1,464",
-      valueVi: "1.464",
+      value: "1,472",
+      valueVi: "1.472",
       label: l("automated checks", "bài kiểm tự động"),
       note: l(
         "The app's own test suite at version 2.1.1-beta.6. Tests find mistakes; they are not a warranty.",
