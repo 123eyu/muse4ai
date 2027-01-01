@@ -9,6 +9,7 @@ import {
   DOMAIN_MSG,
   domainState,
   evaluateDomain,
+  isPort80Busy,
   maskHost,
   nextCheckDelay,
   normalizeDomain,
@@ -161,6 +162,22 @@ describe("R36 — layered check (AC-DOM-06)", () => {
     expect(ok.online).toBe(true);
     expect(ok.steps.cert.state).toBe("ok");
     expect(ok.steps.app.state).toBe("ok");
+  });
+  it("portPrivileged warning does not emit the busy port 80 note", () => {
+    const privileged = evaluateDomain({ ...base, port: { state: "warn", detail: DOMAIN_MSG.portPrivileged } });
+    expect(privileged.steps.port).toEqual({ state: "warn", detail: DOMAIN_MSG.portPrivileged });
+    expect(privileged.notes).not.toContain(DOMAIN_MSG.port80);
+
+    const busy = evaluateDomain({ ...base, port: { state: "warn", detail: DOMAIN_MSG.port80 } });
+    expect(busy.steps.port).toEqual({ state: "warn", detail: DOMAIN_MSG.port80 });
+    expect(busy.notes).toContain(DOMAIN_MSG.port80);
+
+    expect(isPort80Busy({ state: "warn", detail: DOMAIN_MSG.port80 })).toBe(true);
+    expect(isPort80Busy({ state: "warn", detail: DOMAIN_MSG.portPrivileged })).toBe(false);
+    expect(isPort80Busy({ state: "ok", detail: DOMAIN_MSG.portOk })).toBe(false);
+    expect(isPort80Busy({ state: "fail", detail: DOMAIN_MSG.port443 })).toBe(false);
+    expect(isPort80Busy(null)).toBe(false);
+    expect(isPort80Busy(undefined)).toBe(false);
   });
   it("external proxy: the port step is skipped", () => {
     expect(evaluateDomain({ ...base, proxy: "external", port: null }).steps.port.state).toBe("skip");

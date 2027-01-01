@@ -61,7 +61,7 @@ function alive(list: FakeChild[]): FakeChild[] {
 }
 
 /** Controller deps with fake helper programs. The domain probe goes through the real API with Caddy's marker. */
-function world(): { deps: Partial<ApiControllerDeps>; w: World } {
+function world(opts: { portFree?: (port: number) => Promise<boolean | "denied">; autoStartCaddy?: boolean } = {}): { deps: Partial<ApiControllerDeps>; w: World } {
   const binDir = path.join(h.dir, "bin");
   fs.mkdirSync(binDir, { recursive: true });
   const caddyExe = Buffer.from("fake caddy");
@@ -76,10 +76,10 @@ function world(): { deps: Partial<ApiControllerDeps>; w: World } {
       spawn: (() => {
         const c = new FakeChild(++pid);
         w.caddy.push(c);
-        setTimeout(() => c.stderr.write('{"level":"info","msg":"serving initial configuration"}\n'), 5);
+        if (opts.autoStartCaddy !== false) setTimeout(() => c.stderr.write('{"level":"info","msg":"serving initial configuration"}\n'), 5);
         return c;
       }) as never,
-      portFree: async () => true,
+      portFree: opts.portFree ?? (async () => true),
       processPath: async () => null,
       delaysS: [0.05, 0.05, 0.05, 0.05, 0.05],
     },
@@ -127,9 +127,9 @@ async function until(fn: () => boolean, ms = 4000): Promise<void> {
   }
 }
 
-async function up(opts: { access?: "local" | "cloudflare_quick"; media?: boolean } = {}) {
+async function up(opts: { access?: "local" | "cloudflare_quick"; media?: boolean; portFree?: (port: number) => Promise<boolean | "denied">; autoStartCaddy?: boolean } = {}) {
   h = opts.media ? makeHarness({ cfg: () => ({ media: fixtureMedia, generateDelayMs: 0, submitDelayMs: 0 }) }) : makeHarness();
-  const { deps, w } = world();
+  const { deps, w } = world({ portFree: opts.portFree, autoStartCaddy: opts.autoStartCaddy });
   rig = await makeApi(h, { access: opts.access, deps });
   w.ref.id = rig.api.instanceId;
   w.ref.port = rig.port;
@@ -319,6 +319,36 @@ describe("independence (AC-DOM-09) and stop (AC-DOM-11a/b)", () => {
     await rig!.api.shutdown();
     expect(alive(w.caddy)).toHaveLength(0);
     expect(alive(w.tunnel)).toHaveLength(0);
+  });
+});
+
+describe("managed port warnings", () => {
+  it("Linux non-root privileged-port denial keeps its warning without adding the busy port 80 note", async () => {
+    const w = await up({ portFree: async () => "denied", autoStartCaddy: false });
+    await domainOn("managed");
+    await until(() => w.caddy.length === 1);
+    // First call drains any round started before caddy.port was set; second runs a full round with caddy.port populated.
+    await rig!.api.monitor.checkNow();
+    await rig!.api.monitor.checkNow();
+    const pending = rig!.api.status().domain;
+    expect(pending.steps.port).toEqual({ state: "warn", detail: DOMAIN_MSG.portPrivileged });
+    expect(pending.notes).not.toContain(DOMAIN_MSG.port80);
+
+    w.caddy[0].stderr.write('{"level":"info","msg":"serving initial configuration"}\n');
+    await until(() => rig!.api.status().domain.steps.port.state === "ok");
+    expect(rig!.api.status().domain.notes).not.toContain(DOMAIN_MSG.port80);
+  });
+
+  it("busy port 80 still adds the busy port 80 note", async () => {
+    const w = await up({ portFree: async (p) => p !== 80, autoStartCaddy: false });
+    await domainOn("managed");
+    await until(() => w.caddy.length === 1);
+    // First call drains any round started before caddy.port was set; second runs a full round with caddy.port populated.
+    await rig!.api.monitor.checkNow();
+    await rig!.api.monitor.checkNow();
+    const d = rig!.api.status().domain;
+    expect(d.steps.port).toEqual({ state: "warn", detail: DOMAIN_MSG.port80 });
+    expect(d.notes).toContain(DOMAIN_MSG.port80);
   });
 });
 

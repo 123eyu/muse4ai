@@ -191,6 +191,11 @@ export function classifyProbe(o: ProbeOutcome, instanceId: string): ProbeClass {
 export type DnsAnswer = { ips: string[] } | { error: string };
 export type PortCheck = { state: "running" | "ok" | "warn" | "fail"; detail: string };
 
+/** True only when a port warning means port 80 is busy (not Linux privileged-port check refusal). */
+export function isPort80Busy(port: PortCheck | null | undefined): boolean {
+  return port?.state === "warn" && port.detail === DOMAIN_MSG.port80;
+}
+
 export interface DomainRoundInput {
   host: string;
   proxy: ApiDomainProxy;
@@ -229,7 +234,7 @@ export function evaluateDomain(i: DomainRoundInput): DomainRound {
   const dns = dnsVerdict(i.dns, i.host, i.publicIp);
   if (dns.note) notes.push(dns.note);
   const port: DomainStep = i.proxy === "external" ? { state: "skip", detail: null } : i.port ? { state: i.port.state, detail: i.port.detail } : { state: "running", detail: DOMAIN_MSG.portChecking };
-  if (i.proxy === "managed" && i.port?.state === "warn") notes.push(DOMAIN_MSG.port80);
+  if (i.proxy === "managed" && isPort80Busy(i.port)) notes.push(DOMAIN_MSG.port80);
   let cert: DomainStep = { state: "pending", detail: null };
   let app: DomainStep = { state: "pending", detail: null };
   if (dns.probeAllowed && i.probe) {

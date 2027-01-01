@@ -4,7 +4,7 @@ import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { API_BUCKETS, API_KEY_MAX_ACTIVE, API_KEY_NAME_MAX, API_KEY_TOUCH_MS, API_PORT_MAX, API_PORT_MIN, CADDY_BINARIES, TUNNEL_BINARIES, type ApiBucket } from "../../shared/api/constants";
-import { agentUrls, DOMAIN_MSG, domainState, emptySteps, maskHost, normalizeDomain } from "../../shared/api/domain";
+import { agentUrls, DOMAIN_MSG, domainState, emptySteps, isPort80Busy, maskHost, normalizeDomain } from "../../shared/api/domain";
 import { DUMMY_HASH, keyIdOf, newApiKey, tokenMatches } from "../../shared/api/keys";
 import { isPrivateSource, LOOPBACK_NAMES } from "../../shared/api/netPolicy";
 import { openApiDocument } from "../../shared/api/openapi";
@@ -557,7 +557,7 @@ export class ApiController {
     const notes = state === "off" ? [] : [...m.notes];
     if (state !== "off" && managed) {
       steps.port = c.port ? { state: c.port.state, detail: c.port.detail } : { state: "running", detail: DOMAIN_MSG.portChecking };
-      if (c.port?.state === "warn" && !notes.includes(DOMAIN_MSG.port80)) notes.push(DOMAIN_MSG.port80);
+      if (isPort80Busy(c.port) && !notes.includes(DOMAIN_MSG.port80)) notes.push(DOMAIN_MSG.port80);
       if (c.phase !== "running") {
         steps.cert = { state: "pending", detail: null };
         steps.app = { state: "pending", detail: null };
