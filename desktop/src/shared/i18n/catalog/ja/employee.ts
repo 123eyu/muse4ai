@@ -34,7 +34,7 @@ export default {
   "Trên tài khoản đích có thư mục trùng tên với tệp cần ghi": "移行先アカウントに、書き込むファイルと同名のフォルダーがあります",
   "Hồ sơ có tệp trùng tên với thư mục": "プロフィールにフォルダーと同名のファイルがあります",
   "Trên tài khoản đích có tệp trùng tên với thư mục cần tạo": "移行先アカウントに、作成するフォルダーと同名のファイルがあります",
-  "Không còn tài khoản nào dành cho tạo ảnh/video": "画像・動画の生成に使えるアカウントがありません",
+  "Không còn tài khoản nào dành cho tạo ảnh/video": "すべてのアカウントが社員用に確保されているため、画像・動画の自動生成は待機します",
   "Thao tác không được phép trên hồ sơ": "プロフィールに対してこの操作は許可されていません",
   "Dữ liệu ghi không hợp lệ": "書き込むデータが無効です",
   "Thiếu thư mục cha": "親フォルダーがありません",

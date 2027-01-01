@@ -531,6 +531,22 @@ describe("AC-ROT-03 the box (the part without a window)", () => {
 });
 
 describe("AC-ROT-04 every account is kept for an employee", () => {
+  it("keeps an Auto video queued despite ready accounts, then runs that same job after the user selects an account", async () => {
+    await employee("Biên kịch", A);
+    await employee("Dựng phim", B);
+    expect(h.coord.account(A)!.state).toBe("ready");
+    expect(h.coord.account(B)!.state).toBe("ready");
+    const [id] = h.coord.createJobs(textJob("Phim đang chờ tài khoản tự động", { kind: "video" }));
+    h.coord.runScheduler();
+    expect(job(h, id)).toMatchObject({ state: "queued", accountPref: "auto", accountId: null, attemptNo: 0, errorMessage: NO_MEDIA_ACCOUNT_NOTE });
+    const before = (h.repo.db.prepare("SELECT COUNT(*) n FROM jobs").get() as { n: number }).n;
+    h.coord.changeAccount(id, A);
+    await until(() => job(h, id).state === "completed");
+    expect(job(h, id)).toMatchObject({ id, accountPref: A, accountId: A, attemptNo: 1, errorMessage: null });
+    expect((h.repo.db.prepare("SELECT COUNT(*) n FROM jobs").get() as { n: number }).n).toBe(before);
+    expect(h.coord.account(A)!.mediaWhenStaffed).toBe(false);
+  });
+
   it("an automatic job waits with a note — not an error — and runs as soon as an account is free for it", async () => {
     await employee("Biên kịch", A);
     const two = await employee("Dựng phim", B);

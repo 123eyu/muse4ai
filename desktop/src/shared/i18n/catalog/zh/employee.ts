@@ -40,7 +40,7 @@ const employee: Catalog = {
   "Trên tài khoản đích có thư mục trùng tên với tệp cần ghi": "目标账号上有与待写入文件同名的文件夹",
   "Hồ sơ có tệp trùng tên với thư mục": "档案中有与文件夹同名的文件",
   "Trên tài khoản đích có tệp trùng tên với thư mục cần tạo": "目标账号上有与待创建文件夹同名的文件",
-  "Không còn tài khoản nào dành cho tạo ảnh/video": "没有剩余账号可用于生成图片/视频",
+  "Không còn tài khoản nào dành cho tạo ảnh/video": "所有账号当前均为员工保留，自动图片/视频任务需等待",
 
   // ---------------------------------------------------------------- file calls on one Muse account
   "Thao tác không được phép trên hồ sơ": "该操作不允许用于档案",

@@ -1,6 +1,7 @@
 import { acceptsWork } from "../accountMachine";
 import { quotaBlock } from "../quota";
 import type { Account } from "../types";
+import type { EmployeeView } from "./types";
 
 // Build 4.0 — how an employee relates to Muse accounts: which account trouble may trigger a change of account
 // (AC-SWP-09), which loose account is picked (AC-SWP-10), whether an account can take a task turn now (AC-TSK-05) and
@@ -87,6 +88,24 @@ export function autoWorkOf(i: RotationInput): AutoWork {
 export function takesAutoJob(autoWork: AutoWork | undefined, kind: "image" | "video" | "chat"): boolean {
   if (autoWork === undefined || autoWork === "all") return true;
   return autoWork === "media" && kind !== "chat";
+}
+
+/** The composer's snapshot view of the same rotation the scheduler uses; account state alone is not eligibility. */
+export function autoAccountRotation(
+  kind: "image" | "video" | "chat",
+  accounts: readonly Pick<Account, "id" | "mediaWhenStaffed">[],
+  employees: readonly Pick<EmployeeView, "accountId" | "openTasks">[],
+): { id: string; autoWork: AutoWork; note: string | null }[] {
+  const owners = new Map(employees.filter((e) => e.accountId !== null).map((e) => [e.accountId, e]));
+  return accounts.map((a) => {
+    const owner = owners.get(a.id);
+    const autoWork = autoWorkOf({ staffed: !!owner, mediaWhenStaffed: a.mediaWhenStaffed, employeeBusy: (owner?.openTasks ?? 0) > 0 });
+    const note = takesAutoJob(autoWork, kind) ? null
+      : kind === "chat" ? "Tài khoản của nhân viên — Hỏi đáp tự động bỏ qua"
+      : a.mediaWhenStaffed ? "Nhân viên còn việc chưa xong — Tự động tạm bỏ qua"
+      : "Dành riêng cho nhân viên — Tự động bỏ qua";
+    return { id: a.id, autoWork, note };
+  });
 }
 /**
  * AC-ROT-04 — why an automatic job waits when it is the employees that keep every account from it: a note, never an

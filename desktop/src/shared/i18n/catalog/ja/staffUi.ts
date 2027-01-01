@@ -282,4 +282,11 @@ export default {
   "Vẫn dùng {alias} để tạo ảnh/video": "引き続き{alias}を画像・動画作成に使用",
   "Vẫn dùng để tạo ảnh/video khi đã gắn nhân viên": "社員に連携した後も画像・動画作成に使用",
   "Không tích: khi được gắn cho một nhân viên, tài khoản chỉ làm việc của nhân viên đó.": "オフの場合：社員に連携すると、そのアカウントはその社員のタスクのみを実行します。",
+  "Dành riêng cho nhân viên — Tự động bỏ qua": "社員専用のため、自動割り当ての対象外",
+  "Có tài khoản sẵn sàng nhưng Tự động chưa thể bắt đầu.": "準備完了のアカウントがあっても、自動割り当てを開始できません。",
+  "Các tài khoản sẵn sàng đang dành cho nhân viên. Lượt sẽ chờ cho tới khi có tài khoản được phép nhận việc tự động.": "準備完了のアカウントは社員用に確保されています。自動割り当ての対象となるアカウントができるまで、タスクは待機し続けます。",
+  "Chọn {alias}": "{alias}を選択",
+  "Nhân viên còn việc chưa xong — Tự động tạm bỏ qua": "社員に未完了のタスクがあるため、自動割り当てを一時的にスキップ",
+  "Tài khoản của nhân viên — Hỏi đáp tự động bỏ qua": "社員のアカウントは自動チャット割り当ての対象外",
+  "Chọn đích danh tài khoản hoặc kiểm tra tuỳ chọn tạo ảnh/video và việc chưa xong của nhân viên.": "アカウントを明示的に選択するか、画像・動画の割り当て設定と社員の未完了タスクを確認してください。",
 } satisfies Catalog;

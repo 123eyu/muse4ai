@@ -4,6 +4,7 @@ import { hasWorkingAccount } from "@shared/capabilities";
 import { CHAT_ATTACH_FILE_MAX, CHAT_ATTACH_MAX, CHAT_ATTACH_TOTAL_MAX, CHAT_PROMPT_MAX, validateChatPrompt } from "@shared/chat";
 import { PROMPT_COUNTER_FROM, PROMPT_MAX, REF_MAX_PER_JOB, REF_SOFT_MAX, REPEAT_MAX } from "@shared/constants";
 import { SHARED_CONTEXT_NOTE } from "@shared/execution";
+import { autoAccountRotation, rotationWaitNote } from "@shared/employee/accounts";
 import { formatBytes, formatNumber } from "@shared/format";
 import { acceptsWork } from "@shared/accountMachine";
 import { capKey } from "@shared/scheduler";
@@ -11,9 +12,10 @@ import type { CapabilityKey, JobKind, JobMode, Site } from "@shared/types";
 import { validatePrompt } from "@shared/validate";
 import { Avatar } from "../components/Avatar";
 import { Menu } from "../components/Overlay";
-import { IconButton } from "../components/ui";
+import { Button, IconButton } from "../components/ui";
 import { call } from "../lib/api";
 import { getDraft, setDraft, useDraft, type RefView } from "../lib/composer";
+import { useEmployees } from "../lib/employees";
 import { navigate } from "../lib/router";
 import { pushToast, useUi } from "../lib/store";
 import { CONVERSATION_BUSY } from "./ChatResult";
@@ -132,6 +134,13 @@ export function Composer({ centered = false }: { centered?: boolean }) {
   const d = useDraft();
   const caps = useUi((s) => s.snap?.capabilities);
   const accounts = useUi((s) => s.snap?.accounts ?? []);
+  const employees = useEmployees();
+  const rotation = useMemo(() => autoAccountRotation(d.kind, accounts, employees), [d.kind, accounts, employees]);
+  const rotationNotes = useMemo(() => new Map(rotation.map((a) => [a.id, a.note])), [rotation]);
+  const workingRotation = useMemo(() => {
+    const working = new Set(accounts.filter((a) => acceptsWork(a.state)).map((a) => a.id));
+    return rotation.filter((a) => working.has(a.id));
+  }, [accounts, rotation]);
   const [sending, setSending] = useState(false);
   const [lastSent, setLastSent] = useState<string | null>(null);
   const ta = useRef<HTMLTextAreaElement | null>(null);
@@ -166,6 +175,9 @@ export function Composer({ centered = false }: { centered?: boolean }) {
   const supported = caps ? caps[key] : true;
   const ready = hasWorkingAccount(accounts);
   const conv = chat ? d.conversation : null;
+  const autoRotationNote = rotationWaitNote(d.kind, workingRotation);
+  const rotationNote = !conv && d.accountPref === "auto" ? autoRotationNote : null;
+  const readyAccount = accounts.find((a) => a.state === "ready");
   const convBusy = useUi((s) => !!conv && !!s.snap?.busyConversations?.[conv.id]);
 
   useEffect(() => {
@@ -262,16 +274,25 @@ export function Composer({ centered = false }: { centered?: boolean }) {
 
   return (
     <div ref={root} className={cx("w-full", centered ? "max-w-[760px]" : "")}>
-      {!ready && (
-        <div className="mb-2 flex items-center justify-between gap-3 rounded-md bg-attention-soft px-4 py-2 text-sm text-ink" role="status">
-          <span>
-            {!accounts.length
+      {(!ready || rotationNote) && (
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-3 rounded-md bg-attention-soft px-4 py-2 text-sm text-ink" role="status">
+          <div className="min-w-0 flex-1 basis-[260px]">
+            {rotationNote
+              ? <>
+                  <strong className="block font-semibold">{readyAccount ? t("Có tài khoản sẵn sàng nhưng Tự động chưa thể bắt đầu.") : t(rotationNote)}</strong>
+                  {readyAccount && <span className="mt-1 block">{t("Các tài khoản sẵn sàng đang dành cho nhân viên. Lượt sẽ chờ cho tới khi có tài khoản được phép nhận việc tự động.")}</span>}
+                  {!chat && <span className="mt-1 block">{t("Chọn đích danh tài khoản hoặc kiểm tra tuỳ chọn tạo ảnh/video và việc chưa xong của nhân viên.")}</span>}
+                </>
+              : !accounts.length
               ? t("Chưa có tài khoản nào — thêm tài khoản để bắt đầu tạo")
               : t("Chưa có tài khoản sẵn sàng — lượt sẽ chờ trong hàng")}
-          </span>
-          <button type="button" className="font-semibold text-accent-ink hover:underline" onClick={() => navigate("/accounts")}>
-            {t("Mở Tài khoản")}
-          </button>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            {rotationNote && readyAccount && <Button size="sm" onClick={() => setDraft({ accountPref: readyAccount.id })}>{t("Chọn {alias}", { alias: readyAccount.alias })}</Button>}
+            <button type="button" className="font-semibold text-accent-ink hover:underline" onClick={() => navigate("/accounts")}>
+              {t("Mở Tài khoản")}
+            </button>
+          </div>
         </div>
       )}
       <div className="glass rounded-[28px] px-4 pb-3 pt-3 transition-shadow focus-within:shadow-[0_0_0_2px_rgb(from_var(--color-accent)_r_g_b/0.55),var(--shadow-float)]">
@@ -414,13 +435,14 @@ export function Composer({ centered = false }: { centered?: boolean }) {
               label={t("Tài khoản")}
               width={340}
               items={[
-                { label: t("Tự động"), detail: t("Ưu tiên tài khoản còn hạn mức, chia đều"), icon: <Users className="size-4" />, checked: d.accountPref === "auto", onSelect: () => setDraft({ accountPref: "auto" }) },
+                { label: t("Tự động"), detail: autoRotationNote ? readyAccount ? t("Có tài khoản sẵn sàng nhưng Tự động chưa thể bắt đầu.") : t(autoRotationNote) : t("Ưu tiên tài khoản còn hạn mức, chia đều"), icon: <Users className="size-4" />, checked: d.accountPref === "auto", onSelect: () => setDraft({ accountPref: "auto" }) },
                 ...(accounts.length ? [{ label: "", separator: true } as const] : []),
                 ...accounts.map((a) => {
                   // The status that matters is the one of the site the job goes to (R40).
                   const label = museAccountLine(a);
+                  const note = rotationNotes.get(a.id);
                   const off = !acceptsWork(a.state) && a.state !== "busy";
-                  return { label: a.alias, detail: label, icon: <Avatar account={a} size={18} showStatus={false} />, checked: d.accountPref === a.id, onSelect: () => setDraft({ accountPref: a.id }), hint: off ? t("{label} — lượt sẽ chờ tài khoản này", { label }) : undefined };
+                  return { label: a.alias, detail: note ? `${t(note)} · ${label}` : label, icon: <Avatar account={a} size={18} showStatus={false} />, checked: d.accountPref === a.id, onSelect: () => setDraft({ accountPref: a.id }), hint: off ? t("{label} — lượt sẽ chờ tài khoản này", { label }) : note ? t(note) : undefined };
                 }),
               ]}
               trigger={(p) => (

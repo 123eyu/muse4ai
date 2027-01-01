@@ -40,7 +40,7 @@ const employee: Catalog = {
   "Trên tài khoản đích có thư mục trùng tên với tệp cần ghi": "The target account has a folder with the same name as a file to write",
   "Hồ sơ có tệp trùng tên với thư mục": "The profile has a file with the same name as a folder",
   "Trên tài khoản đích có tệp trùng tên với thư mục cần tạo": "The target account has a file with the same name as a folder to create",
-  "Không còn tài khoản nào dành cho tạo ảnh/video": "No account is left for image/video generation",
+  "Không còn tài khoản nào dành cho tạo ảnh/video": "All accounts are currently reserved for employees — automatic image/video work must wait",
 
   // ---------------------------------------------------------------- file calls on one Muse account
   "Thao tác không được phép trên hồ sơ": "That operation is not allowed on a profile",
