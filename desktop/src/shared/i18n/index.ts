@@ -69,13 +69,16 @@ export function onLocaleChange(cb: (l: Locale) => void): () => void {
   return () => listeners.delete(cb);
 }
 
-/** Accept-Language for the built-in account browser, so pages it opens follow the UI language. */
+/**
+ * Accept-Language list for Electron's `session.setUserAgent(ua, acceptLanguages)` so built-in browser pages follow
+ * the UI language. Chromium expects bare comma-separated language tags and appends `;q=` weights itself.
+ */
 export function acceptLanguageFor(locale: Locale): string {
-  if (locale === "zh") return "zh-CN,zh;q=0.9,en;q=0.8";
-  if (locale === "ja") return "ja-JP,ja;q=0.9,en;q=0.8";
-  if (locale === "ar") return "ar-SA,ar;q=0.9,en;q=0.8";
-  if (locale === "vi") return "vi-VN,vi;q=0.9,en;q=0.8";
-  return "en-US,en;q=0.9";
+  if (locale === "zh") return "zh-CN,zh,en";
+  if (locale === "ja") return "ja-JP,ja,en";
+  if (locale === "ar") return "ar-SA,ar,en";
+  if (locale === "vi") return "vi-VN,vi,en";
+  return "en-US,en";
 }
 
 /** Picks the first supported language of an HTTP `Accept-Language` header (q-values honoured), or null. */

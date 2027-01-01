@@ -132,14 +132,18 @@ describe("AC-I18N-06 API language from Accept-Language", () => {
     expect(localeFromAcceptLanguage("en;q=0, vi")).toBe("vi");
   });
   it("built-in browser Accept-Language follows the UI language", () => {
-    expect(acceptLanguageFor("zh")).toBe("zh-CN,zh;q=0.9,en;q=0.8");
-    expect(acceptLanguageFor("en")).toBe("en-US,en;q=0.9");
-    expect(acceptLanguageFor("vi")).toBe("vi-VN,vi;q=0.9,en;q=0.8");
+    expect(acceptLanguageFor("zh")).toBe("zh-CN,zh,en");
+    expect(acceptLanguageFor("en")).toBe("en-US,en");
+    expect(acceptLanguageFor("vi")).toBe("vi-VN,vi,en");
     expect(localeFromAcceptLanguage(acceptLanguageFor("zh"))).toBe("zh");
-    expect(acceptLanguageFor("ja")).toBe("ja-JP,ja;q=0.9,en;q=0.8");
+    expect(acceptLanguageFor("ja")).toBe("ja-JP,ja,en");
     expect(localeFromAcceptLanguage("ja-JP,ja;q=0.9")).toBe("ja");
-    expect(acceptLanguageFor("ar")).toBe("ar-SA,ar;q=0.9,en;q=0.8");
+    expect(acceptLanguageFor("ar")).toBe("ar-SA,ar,en");
     expect(localeFromAcceptLanguage("ar-SA,ar;q=0.9")).toBe("ar");
+    // Electron's session.setUserAgent appends `;q=` itself; pre-weighted entries produce malformed headers.
+    for (const l of ["zh", "en", "vi", "ja", "ar"] as const) {
+      expect(acceptLanguageFor(l)).not.toContain(";");
+    }
   });
   it("Build 5.2: the app speaks Chinese and Japanese, and a language the installer saved is honoured", () => {
     expect(tl("zh", "Sẵn sàng")).toBe("就绪");
