@@ -171,6 +171,25 @@ describe("vault — corrupt or unreadable files are preserved, never overwritten
 });
 
 describe("vault — unreadable secrets are never mistaken for 'not set'", () => {
+  it("keeps an existing empty encoded entry unreadable instead of generating over it (AC-C66-01)", () => {
+    const { file } = newFile();
+    fs.writeFileSync(file, '{"api:key":""}', "utf8");
+    const v = new Vault(file, secure);
+    expect(() => v.get("api:key")).toThrow(SecretUnreadableError);
+    expect(v.status().unreadable).toBe(1);
+    v.set("api:other", "new-secret");
+    expect(JSON.parse(fs.readFileSync(file, "utf8"))["api:key"]).toBe("");
+    expect(() => new Vault(file, secure).get("api:key")).toThrow(SecretUnreadableError);
+  });
+
+  it("only own saved entries count as secrets (AC-C66-01)", () => {
+    const { file } = newFile();
+    const v = new Vault(file, secure);
+    expect(v.get("toString")).toBeNull();
+    expect(v.get("constructor")).toBeNull();
+    expect(v.status().unreadable).toBe(0);
+  });
+
   it("throws for a value with an unknown prefix and keeps it when another secret is saved", () => {
     const { file } = newFile();
     fs.writeFileSync(file, '{"api:key":"future:abc"}', "utf8");
@@ -265,5 +284,18 @@ describe("vault — failed writes roll back and leave the old file in place", ()
     const fsync = vi.spyOn(fs, "fsyncSync");
     v.set("api:key", "x");
     expect(fsync).toHaveBeenCalled();
+  });
+
+  it("rolls memory back and keeps old bytes when fsync fails (AC-C66-01)", () => {
+    const { file } = newFile();
+    const v = new Vault(file, secure);
+    v.set("api:key", "old-secret");
+    const bytes = fs.readFileSync(file);
+    vi.spyOn(fs, "fsyncSync").mockImplementationOnce(() => { throw new Error("sync failed"); });
+    expect(() => v.set("api:key", "new-secret")).toThrow("sync failed");
+    expect(v.get("api:key")).toBe("old-secret");
+    expect(fs.readFileSync(file)).toEqual(bytes);
+    expect(new Vault(file, secure).get("api:key")).toBe("old-secret");
+    expect(fs.existsSync(`${file}.tmp`)).toBe(false);
   });
 });

@@ -193,4 +193,66 @@ describe("takeover hands the account back (R2)", () => {
     expect(h.repo.getAccount(A)!.state).toBe("paused"); // the finished turn did not enter takeover
     expect(inner(h).leases.has(A)).toBe(false);
   });
+
+  it.each(["ready", "paused"] as const)("keeps ownership when hide fails, then retries Done back to %s (AC-C66-02)", async (state) => {
+    h = makeHarness();
+    const [A] = await seedAccounts(h, ["Mây"]);
+    if (state === "paused") h.coord.pauseAccount(A);
+    h.coord.takeoverStart(A, "now");
+    const ui = (h.coord as unknown as { d: { ui: { hideTakeover: (id: string) => void } } }).d.ui;
+    const hide = ui.hideTakeover;
+    ui.hideTakeover = () => { throw new Error("hide failed"); };
+    try {
+      await expect(h.coord.takeoverEnd(A)).rejects.toThrow("hide failed");
+      expect(h.repo.getAccount(A)!.state).toBe("takeover");
+      expect(inner(h).leases.get(A)?.kind).toBe("takeover");
+      expect(inner(h).takeoverReturn.get(A)?.state).toBe(state);
+      const [id] = h.coord.createJobs(textJob("không gửi khi còn điều khiển", { accountPref: A }));
+      await settle(h);
+      expect(job(h, id).state).toBe("queued");
+    } finally {
+      ui.hideTakeover = hide;
+    }
+    await h.coord.takeoverEnd(A);
+    expect(h.repo.getAccount(A)!.state).toBe(state);
+    expect(inner(h).leases.has(A)).toBe(false);
+    expect(inner(h).takeoverReturn.has(A)).toBe(false);
+  });
+
+  it("a removed account cleans takeover markers even when hiding fails (AC-C66-02)", async () => {
+    h = makeHarness();
+    const [A] = await seedAccounts(h, ["Mây"]);
+    h.coord.takeoverStart(A, "now");
+    h.repo.deleteAccount(A);
+    const ui = (h.coord as unknown as { d: { ui: { hideTakeover: (id: string) => void } } }).d.ui;
+    ui.hideTakeover = () => { throw new Error("already destroyed"); };
+    await expect(h.coord.takeoverEnd(A)).rejects.toThrow(/không còn/i);
+    expect(inner(h).leases.has(A)).toBe(false);
+    expect(inner(h).takeoverReturn.has(A)).toBe(false);
+    expect(inner(h).takeoverSite.has(A)).toBe(false);
+    expect(inner(h).pendingTakeover.has(A)).toBe(false);
+  });
+
+  it.each(["before", "during"] as const)("keeps a cooldown set %s takeover until its clock releases it (AC-C66-02)", async (when) => {
+    h = makeHarness();
+    const [A] = await seedAccounts(h, ["Mây"]);
+    const resetAt = h.clock.t + 60_000;
+    const cooldown = { state: "cooling_down" as const, stateUntil: resetAt, stateNote: "nghỉ sau lỗi" };
+    if (when === "before") h.repo.updateAccount(A, cooldown);
+    h.coord.takeoverStart(A, "now");
+    if (when === "during") h.repo.updateAccount(A, cooldown);
+    await h.coord.takeoverEnd(A);
+    const back = h.repo.getAccount(A)!;
+    expect(back.state).toBe("cooling_down");
+    expect(back.stateUntil).toBe(resetAt);
+    expect(back.stateNote).toBe("nghỉ sau lỗi");
+    expect(h.adapters.get(A)).toBeUndefined();
+    const [id] = h.coord.createJobs(textJob("chờ hết thời gian nghỉ", { accountPref: A }));
+    await settle(h);
+    expect(job(h, id).state).toBe("queued");
+    h.clock.t = resetAt;
+    await h.coord.tick();
+    await settle(h);
+    expect(job(h, id).state).toBe("completed");
+  });
 });

@@ -100,8 +100,8 @@ export class Vault {
    * with the key store could still read.
    */
   get(ref: string): string | null {
+    if (!Object.hasOwn(this.data, ref)) return null;
     const v = this.data[ref];
-    if (!v) return null;
     if (v.startsWith(PLAIN)) return Buffer.from(v.slice(PLAIN.length), "base64").toString("utf8");
     if (!v.startsWith(ENCRYPTED)) {
       // A saved value from a newer/unknown build is still a saved secret: report it as unreadable instead of "not set".

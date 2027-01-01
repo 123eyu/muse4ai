@@ -196,11 +196,11 @@ const PROXY_ASK_HOLD_MS = 2 * 60_000;
 const PROGRESS_STATES: JobState[] = ["submitted", "generating", "downloading", "download_retry"];
 
 /** A state only the user or the clock decides: a takeover hands it back untouched (a session check cannot judge it). */
-const KEEP_AFTER_TAKEOVER: ReadonlySet<AccountState> = new Set(["paused", "limit_reached"]);
+const KEEP_AFTER_TAKEOVER: ReadonlySet<AccountState> = new Set(["paused", "cooling_down", "limit_reached"]);
 
 /** A state written while the account was under control that may be trusted over the pre-takeover one. “busy”,
  * “logging_in” and “new” are deliberately absent: they belong to a turn or a sign-in, and the hand-back re-checks. */
-const KEEP_CURRENT_AFTER_TAKEOVER: ReadonlySet<AccountState> = new Set(["paused", "limit_reached", "needs_login", "checkpoint", "proxy_error"]);
+const KEEP_CURRENT_AFTER_TAKEOVER: ReadonlySet<AccountState> = new Set(["paused", "cooling_down", "limit_reached", "needs_login", "checkpoint", "proxy_error"]);
 
 export class Coordinator {
   repo: Repo;
@@ -2841,14 +2841,22 @@ export class Coordinator {
 
   async takeoverEnd(id: string): Promise<Account> {
     const before = this.takeoverReturn.get(id) ?? null;
-    // Cleanup first, and never conditional on the account still being there (it may have been removed meanwhile).
+    const acc = this.repo.getAccount(id);
+    // Hide before releasing ownership: on failure Done can be retried, and no turn may use the still-visible page.
+    if (acc) this.d.ui.hideTakeover(id);
+    // A removed account still needs cleanup, even if its already-destroyed window refuses to hide.
     this.pendingTakeover.delete(id);
     if (this.leases.get(id)?.kind === "takeover") this.leases.delete(id);
     this.takeoverSite.delete(id);
     this.takeoverReturn.delete(id);
-    this.d.ui.hideTakeover(id);
-    const acc = this.repo.getAccount(id);
-    if (!acc) throw new CommandError("Không còn tài khoản này", "not_found");
+    if (!acc) {
+      try {
+        this.d.ui.hideTakeover(id);
+      } catch (e) {
+        this.d.log("warn", "account", "removed takeover window hide failed", { id, error: redact(e) });
+      }
+      throw new CommandError("Không còn tài khoản này", "not_found");
+    }
     // A state written while the user held the account wins over the pre-takeover one — but only a state this flow may
     // be trusted to leave behind: “busy”, “logging_in” or “new” belong to a turn or a sign-in, never to a hand-back.
     if (KEEP_CURRENT_AFTER_TAKEOVER.has(acc.state)) {

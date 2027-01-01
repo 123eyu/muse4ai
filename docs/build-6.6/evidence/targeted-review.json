@@ -1,0 +1,19 @@
+{
+  "date": "2027-01-01",
+  "revision": "44af6256599cb345aa2bf8df7b4990f9243f990c",
+  "targeted": {
+    "files": 4,
+    "passed": 70,
+    "failed": 0,
+    "node": "24.24.0",
+    "vitest": "4.1.11",
+    "command": "npm test -- test/vault.test.ts test/takeover-lifecycle.test.ts test/main-modules.test.ts test/i18n-catalog.test.ts --maxWorkers=1",
+    "note": "Existing runner in isolated copy; full desktop 5.1.2 regression is a separate gate."
+  },
+  "independent_review": {
+    "new_blockers": 0,
+    "tests_run": false
+  },
+  "live_windows": "NOT RUN",
+  "installer_release": "Out of scope"
+}
