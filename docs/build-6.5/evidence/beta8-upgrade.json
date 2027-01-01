@@ -1,0 +1,11 @@
+{
+  "installer_exit": 0,
+  "version": "2.1.1-beta.8",
+  "employees_after": 4,
+  "store_schema": 9,
+  "health_ok": true,
+  "backup_files": 320,
+  "backup_bytes": 63527577,
+  "store_hash_matched": true,
+  "installer_title_pass": false
+}

@@ -109,8 +109,7 @@ end;
 procedure InitializeWizard();
 begin
   if ActiveLanguage = 'ar' then
-    WizardForm.Caption := 'تثبيت - Muse4AI ' +
-      #$202A + '{#AppVersion}' + #$202C;
+    WizardForm.Caption := 'تثبيت - Muse4AI ' + #$202A + '{#AppVersion}' + #$202C;
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);

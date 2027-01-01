@@ -20,6 +20,8 @@ it("AC-R65-02 applies the native title embedding after Inno message formatting s
   expect(setup).toContain("procedure InitializeWizard();");
   expect(setup).toContain("if ActiveLanguage = 'ar' then");
   expect(setup).toContain("#$202A + '{#AppVersion}' + #$202C");
+  // A Pascal character literal at the start of a line is parsed as an ISPP directive.
+  expect(setup).not.toMatch(/^\s*#\$/m);
 });
 const fn = (src: string, name: string) => {
   const start = src.search(new RegExp(`function ${name}[ (]`));
