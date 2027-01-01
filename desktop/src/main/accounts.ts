@@ -244,60 +244,74 @@ export class AccountManager implements AccountUi {
         spellcheck: false,
       },
     });
-    w.setMenu(null);
-    w.webContents.setWebRTCIPHandlingPolicy("disable_non_proxied_udp");
-    if (site === "vibes") {
-      // A Meta login popup (same session, same proxy) is allowed only on Meta's own login origins (rules B32).
-      const parent = w;
-      w.webContents.setWindowOpenHandler(({ url }) =>
-        isLoginPopupAllowed(url)
-          ? { action: "allow", overrideBrowserWindowOptions: { parent, autoHideMenuBar: true, backgroundColor: "#F7F4EE", width: 520, height: 720, webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false } } }
-          : { action: "deny" },
-      );
-      w.webContents.on("did-create-window", (child) => {
-        child.setMenu(null);
-        child.webContents.setWebRTCIPHandlingPolicy("disable_non_proxied_udp");
-        child.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+    try {
+      w.setMenu(null);
+      w.webContents.setWebRTCIPHandlingPolicy("disable_non_proxied_udp");
+      if (site === "vibes") {
+        // A Meta login popup (same session, same proxy) is allowed only on Meta's own login origins (rules B32).
+        const parent = w;
+        w.webContents.setWindowOpenHandler(({ url }) =>
+          isLoginPopupAllowed(url)
+            ? { action: "allow", overrideBrowserWindowOptions: { parent, autoHideMenuBar: true, backgroundColor: "#F7F4EE", width: 520, height: 720, webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false } } }
+            : { action: "deny" },
+        );
+        w.webContents.on("did-create-window", (child) => {
+          child.setMenu(null);
+          child.webContents.setWebRTCIPHandlingPolicy("disable_non_proxied_udp");
+          child.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+        });
+      } else {
+        // R148: the Muse window may open popups and tabs only while it is on screen (sign-in or takeover); hidden, it is
+        // an automation page and every window.open is refused.
+        const win = w;
+        this.extra.attach(accountId, win.webContents, () => !win.isDestroyed() && win.isVisible(), () => win);
+      }
+      // Supervision: a crashed page is dropped at once and rebuilt on next use (the session keeps the login);
+      // a page hung longer than PAGE_HANG_MS is crashed on purpose so the next step starts clean.
+      const wc = w.webContents;
+      let hang: NodeJS.Timeout | undefined;
+      wc.on("render-process-gone", (_e, d) => {
+        if (hang) clearTimeout(hang);
+        this.host.log?.("warn", "account page gone", { site, reason: d.reason, exitCode: d.exitCode });
+        this.dropWindow(key, w!);
       });
-    } else {
-      // R148: the Muse window may open popups and tabs only while it is on screen (sign-in or takeover); hidden, it is
-      // an automation page and every window.open is refused.
-      const win = w;
-      this.extra.attach(accountId, win.webContents, () => !win.isDestroyed() && win.isVisible(), () => win);
-    }
-    // Supervision: a crashed page is dropped at once and rebuilt on next use (the session keeps the login);
-    // a page hung longer than PAGE_HANG_MS is crashed on purpose so the next step starts clean.
-    const wc = w.webContents;
-    let hang: NodeJS.Timeout | undefined;
-    wc.on("render-process-gone", (_e, d) => {
-      if (hang) clearTimeout(hang);
-      this.host.log?.("warn", "account page gone", { site, reason: d.reason, exitCode: d.exitCode });
-      this.dropWindow(key, w!);
-    });
-    wc.on("unresponsive", () => {
-      if (hang) return;
-      hang = setTimeout(() => {
+      wc.on("unresponsive", () => {
+        if (hang) return;
+        hang = setTimeout(() => {
+          hang = undefined;
+          if (!wc.isDestroyed()) {
+            this.host.log?.("warn", "account page unresponsive, recycling", { site });
+            wc.forcefullyCrashRenderer();
+          }
+        }, PAGE_HANG_MS);
+      });
+      wc.on("responsive", () => {
+        if (hang) clearTimeout(hang);
         hang = undefined;
-        if (!wc.isDestroyed()) {
-          this.host.log?.("warn", "account page unresponsive, recycling", { site });
-          wc.forcefullyCrashRenderer();
-        }
-      }, PAGE_HANG_MS);
-    });
-    wc.on("responsive", () => {
-      if (hang) clearTimeout(hang);
-      hang = undefined;
-    });
-    w.on("close", (e) => {
-      if (this.quitting) return;
-      e.preventDefault();
-      if (site === "muse") this.extra.closeAll(accountId);
-      w!.hide();
-      this.resolveWaiter(key, false);
-    });
-    this.windows.set(key, w);
-    this.pages.set(key, new WebPage(w.webContents, () => this.proxyInForce(accountId)));
-    return w;
+      });
+      w.on("close", (e) => {
+        if (this.quitting) return;
+        e.preventDefault();
+        if (site === "muse") this.extra.closeAll(accountId);
+        w!.hide();
+        this.resolveWaiter(key, false);
+      });
+      this.windows.set(key, w);
+      this.pages.set(key, new WebPage(w.webContents, () => this.proxyInForce(accountId)));
+      return w;
+    } catch (e) {
+      // Registration below is what makes a window reachable: a throw before it would leave a window no hide/destroy can
+      // ever find, so it is closed here, with the reference still at hand. A failed cleanup must not replace the
+      // original initialization error.
+      try {
+        w.removeAllListeners("close");
+        if (!w.isDestroyed()) w.destroy();
+        if (site === "muse") this.extra.closeAll(accountId);
+      } catch {
+        /* ignore */
+      }
+      throw e;
+    }
   }
 
   private resolveWaiter(key: string, ok: boolean): void {
@@ -527,16 +541,30 @@ export class AccountManager implements AccountUi {
   }
 
   showTakeover(accountId: string, site: Site = "muse"): void {
-    const w = this.window(accountId, site);
-    w.setTitle(`Anh đang điều khiển ${SITE_NAME[site]} — ${this.host.alias(accountId)}`);
-    w.show();
-    w.focus();
-    if (!w.webContents.getURL()) void this.page(accountId, site).load(site === "vibes" ? VIBES.home : MUSE.home, 45_000).catch(async (e) => {
-      if (/ERR_ABORTED/.test(String(e))) return;
-      const failure = classifyLoadError(e);
-      this.host.log?.("warn", "account takeover page failed", { site, error: redact(failure.message) });
-      if (!w.isDestroyed()) await w.webContents.loadURL(accountLoadErrorPage(site, failure.message)).catch(() => undefined);
-    });
+    let w: BrowserWindow | undefined;
+    try {
+      w = this.window(accountId, site);
+      w.setTitle(`Anh đang điều khiển ${SITE_NAME[site]} — ${this.host.alias(accountId)}`);
+      w.show();
+      w.focus();
+      if (!w.webContents.getURL()) void this.page(accountId, site).load(site === "vibes" ? VIBES.home : MUSE.home, 45_000).catch(async (e) => {
+        if (/ERR_ABORTED/.test(String(e))) return;
+        const failure = classifyLoadError(e);
+        this.host.log?.("warn", "account takeover page failed", { site, error: redact(failure.message) });
+        if (!w!.isDestroyed()) await w!.webContents.loadURL(accountLoadErrorPage(site, failure.message)).catch(() => undefined);
+      });
+    } catch (e) {
+      // The takeover never reached the screen: a window left behind is unmanaged (invisible to hide/destroy later), so it
+      // goes the way of a dead page. A failure here must never replace the error the caller has to report.
+      if (w) {
+        try {
+          this.dropWindow(slotKey(accountId, site), w);
+        } catch {
+          /* ignore */
+        }
+      }
+      throw e;
+    }
   }
 
   hideTakeover(accountId: string): void {

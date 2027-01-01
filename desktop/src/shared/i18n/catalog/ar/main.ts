@@ -291,6 +291,8 @@ export default {
   "Sẽ chuyển sang điều khiển khi xong lượt hiện tại": "سينتقل إلى التحكم عبر الواجهة عند انتهاء المهمة الحالية",
   "Tài khoản đang bận": "الحساب مشغول",
   "Anh đã dừng giữa chừng để điều khiển": "أوقفتَ المهمة في منتصفها لتولّي التحكم",
+  "Anh đang điều khiển tài khoản này — bấm “Đã xong” trước": "هذا الحساب تحت التحكم اليدوي — اضغط «تم» أولًا.",
+  "Không mở được cửa sổ điều khiển": "تعذّر فتح نافذة التحكم.",
   "Không đọc được hạn mức của Muse": "تعذّرت قراءة حد Muse",
   "Không kiểm được IP: proxy của tài khoản này không kết nối được": "لا يمكن التحقق من IP: لا يمكن لوسيط هذا الحساب الاتصال",
   "Tài khoản bị xoá khi lượt đang chạy": "حُذف الحساب أثناء تشغيل المهمة",

@@ -301,6 +301,8 @@ export default {
   "Sẽ chuyển sang điều khiển khi xong lượt hiện tại": "当前任务完成后将切换为界面操作",
   "Tài khoản đang bận": "该账号正忙",
   "Anh đã dừng giữa chừng để điều khiển": "你中途停止了任务以接管控制",
+  "Anh đang điều khiển tài khoản này — bấm “Đã xong” trước": "此账号正在手动控制中 — 请先点击“完成”。",
+  "Không mở được cửa sổ điều khiển": "无法打开控制窗口。",
   "Không đọc được hạn mức của Muse": "无法读取 Muse 额度",
   "Không kiểm được IP: proxy của tài khoản này không kết nối được": "无法检查 IP：此账号的代理无法连接",
   "Tài khoản bị xoá khi lượt đang chạy": "任务运行期间该账号被删除",

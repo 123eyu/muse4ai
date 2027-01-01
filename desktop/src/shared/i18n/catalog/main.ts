@@ -301,6 +301,10 @@ export default {
   "Sẽ chuyển sang điều khiển khi xong lượt hiện tại": "Will switch to UI control when the current job finishes",
   "Tài khoản đang bận": "The account is busy",
   "Anh đã dừng giữa chừng để điều khiển": "You stopped the job midway to take control",
+
+  // coordinator.ts — manual takeover
+  "Anh đang điều khiển tài khoản này — bấm “Đã xong” trước": "This account is currently under manual control — click “Done” first.",
+  "Không mở được cửa sổ điều khiển": "Could not open the control window.",
   "Không đọc được hạn mức của Muse": "Could not read Muse quota",
   "Không kiểm được IP: proxy của tài khoản này không kết nối được": "Cannot check IP: this account’s proxy cannot connect",
   "Tài khoản bị xoá khi lượt đang chạy": "The account was deleted while the job was running",
