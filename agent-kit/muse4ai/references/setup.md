@@ -45,11 +45,11 @@ These connect from the vendor's servers, so `127.0.0.1` does not work. The user 
 
 Muse4AI is its own OAuth 2.1 server (discovery, dynamic client registration, PKCE S256). Clients that support MCP OAuth — ChatGPT connectors, the Claude app, Claude Code, Codex (`codex mcp login muse4ai`), Cursor, VS Code — need only the `/mcp` address. The user approves on a Muse4AI consent page by typing the 6-digit code shown in the Muse4AI window; there is no account or password. Access tokens last 1 hour with rotating refresh tokens; the user can disconnect an app in Settings › API & agent › Connected apps.
 
-## Read-only consent and status-only results (next release; source after beta.5)
+## Read-only consent and status-only results (2.1.1-beta.6 and later)
 
 The initial OAuth challenge suggests `read`. When requesting `generate`, the user must choose **View only** or **View and create** on the consent page; management remains a separate explicit checkbox and includes creating. Refresh preserves the granted subset. A newly connected read-only app cannot see jobs created under a different key or app.
 
-The user can independently choose **Status only over MCP** for this connection. Every tool result then omits download URLs, previews, file names, prompts, answer text and raw errors; it keeps IDs, status, version and available asset kind/bytes/checksum. Never treat an absent answer as a failure or resubmit work. The owner can still retrieve files through the authenticated REST endpoint `GET /v1/assets/{asset_id}/content`. This is a result preference, not a REST permission boundary, and it does not erase old transcripts. Reconnect to change it. The published beta.5 installer does not yet have this option.
+The user can independently choose **Status only over MCP** for this connection. Every tool result then omits download URLs, previews, file names, prompts, answer text and raw errors; it keeps IDs, status, version and available asset kind/bytes/checksum. Never treat an absent answer as a failure or resubmit work. The owner can still retrieve files through the authenticated REST endpoint `GET /v1/assets/{asset_id}/content`. This is a result preference, not a REST permission boundary, and it does not erase old transcripts. Reconnect to change it. Installers before 2.1.1-beta.6 do not have this option.
 
 ## Permissions
 

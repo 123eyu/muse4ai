@@ -403,12 +403,12 @@ export const WORKFORCE = {
       ),
     },
     {
-      value: "1,383",
-      valueVi: "1.383",
+      value: "1,464",
+      valueVi: "1.464",
       label: l("automated checks", "bài kiểm tự động"),
       note: l(
-        "The app's own test suite at version 2.1.1-beta.5. Tests find mistakes; they are not a warranty.",
-        "Bộ kiểm thử của chính app ở phiên bản 2.1.1-beta.5. Bài kiểm giúp tìm lỗi, không phải lời bảo hành.",
+        "The app's own test suite at version 2.1.1-beta.6. Tests find mistakes; they are not a warranty.",
+        "Bộ kiểm thử của chính app ở phiên bản 2.1.1-beta.6. Bài kiểm giúp tìm lỗi, không phải lời bảo hành.",
       ),
     },
   ],
