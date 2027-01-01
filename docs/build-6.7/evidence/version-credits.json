@@ -1,0 +1,11 @@
+{
+  "PASS": true,
+  "version": "2.1.1-beta.10",
+  "package_cli_release_changelog": true,
+  "credits": [
+    "LY-19418 #54",
+    "ZhangChengBo-NO1 #56",
+    "20241714221 #57"
+  ],
+  "source": "f66d85f1de96139251210e172c38151172591e2c"
+}

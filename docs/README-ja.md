@@ -18,7 +18,7 @@ Muse4AI は無料のオープンソースのデスクトップアプリです。
 [Tiếng Việt](README-vi.md)
 
 ![MITライセンス](https://img.shields.io/badge/license-MIT-2D664D?style=flat-square)
-![バージョン 2.1.1-beta.9 · 公開ベータ](https://img.shields.io/badge/version-2.1.1--beta.9%20%C2%B7%20public%20beta-B4762B?style=flat-square)
+![バージョン 2.1.1-beta.10 · 公開ベータ](https://img.shields.io/badge/version-2.1.1--beta.10%20%C2%B7%20public%20beta-B4762B?style=flat-square)
 ![Windows 10 / 11](https://img.shields.io/badge/Windows-10%20%2F%2011-1A50D7?style=flat-square)
 ![Linux x64 試験版](https://img.shields.io/badge/Linux%20x64-experimental-5F5A52?style=flat-square)
 ![macOS arm64 試験版](https://img.shields.io/badge/macOS%20arm64-experimental-5F5A52?style=flat-square)
@@ -29,7 +29,7 @@ Muse4AI は無料のオープンソースのデスクトップアプリです。
 > Muse4AI 2.0 は公開ベータ版です。Windows は実際の Muse でテスト済みで、Linux ビルドと macOS ビルドは試験版です。独立した研究プロジェクトであり、Meta や Muse とは提携していません。ご自身の Muse アカウントで動作し、Muse の利用規約の遵守はご自身の責任となります。商用利用はできません。
 
 <!-- release:start (written by scripts/launch/readme.ts; edit content/, not this block) -->
-**2.1.1-beta.9:** [GitHub で Windows EXE・ZIP、Linux tar.gz、macOS zip](https://github.com/andrew-babo/muse4ai/releases/tag/v2.1.1-beta.9)。
+**2.1.1-beta.10:** [GitHub で Windows EXE・ZIP、Linux tar.gz、macOS zip](https://github.com/andrew-babo/muse4ai/releases/tag/v2.1.1-beta.10)。
 
 ### Muse Video 2 と Image 2。いつものエージェント、いつもの使い方。
 

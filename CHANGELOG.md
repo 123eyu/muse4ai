@@ -12,6 +12,12 @@ All notable changes to Muse4AI, newest first. Downloads and the Vietnamese notes
 - Windows ZIP verification discovers runnable Python 3 correctly in the test environment (thanks to ZhangChengBo-NO1, PR #56).
 - Unsigned Windows EXE/ZIP; the Linux x64 archive and the macOS zip are experimental. Every release's macOS zip is built, installed, started and quit on a macOS 15 machine; signing in to the real Muse on a Mac has not been tested by us.
 
+Installer `muse4ai-setup-win-x64.exe` · 177.1 MB · SHA-256 `6EE99D143F6438039EF4CA81629EF9A5EFEB673657AE7D5A0A3BE1D8DE9ADA45`
+
+Linux x64 archive (experimental) `muse4ai-linux-x64.tar.gz` · 140.5 MB · SHA-256 `55a7a69588d4f199c7e4edbde5657be3fc0377a73494867265486139c0a4ad96`
+
+macOS Apple-silicon zip (experimental, unsigned) `muse4ai-mac-arm64.zip` · 136.7 MB · SHA-256 `6bb0716e556ca916f651b7d3c2f03be38365eaefcb92905f8525a0db27785ec8`
+
 ## 2.1.1-beta.9 — 2027-01-01
 
 - Arabic interface: a shortened English request in the Queue keeps its cut-off mark at the end of the line, and a running time keeps its own order (23 s, no longer s 23).

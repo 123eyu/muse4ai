@@ -35,9 +35,19 @@ export const RELEASES: Release[] = [
 {
   "version": "2.1.1-beta.10",
   "date": "2027-01-01",
-  "bytes": null,
-  "sha256": null,
-  "url": null,
+  "bytes": 177140429,
+  "sha256": "6EE99D143F6438039EF4CA81629EF9A5EFEB673657AE7D5A0A3BE1D8DE9ADA45",
+  "url": "/__l5e/assets-v1/59b52f25-c2cd-4dc7-90c9-e11b3f6ad47c/muse4ai-setup-win-x64.exe",
+  "linux": {
+    "url": "/__l5e/assets-v1/8d44910f-1cfb-4f14-8532-2eff18b05ca6/muse4ai-linux-x64.tar.gz",
+    "bytes": 140521032,
+    "sha256": "55a7a69588d4f199c7e4edbde5657be3fc0377a73494867265486139c0a4ad96"
+  },
+  "mac": {
+    "url": "/__l5e/assets-v1/b2f60f6f-5543-44cf-a496-d90bdee3d5ba/muse4ai-mac-arm64.zip",
+    "bytes": 136665229,
+    "sha256": "6bb0716e556ca916f651b7d3c2f03be38365eaefcb92905f8525a0db27785ec8"
+  },
   "notes": [
     {
       "en": "Saved secrets: a malformed vault or an unreadable entry is reported without overwriting the existing file. Failed writes preserve the previous file (issue #55; thanks to 20241714221, PR #57).",

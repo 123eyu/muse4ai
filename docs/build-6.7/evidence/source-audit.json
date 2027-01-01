@@ -1,0 +1,26 @@
+{
+  "run": 53122134019,
+  "source": "f66d85f1de96139251210e172c38151172591e2c",
+  "conclusion": "success",
+  "required_jobs": [
+    {
+      "id": 164499595446,
+      "name": "Tests and type check",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 164499595815,
+      "name": "Dependency vulnerabilities",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 164499595873,
+      "name": "Leaked keys and passwords",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "test_summary": []
+}

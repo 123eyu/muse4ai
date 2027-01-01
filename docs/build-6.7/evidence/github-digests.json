@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Muse4AI-2.1.1-beta.10-Setup-win-x64.exe",
+    "bytes": 177140429,
+    "digest": "sha256:6ee99d143f6438039ef4ca81629ef9a5efeb673657ae7d5a0a3be1d8de9ada45",
+    "PASS": true
+  },
+  {
+    "name": "Muse4AI-2.1.1-beta.10-win-x64.zip",
+    "bytes": 174707636,
+    "digest": "sha256:33cdeff23ac160a1a29c98f514587ab1fb04304b52c3bbc1c16d2dfac8573fd3",
+    "PASS": true
+  },
+  {
+    "name": "Muse4AI-2.1.1-beta.10-linux-x64.tar.gz",
+    "bytes": 140521032,
+    "digest": "sha256:55a7a69588d4f199c7e4edbde5657be3fc0377a73494867265486139c0a4ad96",
+    "PASS": true
+  },
+  {
+    "name": "Muse4AI-2.1.1-beta.10-mac-arm64.zip",
+    "bytes": 136665229,
+    "digest": "sha256:6bb0716e556ca916f651b7d3c2f03be38365eaefcb92905f8525a0db27785ec8",
+    "PASS": true
+  }
+]
