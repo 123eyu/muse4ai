@@ -5,6 +5,15 @@ All notable changes to Muse4AI, newest first. Downloads and the Vietnamese notes
 
 <!-- Generated from content/site.ts (RELEASES) by `bun scripts/changelog.ts`. Edit the release notes there, not here. -->
 
+## 2.1.1-beta.8 — 2027-01-01
+
+- Arabic interface: a shortened English request in the Queue keeps its cut-off mark at the end of the line, and a running time keeps its own order (23 s, no longer s 23).
+- The Arabic setup window keeps the version number in its own order in the title bar.
+- The app now tells Muse the system it actually runs on: a Linux or macOS build no longer announces itself as Windows (issue #52).
+- The proxy box now shows an address without a user name and password as an example, since those proxies work too (issue #52).
+- Start-up waits for the operating system's key store to be ready before deciding whether secrets can be encrypted, instead of answering too early (issue #52).
+- Unsigned Windows EXE/ZIP; the Linux x64 archive and the macOS zip are experimental. Every release's macOS zip is built, installed, started and quit on a macOS 15 machine; signing in to the real Muse on a Mac has not been tested by us.
+
 ## 2.1.1-beta.6 — 2027-01-01
 
 - Proxy check (issue #46, thanks to AngelaHelloKittyBaby, PR #48): a proxy is judged by whether it reaches Muse. When the IP lookup service is down or rate-limited, a working proxy is no longer shown as broken; the last known exit IP and country are kept.

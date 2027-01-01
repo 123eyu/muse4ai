@@ -33,6 +33,56 @@ export const AUTHOR: Author = {
 /** Newest first. `url = null` keeps the download page in "private beta" mode. */
 export const RELEASES: Release[] = [
 {
+  "version": "2.1.1-beta.8",
+  "date": "2027-01-01",
+  "bytes": null,
+  "sha256": null,
+  "url": null,
+  "notes": [
+    {
+      "en": "Arabic interface: a shortened English request in the Queue keeps its cut-off mark at the end of the line, and a running time keeps its own order (23 s, no longer s 23).",
+      "vi": "Giao diện tiếng Ả Rập: một câu lệnh tiếng Anh bị cắt ở Hàng chờ giờ giữ dấu ba chấm ở cuối dòng, và thời gian chạy giữ đúng thứ tự (23 s, không còn s 23).",
+      "zh": "阿拉伯语界面：队列里被截断的英文请求现在把省略号留在行末，运行时间也保持自己的顺序（23 s，不再是 s 23）。",
+      "ja": "アラビア語画面：キューで省略された英語の依頼文は行の末尾に三点リーフを保ち、実行時間も正しい順序で表示されます（23 s、s 23 にはなりません）。",
+      "ar": "الواجهة العربية: طلب إنجليزي مقتضب في قائمة الانتظار يبقي علامة الحذف في نهاية السطر، والوقت المنقضي يحافظ على ترتيبه (23 s بدلًا من s 23)."
+    },
+    {
+      "en": "The Arabic setup window keeps the version number in its own order in the title bar.",
+      "vi": "Cửa sổ bộ cài tiếng Ả Rập giữ đúng thứ tự số phiên bản trên thanh tiêu đề.",
+      "zh": "阿拉伯语安装程序的标题栏现在按正确顺序显示版本号。",
+      "ja": "アラビア語のインストールウィザードのタイトルバーで、バージョン番号が正しい順序で表示されます。",
+      "ar": "نافذة التثبيت بالعربية تحافظ على ترتيب رقم الإصدار في شريط العنوان."
+    },
+    {
+      "en": "The app now tells Muse the system it actually runs on: a Linux or macOS build no longer announces itself as Windows (issue #52).",
+      "vi": "App nay báo với Muse đúng hệ điều hành nó đang chạy: bản Linux hoặc macOS không còn tự nhận là Windows (issue #52).",
+      "zh": "应用现在向 Muse 报告它实际运行的系统：Linux 或 macOS 版本不再自称 Windows（issue #52）。",
+      "ja": "アプリが Muse に実際に動作しているシステムを報告するようになりました。Linux や macOS のビルドが Windows を名乗ることはなくなりました（issue #52）。",
+      "ar": "يبلغ التطبيق الآن Muse بنظام التشغيل الذي يعمل عليه فعليًا: نسخة Linux أو macOS لم تعد تُعرّف نفسها كـ Windows (issue #52)."
+    },
+    {
+      "en": "The proxy box now shows an address without a user name and password as an example, since those proxies work too (issue #52).",
+      "vi": "Ô nhập proxy giờ có thêm ví dụ một địa chỉ không kèm tên đăng nhập và mật khẩu, vì những proxy như vậy vẫn dùng được (issue #52).",
+      "zh": "代理输入框现在也显示不带用户名和密码的地址作为示例，因为这类代理同样可用（issue #52）。",
+      "ja": "プロキシ入力欄に、ユーザー名とパスワードを付けないアドレスも例として表示されるようになりました。そうしたプロキシも使えます（issue #52）。",
+      "ar": "حقل إدخال الوكيل يعرض الآن مثالًا بعنوان بلا اسم مستخدم وكلمة مرور، لأن هذه الوكائل تعمل أيضًا (issue #52)."
+    },
+    {
+      "en": "Start-up waits for the operating system's key store to be ready before deciding whether secrets can be encrypted, instead of answering too early (issue #52).",
+      "vi": "Lúc khởi động, app chờ két sắt của hệ thống sẵn sàng rồi mới quyết định có mã hoá được bí mật hay không, thay vì trả lời quá sớm (issue #52).",
+      "zh": "启动时应用会等待系统密钥库就绪，再判断能否加密机密，而不是过早下结论（issue #52）。",
+      "ja": "起動時に、システムのキーストアが準備できてから秘密情報の暗号化可否を判断するようになり、早すぎる判定はしなくなりました（issue #52）。",
+      "ar": "عند الإقلاع، ينتظر التطبيق جهوزية مخزن مفاتيح نظام التشغيل قبل تقرير إمكانية تشفير الأسرار، بدلًا من الحكم مبكرًا (issue #52)."
+    },
+    {
+      "en": "Unsigned Windows EXE/ZIP; the Linux x64 archive and the macOS zip are experimental. Every release's macOS zip is built, installed, started and quit on a macOS 15 machine; signing in to the real Muse on a Mac has not been tested by us.",
+      "vi": "EXE/ZIP Windows chưa ký số; gói Linux x64 và gói zip macOS là bản thử nghiệm. Gói macOS của mỗi bản phát hành được dựng, cài, mở và thoát trên một máy macOS 15; đăng nhập Muse thật trên Mac thì chúng tôi chưa thử.",
+      "zh": "Windows EXE/ZIP 未签名；Linux x64 压缩包和 macOS zip 为实验版。每个版本的 macOS zip 都会在一台 macOS 15 机器上构建、安装、启动并退出；在 Mac 上登录真正的 Muse，我们尚未测试。",
+      "ja": "Windows EXE/ZIPは未署名で、Linux x64アーカイブとmacOS zipは実験版です。各リリースのmacOS zipは、macOS 15のマシンでビルド、インストール、起動、終了まで確認しています。Macで実際のMuseにサインインする検証は、私たちはまだ行っていません。"
+    }
+  ]
+},
+{
   "version": "2.1.1-beta.6",
   "date": "2027-01-01",
   "bytes": 177127716,
