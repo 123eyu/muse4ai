@@ -19,17 +19,17 @@ Muse4AI is a free, open-source desktop app that turns each of your Muse accounts
 [日本語](docs/README-ja.md)
 
 ![license MIT](https://img.shields.io/badge/license-MIT-2D664D?style=flat-square)
-![version 2.1.1-beta.5 · public beta](https://img.shields.io/badge/version-2.1.1--beta.5%20%C2%B7%20public%20beta-B4762B?style=flat-square)
+![version 2.1.1-beta.6 · public beta](https://img.shields.io/badge/version-2.1.1--beta.6%20%C2%B7%20public%20beta-B4762B?style=flat-square)
 ![Windows 10 / 11](https://img.shields.io/badge/Windows-10%20%2F%2011-1A50D7?style=flat-square)
 ![Linux x64 experimental](https://img.shields.io/badge/Linux%20x64-experimental-5F5A52?style=flat-square)
 ![macOS arm64 experimental](https://img.shields.io/badge/macOS%20arm64-experimental-5F5A52?style=flat-square)
-![tests 1,383](https://img.shields.io/badge/tests-1%2C383-2D664D?style=flat-square)
+![tests 1,464](https://img.shields.io/badge/tests-1%2C464-2D664D?style=flat-square)
 
 </div>
 
 > Muse4AI 2.0 is in public beta. Windows is tested with real Muse; the Linux and macOS builds are experimental. Independent research project, not affiliated with Meta or Muse. It works with your own Muse account, and following Muse's terms is your responsibility. Not for commercial use.
 
-**2.1.1-beta.5:** [GitHub EXE · ZIP · Linux · macOS](https://github.com/andrew-babo/muse4ai/releases/tag/v2.1.1-beta.5).
+**2.1.1-beta.6:** [GitHub EXE · ZIP · Linux · macOS](https://github.com/andrew-babo/muse4ai/releases/tag/v2.1.1-beta.6).
 
 ### Muse Video 2 & Image 2. Your agent, same workflow.
 
@@ -236,7 +236,7 @@ Intentions, not promises; no dates.
 ```bash
 cd desktop            # Node.js 22+, no native modules
 npm install
-npm test              # 1,383 tests
+npm test              # 1,464 tests
 npm run build && npm start
 npm run package:win   # Windows ZIP + installer inputs
 npm run package:linux # Linux x64 tar.gz (experimental)

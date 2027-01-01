@@ -5,6 +5,20 @@ All notable changes to Muse4AI, newest first. Downloads and the Vietnamese notes
 
 <!-- Generated from content/site.ts (RELEASES) by `bun scripts/changelog.ts`. Edit the release notes there, not here. -->
 
+## 2.1.1-beta.6 — 2027-01-01
+
+- Proxy check (issue #46, thanks to AngelaHelloKittyBaby, PR #48): a proxy is judged by whether it reaches Muse. When the IP lookup service is down or rate-limited, a working proxy is no longer shown as broken; the last known exit IP and country are kept.
+- Connected apps (issue #45): when an app asks to create, the consent page lets you choose View only or View and create; Manage employees needs its own tick. A new option, Status only over MCP, keeps download links, previews, file names, prompts and answers out of the agent's conversation.
+- Thanks to bigxinyuan222 (PR #51): when Auto cannot start because the ready accounts are kept for employees, the composer and the job card say so and offer to pick an account, instead of waiting silently.
+- Thanks to LY-19418 (PR #49): a job resent after "needs review" is checked against Muse again instead of staying in "submitting". Thanks to kingdream-cn (PR #50, PR #53): on Linux a refused privileged port is no longer reported as "port 80 is busy", and the built-in browser sends a valid Accept-Language header.
+- Unsigned Windows EXE/ZIP; the Linux x64 archive and the macOS zip are experimental. Every release's macOS zip is built, installed, started and quit on a macOS 15 machine; signing in to the real Muse on a Mac has not been tested by us.
+
+Installer `muse4ai-setup-win-x64.exe` · 177.1 MB · SHA-256 `0AB02BC34A7449CA25FE6F2D0044B878247FA5FAC1C7F451E2F6630D9B21C98E`
+
+Linux x64 archive (experimental) `muse4ai-linux-x64.tar.gz` · 140.5 MB · SHA-256 `9936a39d047b18b49a464bead8a609735486393258337d21c7fd6b798039d797`
+
+macOS Apple-silicon zip (experimental, unsigned) `muse4ai-mac-arm64.zip` · 136.6 MB · SHA-256 `a7ec753237f40dd66b873ba032820c5ec963ca17de447ac49cedadc1cb067ad2`
+
 ## 2.1.1-beta.5 — 2026-12-29
 
 - Thanks to x19af (PR #42): Arabic for the app, the installer and the in-app guide, with a right-to-left layout. Choose العربية in setup or in Settings › Language. The guide's screenshots stay in English for now.

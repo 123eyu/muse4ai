@@ -33,6 +33,59 @@ export const AUTHOR: Author = {
 /** Newest first. `url = null` keeps the download page in "private beta" mode. */
 export const RELEASES: Release[] = [
 {
+  "version": "2.1.1-beta.6",
+  "date": "2027-01-01",
+  "bytes": 177127716,
+  "sha256": "0AB02BC34A7449CA25FE6F2D0044B878247FA5FAC1C7F451E2F6630D9B21C98E",
+  "url": "/__l5e/assets-v1/5ade0267-6901-4470-b573-6a2c30b51687/muse4ai-setup-win-x64.exe",
+  "linux": {
+    "url": "/__l5e/assets-v1/e3113394-b5cf-4463-b718-5d641bc502ec/muse4ai-linux-x64.tar.gz",
+    "bytes": 140497751,
+    "sha256": "9936a39d047b18b49a464bead8a609735486393258337d21c7fd6b798039d797"
+  },
+  "mac": {
+    "url": "/__l5e/assets-v1/b2058a6b-7065-4588-a6e1-9e75135e4e54/muse4ai-mac-arm64.zip",
+    "bytes": 136639984,
+    "sha256": "a7ec753237f40dd66b873ba032820c5ec963ca17de447ac49cedadc1cb067ad2"
+  },
+  "notes": [
+    {
+      "en": "Proxy check (issue #46, thanks to AngelaHelloKittyBaby, PR #48): a proxy is judged by whether it reaches Muse. When the IP lookup service is down or rate-limited, a working proxy is no longer shown as broken; the last known exit IP and country are kept.",
+      "vi": "Kiểm tra proxy (issue #46, cảm ơn AngelaHelloKittyBaby, PR #48): proxy được đánh giá theo việc có tới được Muse hay không. Khi dịch vụ tra IP lỗi hoặc giới hạn lượt, proxy đang chạy tốt không còn bị báo hỏng; IP ra và quốc gia đã biết được giữ lại.",
+      "zh": "代理检查（issue #46，感谢 AngelaHelloKittyBaby，PR #48）：以代理能否连到 Muse 为准。IP 查询服务出错或限流时，正常的代理不再被标为故障；已知的出口 IP 和国家会保留。",
+      "ja": "プロキシの確認（issue #46、AngelaHelloKittyBabyに感謝、PR #48）：プロキシはMuseに到達できるかどうかで判定します。IP照会サービスが停止中またはレート制限中でも、正常なプロキシが故障と表示されることはなくなり、最後に確認した出口IPと国は保持されます。",
+      "ar": "فحص الوكيل (issue #46، شكرًا لـ AngelaHelloKittyBaby، PR #48): يُحكم على الوكيل بحسب وصوله إلى Muse. عند تعطّل خدمة الاستعلام عن IP أو تقييدها، لم يعد الوكيل السليم يظهر معطّلًا؛ ويُحتفظ بآخر عنوان IP خارجي وبلد معروفين."
+    },
+    {
+      "en": "Connected apps (issue #45): when an app asks to create, the consent page lets you choose View only or View and create; Manage employees needs its own tick. A new option, Status only over MCP, keeps download links, previews, file names, prompts and answers out of the agent's conversation.",
+      "vi": "App đã kết nối (issue #45): khi một app xin quyền tạo, trang đồng ý cho chọn Chỉ xem hoặc Xem và tạo; Quản lý nhân viên phải tích riêng. Lựa chọn mới Chỉ trả trạng thái qua MCP giữ link tải, ảnh xem trước, tên tệp, prompt và câu trả lời ngoài hội thoại của agent.",
+      "zh": "已连接的应用（issue #45）：应用请求创建权限时，授权页面可选择“仅查看”或“查看和创建”；“管理员工”需单独勾选。新增选项“MCP 仅返回状态”，下载链接、预览、文件名、提示词和回答不会进入智能体的对话。",
+      "ja": "接続済みアプリ（issue #45）：アプリが作成権限を求めたとき、同意ページで「閲覧のみ」または「閲覧と作成」を選べます。「社員の管理」は個別のチェックが必要です。新しい選択肢「MCPでは状態のみ」を使うと、ダウンロードリンク、プレビュー、ファイル名、プロンプト、回答がエージェントの会話に入りません。",
+      "ar": "التطبيقات المتصلة (issue #45): عندما يطلب تطبيق صلاحية الإنشاء، تتيح صفحة الموافقة اختيار «عرض فقط» أو «عرض وإنشاء»؛ و«إدارة الموظفين» تحتاج إلى تحديد مستقل. الخيار الجديد «الحالة فقط عبر MCP» يُبقي روابط التنزيل والمعاينات وأسماء الملفات والموجّهات والإجابات خارج محادثة الوكيل."
+    },
+    {
+      "en": "Thanks to bigxinyuan222 (PR #51): when Auto cannot start because the ready accounts are kept for employees, the composer and the job card say so and offer to pick an account, instead of waiting silently.",
+      "vi": "Cảm ơn bigxinyuan222 (PR #51): khi Tự động chưa thể bắt đầu vì các tài khoản sẵn sàng đang dành cho nhân viên, ô soạn và thẻ việc nói rõ lý do và cho chọn tài khoản, thay vì chờ im lặng.",
+      "zh": "感谢 bigxinyuan222（PR #51）：就绪账号已为员工保留、自动分配无法开始时，输入区和任务卡片会说明原因并提供选择账号的入口，不再默默等待。",
+      "ja": "bigxinyuan222に感謝します（PR #51）。準備完了のアカウントが社員用に確保されていて自動割り当てを開始できない場合、入力欄とジョブカードに理由が表示され、アカウントを選べます。黙って待ち続けることはありません。",
+      "ar": "شكرًا لـ bigxinyuan222 (PR #51): عندما لا يستطيع التوزيع التلقائي البدء لأن الحسابات الجاهزة محجوزة للموظفين، يوضّح مربع الكتابة وبطاقة المهمة السبب ويعرضان اختيار حساب، بدل الانتظار بصمت."
+    },
+    {
+      "en": "Thanks to LY-19418 (PR #49): a job resent after \"needs review\" is checked against Muse again instead of staying in \"submitting\". Thanks to kingdream-cn (PR #50, PR #53): on Linux a refused privileged port is no longer reported as \"port 80 is busy\", and the built-in browser sends a valid Accept-Language header.",
+      "vi": "Cảm ơn LY-19418 (PR #49): việc được gửi lại sau \"cần xem lại\" được đối soát lại với Muse thay vì đứng ở \"đang gửi\". Cảm ơn kingdream-cn (PR #50, PR #53): trên Linux, cổng đặc quyền bị từ chối không còn bị báo là \"cổng 80 đang bận\", và trình duyệt trong app gửi header Accept-Language hợp lệ.",
+      "zh": "感谢 LY-19418（PR #49）：“需要复核”后重新发送的任务会再次与 Muse 核对，不再停在“提交中”。感谢 kingdream-cn（PR #50、PR #53）：在 Linux 上，特权端口被拒绝不再被报告为“80 端口被占用”，内置浏览器发送的 Accept-Language 请求头格式正确。",
+      "ja": "LY-19418に感謝します（PR #49）。「要確認」の後に再送したジョブは、「送信中」のまま止まらず、Museと再度照合されます。kingdream-cnに感謝します（PR #50、PR #53）。Linuxで特権ポートが拒否された場合に「ポート80が使用中」と表示されなくなり、内蔵ブラウザーは正しい形式のAccept-Languageヘッダーを送信します。",
+      "ar": "شكرًا لـ LY-19418 (PR #49): المهمة التي يُعاد إرسالها بعد «تحتاج إلى مراجعة» تُطابَق مع Muse من جديد بدل أن تبقى في «جارٍ الإرسال». شكرًا لـ kingdream-cn (PR #50 وPR #53): على Linux لم يعد رفض المنفذ ذي الامتياز يُعرض على أنه «المنفذ 80 مشغول»، والمتصفح المدمج يرسل ترويسة Accept-Language صحيحة."
+    },
+    {
+      "en": "Unsigned Windows EXE/ZIP; the Linux x64 archive and the macOS zip are experimental. Every release's macOS zip is built, installed, started and quit on a macOS 15 machine; signing in to the real Muse on a Mac has not been tested by us.",
+      "vi": "EXE/ZIP Windows chưa ký số; gói Linux x64 và gói zip macOS là bản thử nghiệm. Gói macOS của mỗi bản phát hành được dựng, cài, mở và thoát trên một máy macOS 15; đăng nhập Muse thật trên Mac thì chúng tôi chưa thử.",
+      "zh": "Windows EXE/ZIP 未签名；Linux x64 压缩包和 macOS zip 为实验版。每个版本的 macOS zip 都会在一台 macOS 15 机器上构建、安装、启动并退出；在 Mac 上登录真正的 Muse，我们尚未测试。",
+      "ja": "Windows EXE/ZIPは未署名で、Linux x64アーカイブとmacOS zipは実験版です。各リリースのmacOS zipは、macOS 15のマシンでビルド、インストール、起動、終了まで確認しています。Macで実際のMuseにサインインする検証は、私たちはまだ行っていません。"
+    }
+  ]
+},
+{
   "version": "2.1.1-beta.5",
   "date": "2026-12-29",
   "bytes": 177096816,

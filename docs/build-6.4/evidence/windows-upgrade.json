@@ -1,0 +1,15 @@
+{
+ "installed": true,
+ "version": "2.1.1-beta.6",
+ "source": "dc3fac2220a4b1ad253807524c4badbe17255376",
+ "installer_sha256": "0ab02bc34a7449ca25fe6f2d0044b878247fa5fac1c7f451e2f6630d9b21c98e",
+ "lines": [
+  "setup sha 0AB02BC34A7449CA25FE6F2D0044B878247FA5FAC1C7F451E2F6630D9B21C98E\r",
+  "installer exit: 0 after 29s � current: 2.1.1-beta.5 -> 2.1.1-beta.6\r",
+  "installed: 2.1.1-beta.6 � folders: app-2.1.1-beta.5, app-2.1.1-beta.6, bin, tools\r",
+  "processes: 4 � from: app-2.1.1-beta.6 � window: False\r",
+  "health: {\"ok\":true,\"service\":\"muse4ai\",\"instance\":\"ed67caf9a4ba512a2925eb54\"}\r",
+  "store: muse.sqlite=6144000 muse.sqlite-shm=32768 muse.sqlite-wal=32\r",
+  "employees: 4\r"
+ ]
+}

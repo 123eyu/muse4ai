@@ -1,0 +1,45 @@
+{
+ "version": "2.1.1-beta.6",
+ "accounts": [
+  {
+   "alias": "Thử A",
+   "state": null,
+   "status": null
+  },
+  {
+   "alias": "Thử B",
+   "state": null,
+   "status": null
+  },
+  {
+   "alias": "Mây",
+   "state": null,
+   "status": null
+  },
+  {
+   "alias": "Gió",
+   "state": null,
+   "status": null
+  },
+  {
+   "alias": "Nắng",
+   "state": null,
+   "status": null
+  },
+  {
+   "alias": "Sao",
+   "state": null,
+   "status": null
+  },
+  {
+   "alias": "Sương",
+   "state": null,
+   "status": null
+  },
+  {
+   "alias": "Mưa",
+   "state": null,
+   "status": null
+  }
+ ]
+}
