@@ -1,0 +1,12 @@
+{
+  "installed": true,
+  "version": "2.1.1-beta.9",
+  "source": "76e36ac5a54b34c79b2c072625aec60a69a35e69",
+  "installer_sha256": "9c6cee482dfc5a9fdf7bb7d43fc40799634459fdaf1fe93001a69d0f2efa62f7",
+  "employees_after": 4,
+  "store_schema": 9,
+  "health_ok": true,
+  "backup_files": 320,
+  "backup_bytes": 63540206,
+  "installer_exit": 0
+}

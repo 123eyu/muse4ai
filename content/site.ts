@@ -35,9 +35,19 @@ export const RELEASES: Release[] = [
 {
   "version": "2.1.1-beta.9",
   "date": "2027-01-01",
-  "bytes": null,
-  "sha256": null,
-  "url": null,
+  "bytes": 177141423,
+  "sha256": "9C6CEE482DFC5A9FDF7BB7D43FC40799634459FDAF1FE93001A69D0F2EFA62F7",
+  "url": "/__l5e/assets-v1/1c12be07-3bfd-4e82-808c-0c4ec99f3613/muse4ai-setup-win-x64.exe",
+  "linux": {
+    "url": "/__l5e/assets-v1/7342f109-3958-436f-a150-dd0a03a16b22/muse4ai-linux-x64.tar.gz",
+    "bytes": 140510906,
+    "sha256": "5b236f72f48ee348ebb31650e62c8f1ab1d0cba9bdddcc125f622added45cbe5"
+  },
+  "mac": {
+    "url": "/__l5e/assets-v1/0e54931c-02cf-482a-95dd-c6fb51a8ac74/muse4ai-mac-arm64.zip",
+    "bytes": 136654472,
+    "sha256": "51965ee5dcbf08ca6eda77a36e2a3f85f2566d1af3f219e30d11ec6e0a0bbf20"
+  },
   "notes": [
     {
       "en": "Arabic interface: a shortened English request in the Queue keeps its cut-off mark at the end of the line, and a running time keeps its own order (23 s, no longer s 23).",

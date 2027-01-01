@@ -19,7 +19,7 @@ Muse4AI là app máy tính miễn phí, mã nguồn mở, biến mỗi tài kho�
 [日本語](README-ja.md)
 
 ![giấy phép MIT](https://img.shields.io/badge/gi%E1%BA%A5y%20ph%C3%A9p-MIT-2D664D?style=flat-square)
-![phiên bản 2.1.1-beta.6 · beta công khai](https://img.shields.io/badge/phi%C3%AAn%20b%E1%BA%A3n-2.1.1--beta.6%20%C2%B7%20beta%20c%C3%B4ng%20khai-B4762B?style=flat-square)
+![phiên bản 2.1.1-beta.9 · beta công khai](https://img.shields.io/badge/phi%C3%AAn%20b%E1%BA%A3n-2.1.1--beta.9%20%C2%B7%20beta%20c%C3%B4ng%20khai-B4762B?style=flat-square)
 ![Windows 10 / 11](https://img.shields.io/badge/Windows-10%20%2F%2011-1A50D7?style=flat-square)
 ![Linux x64 thử nghiệm](https://img.shields.io/badge/Linux%20x64-th%E1%BB%AD%20nghi%E1%BB%87m-5F5A52?style=flat-square)
 ![macOS arm64 thử nghiệm](https://img.shields.io/badge/macOS%20arm64-th%E1%BB%AD%20nghi%E1%BB%87m-5F5A52?style=flat-square)
@@ -29,7 +29,7 @@ Muse4AI là app máy tính miễn phí, mã nguồn mở, biến mỗi tài kho�
 
 > Muse4AI 2.0 đang ở bản beta công khai. Bản Windows đã kiểm với Muse thật; bản Linux và macOS là bản thử nghiệm. Dự án nghiên cứu độc lập, không liên kết với Meta hay Muse. App dùng tài khoản Muse của chính bạn, và bạn tự chịu trách nhiệm tuân theo điều khoản của Muse. Dự án không nhằm mục đích thương mại.
 
-**2.1.1-beta.6:** [EXE Windows, ZIP, tar.gz Linux và zip macOS trên GitHub](https://github.com/andrew-babo/muse4ai/releases/tag/v2.1.1-beta.6). App, bộ cài và hướng dẫn hỗ trợ English, Tiếng Việt, 简体中文, 日本語 và العربية. Chọn ngôn ngữ khi cài hoặc trong Cài đặt; hướng dẫn Trung/Nhật/Ả Rập tạm dùng ảnh tiếng Anh.
+**2.1.1-beta.9:** [EXE Windows, ZIP, tar.gz Linux và zip macOS trên GitHub](https://github.com/andrew-babo/muse4ai/releases/tag/v2.1.1-beta.9). App, bộ cài và hướng dẫn hỗ trợ English, Tiếng Việt, 简体中文, 日本語 và العربية. Chọn ngôn ngữ khi cài hoặc trong Cài đặt; hướng dẫn Trung/Nhật/Ả Rập tạm dùng ảnh tiếng Anh.
 
 ### Muse Video 2 & Image 2. Vẫn trợ lý của bạn, vẫn cách làm quen thuộc.
 

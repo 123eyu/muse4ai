@@ -14,6 +14,12 @@ All notable changes to Muse4AI, newest first. Downloads and the Vietnamese notes
 - Start-up waits for the operating system's key store to be ready before deciding whether secrets can be encrypted, instead of answering too early (issue #52).
 - Unsigned Windows EXE/ZIP; the Linux x64 archive and the macOS zip are experimental. Every release's macOS zip is built, installed, started and quit on a macOS 15 machine; signing in to the real Muse on a Mac has not been tested by us.
 
+Installer `muse4ai-setup-win-x64.exe` · 177.1 MB · SHA-256 `9C6CEE482DFC5A9FDF7BB7D43FC40799634459FDAF1FE93001A69D0F2EFA62F7`
+
+Linux x64 archive (experimental) `muse4ai-linux-x64.tar.gz` · 140.5 MB · SHA-256 `5b236f72f48ee348ebb31650e62c8f1ab1d0cba9bdddcc125f622added45cbe5`
+
+macOS Apple-silicon zip (experimental, unsigned) `muse4ai-mac-arm64.zip` · 136.7 MB · SHA-256 `51965ee5dcbf08ca6eda77a36e2a3f85f2566d1af3f219e30d11ec6e0a0bbf20`
+
 ## 2.1.1-beta.6 — 2027-01-01
 
 - Proxy check (issue #46, thanks to AngelaHelloKittyBaby, PR #48): a proxy is judged by whether it reaches Muse. When the IP lookup service is down or rate-limited, a working proxy is no longer shown as broken; the last known exit IP and country are kept.
