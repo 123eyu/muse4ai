@@ -9,19 +9,48 @@ import { IpcDispatcher } from "../src/main/ipcHandlers";
 import { canWriteDir, isInside } from "../src/main/paths";
 import { crc32, makeZip } from "../src/main/zip";
 
+type PythonCommand = { command: string; args: string[] };
+
+// Windows installs usually provide `python` or the `py` launcher; `python3`
+// there is often only the Microsoft Store stub, which prints nothing.
+function findPython(): PythonCommand | null {
+  const candidates: PythonCommand[] =
+    process.platform === "win32"
+      ? [
+        { command: "python", args: [] },
+        { command: "py", args: ["-3"] },
+        { command: "python3", args: [] },
+      ]
+      : [
+        { command: "python3", args: [] },
+        { command: "python", args: [] },
+      ];
+  for (const candidate of candidates) {
+    try {
+      const version = execFileSync(candidate.command, [...candidate.args, "--version"], { encoding: "utf8" });
+      if (/^Python 3\./.test(version.trim())) return candidate;
+    } catch {
+      // Not installed or not runnable; try the next candidate.
+    }
+  }
+  return null;
+}
+
+const python = findPython();
+
 describe("zip (diagnostics bundle)", () => {
   it("crc32 matches the standard check value", () => {
     expect(crc32(Buffer.from("123456789"))).toBe(0xcbf43926);
   });
 
-  it("produces an archive a standard unzip tool can verify and extract", () => {
+  it.skipIf(!python)("produces an archive a standard unzip tool can verify and extract", () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "zip-"));
     const file = path.join(dir, "a.zip");
     fs.writeFileSync(file, makeZip([
       { name: "logs/app.jsonl", data: Buffer.from('{"msg":"xin chào"}\n') },
       { name: "settings.json", data: Buffer.from("{}") },
     ]));
-    const out = execFileSync("python3", ["-c", "import zipfile,sys;z=zipfile.ZipFile(sys.argv[1]);print(z.testzip());print(z.read('logs/app.jsonl').decode())", file], { env: { ...process.env, PYTHONIOENCODING: "utf-8" } }).toString(); // Windows console code page would mangle UTF-8
+    const out = execFileSync(python!.command, [...python!.args, "-c", "import zipfile,sys;z=zipfile.ZipFile(sys.argv[1]);print(z.testzip());print(z.read('logs/app.jsonl').decode())", file], { env: { ...process.env, PYTHONIOENCODING: "utf-8" } }).toString(); // Windows console code page would mangle UTF-8
     expect(out.split(/\r?\n/)[0]).toBe("None"); // Windows python prints CRLF
     expect(out).toContain("xin chào");
   });
