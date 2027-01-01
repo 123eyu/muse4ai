@@ -48,8 +48,8 @@ Name: "ja"; MessagesFile: "compiler:Default.isl,compiler:Languages\Japanese.isl"
 Name: "ar"; MessagesFile: "compiler:Default.isl,compiler:Languages\Arabic.isl"; InfoBeforeFile: "setup-notice-ar.txt"
 
 [Messages]
-; Arabic reads the version right-to-left in the window title; Win32 needs an LTR embedding (isolates are ignored in native title bars).
-ar.NameAppVersion=%1 الإصدار ‪%2‬
+; Inno strips bidi controls from message text; apply the embedding to the caption after message formatting.
+ar.NameAppVersion=%1 الإصدار %2
 
 [CustomMessages]
 en.Working=Setting up Muse4AI… your library and settings stay safe.
@@ -104,6 +104,13 @@ end;
 function ShouldRelaunch(): Boolean;
 begin
   Result := WizardSilent() and (ExpandConstant('{param:RELAUNCH|0}') = '1');
+end;
+
+procedure InitializeWizard();
+begin
+  if ActiveLanguage = 'ar' then
+    WizardForm.Caption := 'تثبيت - Muse4AI ' +
+      #$202A + '{#AppVersion}' + #$202C;
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);

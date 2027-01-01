@@ -14,9 +14,12 @@ const read = (f: string) => fs.readFileSync(path.join(dir, f), "utf8").replace(/
 const install = read("install.ps1");
 const uninstall = read("uninstall.ps1");
 const setup = read("setup.iss");
-it("AC-R65-02 native Arabic title embeds the version left-to-right (Win32 ignores isolates)", () => {
+it("AC-R65-02 applies the native title embedding after Inno message formatting strips controls", () => {
   expect(setup.split("\n").find((line) => line.startsWith("ar.NameAppVersion=")))
-    .toBe("ar.NameAppVersion=%1 الإصدار \u202a%2\u202c");
+    .toBe("ar.NameAppVersion=%1 الإصدار %2");
+  expect(setup).toContain("procedure InitializeWizard();");
+  expect(setup).toContain("if ActiveLanguage = 'ar' then");
+  expect(setup).toContain("#$202A + '{#AppVersion}' + #$202C");
 });
 const fn = (src: string, name: string) => {
   const start = src.search(new RegExp(`function ${name}[ (]`));

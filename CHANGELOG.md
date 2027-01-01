@@ -5,7 +5,7 @@ All notable changes to Muse4AI, newest first. Downloads and the Vietnamese notes
 
 <!-- Generated from content/site.ts (RELEASES) by `bun scripts/changelog.ts`. Edit the release notes there, not here. -->
 
-## 2.1.1-beta.8 — 2027-01-01
+## 2.1.1-beta.9 — 2027-01-01
 
 - Arabic interface: a shortened English request in the Queue keeps its cut-off mark at the end of the line, and a running time keeps its own order (23 s, no longer s 23).
 - The Arabic setup window keeps the version number in its own order in the title bar.

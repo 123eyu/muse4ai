@@ -33,7 +33,7 @@ export const AUTHOR: Author = {
 /** Newest first. `url = null` keeps the download page in "private beta" mode. */
 export const RELEASES: Release[] = [
 {
-  "version": "2.1.1-beta.8",
+  "version": "2.1.1-beta.9",
   "date": "2027-01-01",
   "bytes": null,
   "sha256": null,
