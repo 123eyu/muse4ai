@@ -5,6 +5,13 @@ All notable changes to Muse4AI, newest first. Downloads and the Vietnamese notes
 
 <!-- Generated from content/site.ts (RELEASES) by `bun scripts/changelog.ts`. Edit the release notes there, not here. -->
 
+## 2.1.1-beta.10 — 2027-01-01
+
+- Saved secrets: a malformed vault or an unreadable entry is reported without overwriting the existing file. Failed writes preserve the previous file (issue #55; thanks to 20241714221, PR #57).
+- After manual control, accounts retain their paused, cooling-down or limited state. If hiding the Muse window fails, Done can be retried without releasing control early (thanks to LY-19418, PR #54, with maintainer follow-ups).
+- Windows ZIP verification discovers runnable Python 3 correctly in the test environment (thanks to ZhangChengBo-NO1, PR #56).
+- Unsigned Windows EXE/ZIP; the Linux x64 archive and the macOS zip are experimental. Every release's macOS zip is built, installed, started and quit on a macOS 15 machine; signing in to the real Muse on a Mac has not been tested by us.
+
 ## 2.1.1-beta.9 — 2027-01-01
 
 - Arabic interface: a shortened English request in the Queue keeps its cut-off mark at the end of the line, and a running time keeps its own order (23 s, no longer s 23).

@@ -33,6 +33,42 @@ export const AUTHOR: Author = {
 /** Newest first. `url = null` keeps the download page in "private beta" mode. */
 export const RELEASES: Release[] = [
 {
+  "version": "2.1.1-beta.10",
+  "date": "2027-01-01",
+  "bytes": null,
+  "sha256": null,
+  "url": null,
+  "notes": [
+    {
+      "en": "Saved secrets: a malformed vault or an unreadable entry is reported without overwriting the existing file. Failed writes preserve the previous file (issue #55; thanks to 20241714221, PR #57).",
+      "vi": "Bí mật đã lưu: tệp hỏng hoặc mục không đọc được sẽ báo lỗi thay vì ghi đè tệp cũ; ghi thất bại vẫn giữ bản trước (issue #55; cảm ơn 20241714221, PR #57).",
+      "zh": "已保存的机密：损坏的文件或无法读取的条目会报告错误，不会覆盖原文件；写入失败时保留原文件（issue #55；感谢 20241714221，PR #57）。",
+      "ja": "保存した秘密情報：破損したファイルや読み取れない項目は元のファイルを上書きせずにエラーを報告します。書き込みに失敗しても元のファイルを保持します（issue #55、20241714221 に感謝、PR #57）。",
+      "ar": "الأسرار المحفوظة: يُبلّغ عن الملف التالف أو الإدخال غير المقروء دون استبدال الملف الموجود. فشل الكتابة يحافظ على الملف السابق (issue #55؛ شكرًا لـ20241714221، PR #57)."
+    },
+    {
+      "en": "After manual control, accounts retain their paused, cooling-down or limited state. If hiding the Muse window fails, Done can be retried without releasing control early (thanks to LY-19418, PR #54, with maintainer follow-ups).",
+      "vi": "Sau điều khiển thủ công, tài khoản giữ đúng trạng thái tạm dừng, nghỉ hoặc hết hạn mức. Nếu chưa ẩn được cửa sổ Muse, có thể bấm Đã xong lại mà không nhả quyền quá sớm (cảm ơn LY-19418, PR #54, kèm phần sửa bổ sung).",
+      "zh": "手动控制结束后，账户保留暂停、冷却或限额状态。隐藏 Muse 窗口失败时可以重试“完成”，不会提前释放控制权（感谢 LY-19418，PR #54，另有维护者补充修复）。",
+      "ja": "手動操作後、アカウントの一時停止、待機、上限到達の状態を維持します。Muse のウィンドウを隠せなかった場合、操作権を早く解放せずに「完了」を再試行できます（LY-19418 に感謝、PR #54、保守側の追加修正を含む）。",
+      "ar": "بعد التحكم اليدوي، تحتفظ الحسابات بحالة الإيقاف أو الانتظار أو بلوغ الحد. إذا تعذّر إخفاء نافذة Muse، يمكن إعادة محاولة «تم» دون تحرير التحكم مبكرًا (شكرًا لـLY-19418، PR #54، مع إصلاحات إضافية)."
+    },
+    {
+      "en": "Windows ZIP verification discovers runnable Python 3 correctly in the test environment (thanks to ZhangChengBo-NO1, PR #56).",
+      "vi": "Kiểm tra gói ZIP Windows tìm đúng Python 3 chạy được trong môi trường kiểm thử (cảm ơn ZhangChengBo-NO1, PR #56).",
+      "zh": "Windows ZIP 验证在测试环境中正确查找可运行的 Python 3（感谢 ZhangChengBo-NO1，PR #56）。",
+      "ja": "Windows ZIP の検証で、テスト環境の実行可能な Python 3 を正しく見つけます（ZhangChengBo-NO1 に感謝、PR #56）。",
+      "ar": "التحقق من ZIP على Windows يعثر على Python 3 القابل للتشغيل في بيئة الاختبار (شكرًا لـZhangChengBo-NO1، PR #56)."
+    },
+    {
+      "en": "Unsigned Windows EXE/ZIP; the Linux x64 archive and the macOS zip are experimental. Every release's macOS zip is built, installed, started and quit on a macOS 15 machine; signing in to the real Muse on a Mac has not been tested by us.",
+      "vi": "EXE/ZIP Windows chưa ký số; gói Linux x64 và gói zip macOS là bản thử nghiệm. Gói macOS của mỗi bản phát hành được dựng, cài, mở và thoát trên một máy macOS 15; đăng nhập Muse thật trên Mac thì chúng tôi chưa thử.",
+      "zh": "Windows EXE/ZIP 未签名；Linux x64 压缩包和 macOS zip 为实验版。每个版本的 macOS zip 都会在一台 macOS 15 机器上构建、安装、启动并退出；在 Mac 上登录真正的 Muse，我们尚未测试。",
+      "ja": "Windows EXE/ZIPは未署名で、Linux x64アーカイブとmacOS zipは実験版です。各リリースのmacOS zipは、macOS 15のマシンでビルド、インストール、起動、終了まで確認しています。Macで実際のMuseにサインインする検証は、私たちはまだ行っていません。"
+    }
+  ]
+},
+{
   "version": "2.1.1-beta.9",
   "date": "2027-01-01",
   "bytes": 177141423,
