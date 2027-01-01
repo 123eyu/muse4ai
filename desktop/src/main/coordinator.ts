@@ -620,6 +620,9 @@ export class Coordinator {
     if (to === "failed") extra.seen = false;
     if (TERMINAL.has(to) && !patch.completedAt) extra.completedAt = this.now();
     const updated = this.repo.updateJob(cur.id, { ...patch, ...extra, state: to }, this.now());
+    // Leaving "submitting" ends this reconcile cycle: a later submission attempt (retry or resend) may
+    // reconcile on its own, while a job still in "submitting" keeps its one-shot protection (R48).
+    if (cur.state === "submitting" && to !== "submitting") this.reconcileDone.delete(cur.id);
     // An ended job no longer holds its conversation's turn, however it ended (cancel included).
     if (TERMINAL.has(to)) this.repo.releaseConversationTurn(cur.id);
     this.emitJob(updated);

@@ -644,3 +644,26 @@ describe("AC-VIB-15 Vibes under-18 block during the login step", () => {
     expect(h.repo.getAccount(A)!.vibes.status).toBe("ready");
   });
 });
+
+// The one-shot reconcile mark follows a submission cycle, not the job's whole life (setJob clears it on exit).
+describe("reconcile after a retry (Vibes)", () => {
+  it("a resend after a failed reconcile reconciles the next ambiguous send again", async () => {
+    const [A] = await setup(["A"]);
+    const [id] = h.coord.createJobs(vjob("sóng biển lúc bình minh", { accountPref: A }));
+
+    // ① reply lost and no batch id was captured → the first reconcile has nothing to read
+    h.repo.updateJob(id, { state: "submitting", accountId: A, submitIntentAt: h.clock.t, remoteRef: null }, h.clock.t);
+    h.coord.recover();
+    await settle(h, 6);
+    expect(job(h, id).state).toBe("needs_review");
+
+    // ② the user resends; this reply is lost too, but the batch id was captured
+    h.coord.resolveReview(id, "resend");
+    expect(job(h, id).state).toBe("queued");
+    h.repo.updateJob(id, { state: "submitting", accountId: A, submitIntentAt: h.clock.t, remoteRef: "batch-1" }, h.clock.t);
+    await settle(h, 6);
+
+    // before the fix the scheduler skipped this job for good and it stayed in "submitting"
+    expect(job(h, id).state).not.toBe("submitting");
+  });
+});
