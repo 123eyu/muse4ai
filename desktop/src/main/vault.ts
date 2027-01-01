@@ -21,10 +21,32 @@ export class SecretUnreadableError extends Error {
   }
 }
 
+/**
+ * The vault file exists but cannot be read, or is not a valid vault (bad JSON, not a plain object of strings).
+ * Never treated as an empty first run: an invalid file is moved aside before this is thrown, and an unreadable file is
+ * left untouched, so a later write cannot destroy the only copy of the saved secrets.
+ */
+export class VaultCorruptError extends Error {
+  readonly code = "vault_corrupt";
+  constructor(
+    readonly file: string,
+    readonly backupPath: string | null,
+    readonly reason: "read" | "parse" | "shape",
+  ) {
+    const keptAt = backupPath ?? file;
+    super(`Không đọc được tệp bí mật đã lưu. Tệp cũ được giữ lại tại ${keptAt} và không bị ghi đè.`);
+    this.name = "VaultCorruptError";
+  }
+}
+
 // "dpapi:" is the historical name of "encrypted by the operating system"; it stays on every platform because an
 // older build must still read a vault a newer one wrote.
 const ENCRYPTED = "dpapi:";
 const PLAIN = "plain:";
+
+function isVaultData(value: unknown): value is Record<string, string> {
+  return typeof value === "object" && value !== null && !Array.isArray(value) && Object.values(value).every((v) => typeof v === "string");
+}
 
 export class Vault {
   private data: Record<string, string> = {};
@@ -35,11 +57,23 @@ export class Vault {
     private cipher: Cipher,
     private backend = "dpapi",
   ) {
+    let raw: string;
     try {
-      this.data = JSON.parse(fs.readFileSync(file, "utf8"));
-    } catch {
-      this.data = {};
+      raw = fs.readFileSync(file, "utf8");
+    } catch (e) {
+      // Only a missing file means "first run". Every other read failure keeps the file where it is and stops start-up
+      // with a clear error, because starting empty would let the next save overwrite secrets we could not read.
+      if ((e as NodeJS.ErrnoException).code === "ENOENT") return;
+      throw new VaultCorruptError(file, null, "read");
     }
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      throw new VaultCorruptError(file, this.preserveBroken(), "parse");
+    }
+    if (!isVaultData(parsed)) throw new VaultCorruptError(file, this.preserveBroken(), "shape");
+    this.data = parsed;
   }
 
   get secure(): boolean {
@@ -53,9 +87,11 @@ export class Vault {
 
   set(ref: string, value: string): void {
     const enc = this.cipher.available() ? ENCRYPTED + this.cipher.encrypt(value).toString("base64") : PLAIN + Buffer.from(value, "utf8").toString("base64");
-    this.data[ref] = enc;
-    this.unreadable.delete(ref);
-    this.flush();
+    this.withRollback(() => {
+      this.data[ref] = enc;
+      this.unreadable.delete(ref);
+      this.flush();
+    });
   }
 
   /**
@@ -67,7 +103,11 @@ export class Vault {
     const v = this.data[ref];
     if (!v) return null;
     if (v.startsWith(PLAIN)) return Buffer.from(v.slice(PLAIN.length), "base64").toString("utf8");
-    if (!v.startsWith(ENCRYPTED)) return null;
+    if (!v.startsWith(ENCRYPTED)) {
+      // A saved value from a newer/unknown build is still a saved secret: report it as unreadable instead of "not set".
+      this.unreadable.add(ref);
+      throw new SecretUnreadableError(ref);
+    }
     try {
       const s = this.cipher.decrypt(Buffer.from(v.slice(ENCRYPTED.length), "base64"));
       this.unreadable.delete(ref);
@@ -79,9 +119,11 @@ export class Vault {
   }
 
   delete(ref: string): void {
-    delete this.data[ref];
-    this.unreadable.delete(ref);
-    this.flush();
+    this.withRollback(() => {
+      delete this.data[ref];
+      this.unreadable.delete(ref);
+      this.flush();
+    });
   }
 
   /**
@@ -90,15 +132,17 @@ export class Vault {
    */
   protectPlain(): number {
     if (!this.cipher.available()) return 0;
-    let n = 0;
-    for (const [k, v] of Object.entries(this.data)) {
-      if (!v.startsWith(PLAIN)) continue;
-      const value = Buffer.from(v.slice(PLAIN.length), "base64").toString("utf8");
-      this.data[k] = ENCRYPTED + this.cipher.encrypt(value).toString("base64");
-      n++;
-    }
-    if (n) this.flush();
-    return n;
+    return this.withRollback(() => {
+      let n = 0;
+      for (const [k, v] of Object.entries(this.data)) {
+        if (!v.startsWith(PLAIN)) continue;
+        const value = Buffer.from(v.slice(PLAIN.length), "base64").toString("utf8");
+        this.data[k] = ENCRYPTED + this.cipher.encrypt(value).toString("base64");
+        n++;
+      }
+      if (n) this.flush();
+      return n;
+    });
   }
 
   /** Every secret that opens here (for log redaction at start-up); the ones that do not are counted in `status()`. */
@@ -115,12 +159,66 @@ export class Vault {
     return out;
   }
 
+  /**
+   * Moves a vault whose content cannot be parsed or validated out of the way, so the preserved copy stays on disk
+   * while the next start can create a fresh file. A rename failure keeps the original in place.
+   */
+  private preserveBroken(): string | null {
+    const base = `${this.file}.broken-${Date.now()}`;
+    for (let n = 1; n <= 1000; n++) {
+      const dest = n === 1 ? base : `${base}-${n}`;
+      if (fs.existsSync(dest)) continue;
+      try {
+        fs.renameSync(this.file, dest);
+        return dest;
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  }
+
+  /** Restores the in-memory map when a change cannot be written, so memory never claims what the disk does not hold. */
+  private withRollback<T>(change: () => T): T {
+    const data = { ...this.data };
+    const unreadable = new Set(this.unreadable);
+    try {
+      return change();
+    } catch (e) {
+      this.data = data;
+      this.unreadable = unreadable;
+      throw e;
+    }
+  }
+
   private flush(): void {
-    fs.mkdirSync(path.dirname(this.file), { recursive: true });
+    const dir = path.dirname(this.file);
+    fs.mkdirSync(dir, { recursive: true });
     const tmp = this.file + ".tmp";
     fs.rmSync(tmp, { force: true });
-    // Owner-only from the first byte (POSIX; Windows keeps the profile folder's own protection).
-    fs.writeFileSync(tmp, JSON.stringify(this.data), { mode: 0o600 });
-    fs.renameSync(tmp, this.file);
+    let fd: number | null = null;
+    try {
+      // Owner-only from the first byte (POSIX; Windows keeps the profile folder's own protection).
+      fd = fs.openSync(tmp, "w", 0o600);
+      fs.writeFileSync(fd, JSON.stringify(this.data), "utf8");
+      fs.fsyncSync(fd);
+      fs.closeSync(fd);
+      fd = null;
+      fs.renameSync(tmp, this.file);
+    } catch (e) {
+      if (fd !== null) {
+        try {
+          fs.closeSync(fd);
+        } catch {
+          /* the write already failed */
+        }
+      }
+      try {
+        fs.rmSync(tmp, { force: true });
+      } catch {
+        /* tmp is not ours to remove (for example, a directory is in the way) */
+      }
+      throw e;
+    }
   }
 }

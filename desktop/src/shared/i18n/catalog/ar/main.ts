@@ -384,4 +384,5 @@ export default {
   "quá thời gian giải mã": "انتهت مهلة فك الترميز",
   "video lỗi giải mã": "فشل فك ترميز الفيديو",
   "Không mở được bí mật đã lưu: kho khoá của máy không sẵn sàng trong phiên này, hoặc dữ liệu thuộc tài khoản máy khác": "تعذّر فتح سر محفوظ: مخزن مفاتيح هذا الجهاز غير متاح في هذه الجلسة، أو تنتمي البيانات إلى حساب مستخدم آخر",
+  "Không đọc được tệp bí mật đã lưu. Tệp cũ được giữ lại tại {keptAt} và không bị ghi đè.": "تعذّرت قراءة ملف الأسرار المحفوظ. تم الاحتفاظ بالملف القديم في {keptAt} ولم تتم الكتابة فوقه.",
 } satisfies Catalog;
