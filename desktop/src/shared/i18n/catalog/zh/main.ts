@@ -401,4 +401,5 @@ export default {
   "video lỗi giải mã": "视频解码失败",
   // main/vault.ts — Build 4.0 AC-LNX-03
   "Không mở được bí mật đã lưu: kho khoá của máy không sẵn sàng trong phiên này, hoặc dữ liệu thuộc tài khoản máy khác": "无法打开已保存的机密：此电脑的密钥库在此会话中不可用，或数据属于其他用户账号",
+  "Không đọc được tệp bí mật đã lưu. Tệp cũ được giữ lại tại {keptAt} và không bị ghi đè.": "无法读取已保存的机密文件。旧文件已保留在 {keptAt}，未被覆盖。",
 } satisfies Catalog;
