@@ -195,6 +195,13 @@ const PROXY_ASK_HOLD_MS = 2 * 60_000;
 
 const PROGRESS_STATES: JobState[] = ["submitted", "generating", "downloading", "download_retry"];
 
+/** A state only the user or the clock decides: a takeover hands it back untouched (a session check cannot judge it). */
+const KEEP_AFTER_TAKEOVER: ReadonlySet<AccountState> = new Set(["paused", "limit_reached"]);
+
+/** A state written while the account was under control that may be trusted over the pre-takeover one. “busy”,
+ * “logging_in” and “new” are deliberately absent: they belong to a turn or a sign-in, and the hand-back re-checks. */
+const KEEP_CURRENT_AFTER_TAKEOVER: ReadonlySet<AccountState> = new Set(["paused", "limit_reached", "needs_login", "checkpoint", "proxy_error"]);
+
 export class Coordinator {
   repo: Repo;
   private leases = new Map<string, Lease>();
@@ -1049,7 +1056,11 @@ export class Coordinator {
         else this.emitAccount(accountId);
         if (this.pendingTakeover.has(accountId) && this.pageRunsOn(accountId) === 0) {
           this.pendingTakeover.delete(accountId);
-          this.enterTakeover(accountId);
+          try {
+            this.enterTakeover(accountId);
+          } catch {
+            /* already rolled back and logged by enterTakeover */
+          }
         }
         this.requestSchedule();
       });
@@ -2372,7 +2383,11 @@ export class Coordinator {
 
   pauseAccount(id: string): Account {
     this.mustAccount(id);
-    return this.setAccount(id, { state: "paused", stateUntil: null });
+    // One exclusive operation owns the account (R2/R102): a pause here would strand the takeover lease and its window.
+    if (this.leases.get(id)?.kind === "takeover") throw new CommandError("Anh đang điều khiển tài khoản này — bấm “Đã xong” trước", "busy");
+    // A hand-over queued behind the current turn has no owner any more, and its note must not promise one.
+    const queued = this.pendingTakeover.delete(id);
+    return this.setAccount(id, { state: "paused", stateUntil: null, ...(queued ? { stateNote: null } : {}) });
   }
 
   resumeAccount(id: string): Account {
@@ -2794,21 +2809,60 @@ export class Coordinator {
   }
 
   private takeoverSite = new Map<string, Site>();
+  /** What the takeover found on the account: handed back as it was when only the user or the clock owns that state. */
+  private takeoverReturn = new Map<string, { state: AccountState; stateUntil: number | null; stateNote: string | null }>();
 
   private enterTakeover(id: string, site: Site = this.takeoverSite.get(id) ?? "muse"): void {
+    // Recorded here, not in takeoverStart: with “after the current turn” the account can change before it is entered.
+    const before = this.repo.getAccount(id);
+    if (before && before.state !== "takeover") this.takeoverReturn.set(id, { state: before.state, stateUntil: before.stateUntil, stateNote: before.stateNote });
     this.leases.get(id)?.abort?.abort();
     this.leases.set(id, { kind: "takeover" });
-    this.setAccount(id, { state: "takeover", stateNote: null });
-    this.d.ui.showTakeover(id, site);
+    this.setAccount(id, { state: "takeover", stateUntil: null, stateNote: null });
+    try {
+      this.d.ui.showTakeover(id, site);
+    } catch (e) {
+      // The account never reached the user: undo everything written above, or it stays stuck in takeover until a restart.
+      if (this.leases.get(id)?.kind === "takeover") this.leases.delete(id);
+      const back = this.takeoverReturn.get(id);
+      this.takeoverReturn.delete(id);
+      this.takeoverSite.delete(id);
+      this.pendingTakeover.delete(id);
+      this.setAccount(id, { state: back?.state ?? "ready", stateUntil: back?.stateUntil ?? null, stateNote: back?.stateNote ?? null });
+      try {
+        this.d.ui.hideTakeover(id);
+      } catch {
+        /* best effort: the window is the UI layer's business, and it must not replace the error the caller needs */
+      }
+      this.d.log("warn", "account", "takeover window failed", { id, error: redact(e) });
+      throw new CommandError("Không mở được cửa sổ điều khiển", "unavailable");
+    }
   }
 
   async takeoverEnd(id: string): Promise<Account> {
-    this.mustAccount(id);
+    const before = this.takeoverReturn.get(id) ?? null;
+    // Cleanup first, and never conditional on the account still being there (it may have been removed meanwhile).
     this.pendingTakeover.delete(id);
     if (this.leases.get(id)?.kind === "takeover") this.leases.delete(id);
-    this.d.ui.hideTakeover(id);
     this.takeoverSite.delete(id);
-    this.setAccount(id, { state: "ready" });
+    this.takeoverReturn.delete(id);
+    this.d.ui.hideTakeover(id);
+    const acc = this.repo.getAccount(id);
+    if (!acc) throw new CommandError("Không còn tài khoản này", "not_found");
+    // A state written while the user held the account wins over the pre-takeover one — but only a state this flow may
+    // be trusted to leave behind: “busy”, “logging_in” or “new” belong to a turn or a sign-in, never to a hand-back.
+    if (KEEP_CURRENT_AFTER_TAKEOVER.has(acc.state)) {
+      this.requestSchedule();
+      return this.accountView(id)!;
+    }
+    // Nothing changed during the takeover: give the account back exactly as it was when the state is one only the user
+    // or the clock owns — its reset time and its note included, so a quota limit keeps saying why it is holding.
+    if (acc.state === "takeover" && before && KEEP_AFTER_TAKEOVER.has(before.state)) {
+      this.setAccount(id, { state: before.state, stateUntil: before.stateUntil, stateNote: before.stateNote });
+      this.requestSchedule();
+      return this.accountView(id)!;
+    }
+    this.setAccount(id, { state: "ready", stateUntil: null, stateNote: null });
     const out = await this.checkSession(id, true);
     const a = this.repo.getAccount(id);
     if (this.d.vibesFor && a?.vibes.enabled && a.vibes.hasIdentity) return this.checkVibes(id, true); // legacy provider only
@@ -2915,8 +2969,11 @@ export class Coordinator {
   /** R16 / AC-ACC-08. Returns needsForce when an after-submit job is still running after the wait. */
   async removeAccount(id: string, force = false, waitMs = LEASE_RELEASE_WAIT_MS): Promise<{ removed: boolean; needsForce?: boolean }> {
     const acc = this.mustAccount(id);
-    this.setAccount(id, { state: "paused" });
-    const l = this.leases.get(id);
+    const held = this.leases.get(id);
+    // An account under the user's control stays in takeover while the removal is only being checked: writing “paused”
+    // here would strand the takeover lease (its panel disappears, its window stays open) and an early “needs force”
+    // return would leave the account half-removed. Nothing complains meanwhile — takeover already refuses new work.
+    if (held?.kind !== "takeover") this.setAccount(id, { state: "paused" });
     // R16 on every run of the account, both paths: unsent → back to the queue; sent → wait, then force.
     const runs = this.runsOn(id);
     const unsent = runs.filter((r) => PRE_SUBMIT.has(this.repo.getJob(r.jobId)?.state ?? "queued"));
@@ -2934,7 +2991,7 @@ export class Coordinator {
       }
       await Promise.all(sent.map((r) => r.promise.catch(() => undefined)));
     }
-    if (l) l.abort?.abort();
+    if (held) held.abort?.abort();
     // R50: extend steps bound to this account are cancelled (never moved), their chains stop and the sources lock.
     const now = this.now();
     for (const c of this.repo.chainsForAccount(id, ["running", "waiting", "needs_review"])) {
@@ -2953,9 +3010,14 @@ export class Coordinator {
         this.emitJob(u);
       }
     }
+    // --- commit: from here the account goes away; none of it may be skipped or leave a half-removed account behind.
     this.leases.delete(id);
+    this.pendingTakeover.delete(id);
+    this.takeoverSite.delete(id);
+    this.takeoverReturn.delete(id);
     this.exec.forget(id);
-    await this.d.ui.destroy(id);
+    // A window that refuses to go must not keep the account's row alive: that row would be a zombie nothing can open.
+    await this.d.ui.destroy(id).catch((e) => this.d.log("warn", "account", "destroy failed", { id, error: redact(e) }));
     this.repo.deleteAccount(id);
     this.d.emit("account.deleted", { id });
     this.d.accountRemoved?.(id, acc.alias);
