@@ -1,0 +1,27 @@
+{
+  "product": "Muse4AI",
+  "version": "2.1.1-beta.10",
+  "date": "2027-01-01",
+  "url": "https://muse4ai.andrewbabo.com/__l5e/assets-v1/59b52f25-c2cd-4dc7-90c9-e11b3f6ad47c/muse4ai-setup-win-x64.exe",
+  "sha256": "6EE99D143F6438039EF4CA81629EF9A5EFEB673657AE7D5A0A3BE1D8DE9ADA45",
+  "bytes": 177140429,
+  "notes": [
+    {
+      "en": "Saved secrets: a malformed vault or an unreadable entry is reported without overwriting the existing file. Failed writes preserve the previous file (issue #55; thanks to 20241714221, PR #57).",
+      "vi": "B\u00ed m\u1eadt \u0111\u00e3 l\u01b0u: t\u1ec7p h\u1ecfng ho\u1eb7c m\u1ee5c kh\u00f4ng \u0111\u1ecdc \u0111\u01b0\u1ee3c s\u1ebd b\u00e1o l\u1ed7i thay v\u00ec ghi \u0111\u00e8 t\u1ec7p c\u0169; ghi th\u1ea5t b\u1ea1i v\u1eabn gi\u1eef b\u1ea3n tr\u01b0\u1edbc (issue #55; c\u1ea3m \u01a1n 20241714221, PR #57)."
+    },
+    {
+      "en": "After manual control, accounts retain their paused, cooling-down or limited state. If hiding the Muse window fails, Done can be retried without releasing control early (thanks to LY-19418, PR #54, with maintainer follow-ups).",
+      "vi": "Sau \u0111i\u1ec1u khi\u1ec3n th\u1ee7 c\u00f4ng, t\u00e0i kho\u1ea3n gi\u1eef \u0111\u00fang tr\u1ea1ng th\u00e1i t\u1ea1m d\u1eebng, ngh\u1ec9 ho\u1eb7c h\u1ebft h\u1ea1n m\u1ee9c. N\u1ebfu ch\u01b0a \u1ea9n \u0111\u01b0\u1ee3c c\u1eeda s\u1ed5 Muse, c\u00f3 th\u1ec3 b\u1ea5m \u0110\u00e3 xong l\u1ea1i m\u00e0 kh\u00f4ng nh\u1ea3 quy\u1ec1n qu\u00e1 s\u1edbm (c\u1ea3m \u01a1n LY-19418, PR #54, k\u00e8m ph\u1ea7n s\u1eeda b\u1ed5 sung)."
+    },
+    {
+      "en": "Windows ZIP verification discovers runnable Python 3 correctly in the test environment (thanks to ZhangChengBo-NO1, PR #56).",
+      "vi": "Ki\u1ec3m tra g\u00f3i ZIP Windows t\u00ecm \u0111\u00fang Python 3 ch\u1ea1y \u0111\u01b0\u1ee3c trong m\u00f4i tr\u01b0\u1eddng ki\u1ec3m th\u1eed (c\u1ea3m \u01a1n ZhangChengBo-NO1, PR #56)."
+    },
+    {
+      "en": "Unsigned Windows EXE/ZIP; the Linux x64 archive and the macOS zip are experimental. Every release's macOS zip is built, installed, started and quit on a macOS 15 machine; signing in to the real Muse on a Mac has not been tested by us.",
+      "vi": "EXE/ZIP Windows ch\u01b0a k\u00fd s\u1ed1; g\u00f3i Linux x64 v\u00e0 g\u00f3i zip macOS l\u00e0 b\u1ea3n th\u1eed nghi\u1ec7m. G\u00f3i macOS c\u1ee7a m\u1ed7i b\u1ea3n ph\u00e1t h\u00e0nh \u0111\u01b0\u1ee3c d\u1ef1ng, c\u00e0i, m\u1edf v\u00e0 tho\u00e1t tr\u00ean m\u1ed9t m\u00e1y macOS 15; \u0111\u0103ng nh\u1eadp Muse th\u1eadt tr\u00ean Mac th\u00ec ch\u00fang t\u00f4i ch\u01b0a th\u1eed."
+    }
+  ],
+  "page": "https://muse4ai.andrewbabo.com/download"
+}
