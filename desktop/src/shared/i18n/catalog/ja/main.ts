@@ -291,6 +291,8 @@ export default {
   "Sẽ chuyển sang điều khiển khi xong lượt hiện tại": "現在のジョブが完了すると UI 操作に切り替わります",
   "Tài khoản đang bận": "アカウントは使用中です",
   "Anh đã dừng giữa chừng để điều khiển": "操作するため途中でジョブを停止しました",
+  "Anh đang điều khiển tài khoản này — bấm “Đã xong” trước": "このアカウントは手動操作中です — 先に「完了」をクリックしてください。",
+  "Không mở được cửa sổ điều khiển": "操作ウィンドウを開けませんでした。",
   "Không đọc được hạn mức của Muse": "Muse の利用上限を読み取れませんでした",
   "Không kiểm được IP: proxy của tài khoản này không kết nối được": "IP を確認できません：このアカウントのプロキシは接続できません",
   "Tài khoản bị xoá khi lượt đang chạy": "ジョブの実行中にアカウントが削除されました",
